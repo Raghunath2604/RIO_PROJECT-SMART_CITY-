@@ -36,6 +36,14 @@
 
 ![Fog-IDS System Architecture](assets/architecture.png)
 
+### Field Deployment Reference
+
+| Urban Traffic & Sensor Gantry | DIN-Rail Edge Fog Gateway Enclosure |
+| :---: | :---: |
+| ![Smart City Traffic Intersection](assets/images/smart_city_traffic.jpg) | ![Industrial Edge Fog Gateway](assets/images/fog_edge_gateway.jpg) |
+| **SCADA Utility Substation** | **Municipal SOC Operations Desk** |
+| ![Municipal SCADA Substation](assets/images/smart_grid_scada.jpg) | ![Daylight SOC Operations Desk](assets/images/noc_security_desk.jpg) |
+
 ### Architectural Planes Overview
 
 | Engineering Plane | Core Component | Operational Function | Hardware & Protocol Profile |

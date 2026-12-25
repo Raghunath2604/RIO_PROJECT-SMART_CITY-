@@ -1,57 +1,58 @@
 /* ==========================================================================
-   Fog-IDS Management Console — Institutional Engineering Stylesheet
-   Typography: Public Sans (UI) + Source Code Pro (telemetry / tabular data)
-   Visual language: Flat, neutral light chrome (#f7f8fa / #ffffff / #18181b),
-   1px hairlines, minimal radii, single restrained blue accent (#0052cc).
-   Inspired by CISA/USWDS, Cloudflare, AWS Console, and classic SOC tooling.
+   Fog-IDS Management Console — Editorial Systems Stylesheet
+   Typography: Source Serif 4 (headings) + Libre Franklin (UI) + Inconsolata (data)
+   Visual language: Warm neutral stone chrome (#f7f8fa / #ffffff / #18181b),
+   1px hairlines, sharp 3-4px radii, single steel-blue accent (#0052cc),
+   framed real-world documentary photography with plain factual captions.
    ========================================================================== */
 
 :root {
-    --nav-bg: #f7f8fa;
-    --nav-border: #dfe2e6;
-    --nav-text: #3f4652;
-    --nav-text-hover: #18181b;
-    --nav-active-bg: #eceff4;
-    --nav-active-accent: #0052cc;
+    --nav-bg: #f6f7f8;
+    --nav-border: #dcdfe4;
+    --nav-text: #3a404a;
+    --nav-text-hover: #17191c;
+    --nav-active-bg: #eaecef;
+    --nav-active-accent: #0047b3;
 
     --bg-canvas: #ffffff;
     --bg-surface: #ffffff;
-    --bg-subtle: #f7f8fa;
-    --bg-hover: #f2f4f7;
-    --bg-code: #f7f8fa;
+    --bg-subtle: #f6f7f8;
+    --bg-hover: #f2f3f5;
+    --bg-code: #f6f7f8;
 
-    --border: #dfe2e6;
-    --border-strong: #c2c8d1;
+    --border: #dcdfe4;
+    --border-strong: #bec4cd;
 
-    --ink: #18181b;
-    --ink-secondary: #3f4652;
-    --ink-muted: #656d78;
+    --ink: #17191c;
+    --ink-secondary: #3a404a;
+    --ink-muted: #606772;
 
-    --accent: #0052cc;
-    --accent-hover: #003e99;
-    --accent-tint: #f0f5ff;
-    --accent-border: #b3cdef;
+    --accent: #0047b3;
+    --accent-hover: #003587;
+    --accent-tint: #eef3fb;
+    --accent-border: #aec5e8;
 
     --ok: #166534;
-    --ok-bg: #f6fbf7;
-    --ok-border: #c6dfc9;
+    --ok-bg: #f4faf5;
+    --ok-border: #c2dec6;
 
-    --warn: #92400e;
-    --warn-bg: #fdfaf3;
-    --warn-border: #e6d5b2;
+    --warn: #8a4208;
+    --warn-bg: #fcf9f2;
+    --warn-border: #e4d2ad;
 
-    --crit: #991b1b;
-    --crit-bg: #fdf6f6;
-    --crit-border: #e6c2c2;
+    --crit: #961b1b;
+    --crit-bg: #fdf5f5;
+    --crit-border: #e5c0c0;
 
-    --neutral-bg: #f4f5f7;
-    --neutral-border: #d5d9e0;
+    --neutral-bg: #f3f4f6;
+    --neutral-border: #d2d6dc;
 
-    --radius-sm: 3px;
-    --radius-md: 4px;
+    --radius-sm: 2px;
+    --radius-md: 3px;
 
-    --font-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-    --font-mono: 'Source Code Pro', Consolas, 'Liberation Mono', Menlo, monospace;
+    --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'Inconsolata', Consolas, 'Courier New', monospace;
 }
 
 *, *::before, *::after {
@@ -122,11 +123,12 @@ code, pre, .mono {
 }
 
 .brand-text h2 {
-    font-size: 0.96rem;
+    font-family: var(--font-serif);
+    font-size: 1.06rem;
     font-weight: 700;
     letter-spacing: -0.015em;
     color: var(--ink);
-    line-height: 1.15;
+    line-height: 1.1;
 }
 
 .brand-text span {
@@ -420,37 +422,35 @@ code, pre, .mono {
     background: var(--bg-subtle);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    padding: 16px 18px;
+    padding: 18px 20px;
     margin-bottom: 14px;
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.85fr);
     align-items: center;
-    gap: 18px;
-    flex-wrap: wrap;
+    gap: 20px;
 }
 
-.mission-eyebrow {
-    font-size: 0.70rem;
-    font-weight: 600;
-    font-family: var(--font-mono);
-    color: var(--ink-muted);
-    margin-bottom: 3px;
+@media (max-width: 980px) {
+    .mission-banner {
+        grid-template-columns: 1fr;
+    }
 }
 
 .mission-banner h1 {
-    font-size: 1.18rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
+    font-family: var(--font-serif);
+    font-size: 1.38rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--ink);
-    line-height: 1.25;
+    line-height: 1.22;
 }
 
 .mission-banner p {
-    font-size: 0.80rem;
+    font-size: 0.82rem;
     color: var(--ink-secondary);
-    margin-top: 5px;
-    max-width: 720px;
-    line-height: 1.5;
+    margin-top: 7px;
+    max-width: 680px;
+    line-height: 1.55;
 }
 
 .mission-actions {
@@ -458,6 +458,56 @@ code, pre, .mono {
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+/* Editorial Real-World Photography Frames */
+.editorial-photo {
+    margin: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    overflow: hidden;
+}
+
+.editorial-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #e5e7eb;
+}
+
+.editorial-photo figcaption {
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    padding: 5px 8px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-surface);
+    line-height: 1.3;
+}
+
+.fleet-thumb {
+    width: 100%;
+    height: 112px;
+    object-fit: cover;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 9px;
+    background: #e5e7eb;
+}
+
+.context-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(220px, 0.72fr);
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 900px) {
+    .context-strip { grid-template-columns: 1fr; }
 }
 
 /* 6-Stage Linear Execution Bar (Flat Ledger Table Aesthetic) */
@@ -617,14 +667,16 @@ code, pre, .mono {
 }
 
 .panel-header h2 {
-    font-size: 0.94rem;
+    font-family: var(--font-serif);
+    font-size: 1.06rem;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.012em;
     color: var(--ink);
 }
 
 .panel-header h3 {
-    font-size: 0.84rem;
+    font-family: var(--font-serif);
+    font-size: 0.94rem;
     font-weight: 600;
     color: var(--ink);
 }
@@ -997,8 +1049,9 @@ code, pre, .mono {
 }
 
 .tier-card-title {
-    font-size: 1.16rem;
-    font-weight: 600;
+    font-family: var(--font-serif);
+    font-size: 1.24rem;
+    font-weight: 700;
     color: var(--ink);
 }
 

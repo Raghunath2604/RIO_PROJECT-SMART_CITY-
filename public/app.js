@@ -298,16 +298,16 @@ function initLiveThroughputChart() {
                         color: "#667085",
                         padding: 6,
                         maxTicksLimit: 5,
-                        font: { family: "Source Code Pro", size: 10 }
+                        font: { family: "Inconsolata", size: 10 }
                     }
                 }
             },
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    backgroundColor: "#18181b",
-                    titleFont: { family: "Source Code Pro", size: 11 },
-                    bodyFont: { family: "Source Code Pro", size: 11 }
+                    backgroundColor: "#17191c",
+                    titleFont: { family: "Inconsolata", size: 11 },
+                    bodyFont: { family: "Inconsolata", size: 11 }
                 }
             }
         }
@@ -709,21 +709,21 @@ function initTierBubbleChart() {
                     type: "logarithmic",
                     min: 40,
                     max: 5000,
-                    title: { display: true, text: "Single-Row Streaming Latency (µs, log scale)", color: "#3f4652", font: { family: "Source Code Pro", size: 10 } },
+                    title: { display: true, text: "Single-Row Streaming Latency (µs, log scale)", color: "#3a404a", font: { family: "Inconsolata", size: 10 } },
                     grid: { color: "#e5e7eb" },
-                    ticks: { color: "#656d78", font: { family: "Source Code Pro", size: 10 } }
+                    ticks: { color: "#606772", font: { family: "Inconsolata", size: 10 } }
                 },
                 y: {
-                    title: { display: true, text: "Macro-F1 (8-Class)", color: "#3f4652", font: { family: "Source Code Pro", size: 10 } },
+                    title: { display: true, text: "Macro-F1 (8-Class)", color: "#3a404a", font: { family: "Inconsolata", size: 10 } },
                     min: 0.5,
                     max: 0.88,
                     grid: { color: "#e5e7eb" },
-                    ticks: { color: "#656d78", font: { family: "Source Code Pro", size: 10 } }
+                    ticks: { color: "#606772", font: { family: "Inconsolata", size: 10 } }
                 }
             },
             plugins: {
-                legend: { labels: { color: "#18181b", font: { family: "Public Sans", size: 11 } } },
-                tooltip: { backgroundColor: "#18181b", titleFont: { family: "Source Code Pro" }, bodyFont: { family: "Source Code Pro" } }
+                legend: { labels: { color: "#17191c", font: { family: "Libre Franklin", size: 11 } } },
+                tooltip: { backgroundColor: "#17191c", titleFont: { family: "Inconsolata" }, bodyFont: { family: "Inconsolata" } }
             }
         }
     });
@@ -784,12 +784,12 @@ function initInspProbabilityChart() {
             maintainAspectRatio: false,
             animation: false,
             scales: {
-                x: { min: 0, max: 1, grid: { color: "#e5e7eb" }, ticks: { color: "#656d78", font: { family: "Source Code Pro", size: 10 } } },
-                y: { grid: { display: false }, ticks: { color: "#18181b", font: { family: "Source Code Pro", size: 10 } } }
+                x: { min: 0, max: 1, grid: { color: "#e5e7eb" }, ticks: { color: "#606772", font: { family: "Inconsolata", size: 10 } } },
+                y: { grid: { display: false }, ticks: { color: "#17191c", font: { family: "Inconsolata", size: 10 } } }
             },
             plugins: {
                 legend: { display: false },
-                tooltip: { backgroundColor: "#18181b", titleFont: { family: "Source Code Pro" }, bodyFont: { family: "Source Code Pro" } }
+                tooltip: { backgroundColor: "#17191c", titleFont: { family: "Inconsolata" }, bodyFont: { family: "Inconsolata" } }
             }
         }
     });
@@ -1152,7 +1152,7 @@ function printSocAuditReport() {
         return;
     }
     w.document.write(`<!DOCTYPE html><html><head><title>Fog-IDS Audit Report</title><style>
-        body{font-family:'Public Sans',Arial,sans-serif;color:#18181b;margin:32px;font-size:13px}
+        body{font-family:'Libre Franklin',Arial,sans-serif;color:#17191c;margin:32px;font-size:13px}
         h1{font-size:18px;margin-bottom:4px} .sub{color:#667085;margin-bottom:20px}
         table{width:100%;border-collapse:collapse;margin:12px 0 24px}
         th,td{border:1px solid #e2e6ec;padding:7px 10px;text-align:left} th{background:#f0f2f5;font-size:11px;text-transform:uppercase}
@@ -1307,8 +1307,8 @@ function renderBatchResults(data) {
                 animation: false,
                 cutout: "62%",
                 plugins: {
-                    legend: { position: "right", labels: { color: "#18181b", font: { family: "Source Code Pro", size: 10 } } },
-                    tooltip: { backgroundColor: "#18181b", titleFont: { family: "Source Code Pro" }, bodyFont: { family: "Source Code Pro" } }
+                    legend: { position: "right", labels: { color: "#17191c", font: { family: "Inconsolata", size: 10 } } },
+                    tooltip: { backgroundColor: "#17191c", titleFont: { family: "Inconsolata" }, bodyFont: { family: "Inconsolata" } }
                 }
             }
         });
@@ -1408,16 +1408,16 @@ async function runPhase2CloudCompare() {
                     maintainAspectRatio: false,
                     animation: false,
                     scales: {
-                        x: { grid: { display: false }, ticks: { color: "#18181b", font: { family: "Public Sans", size: 10 } } },
+                        x: { grid: { display: false }, ticks: { color: "#17191c", font: { family: "Libre Franklin", size: 10 } } },
                         y: {
                             type: "logarithmic",
                             afterFit(axis) { axis.width = Math.max(axis.width, 50); },
                             grid: { color: "#e5e7eb" },
-                            ticks: { color: "#656d78", font: { family: "Source Code Pro", size: 10 } }
+                            ticks: { color: "#606772", font: { family: "Inconsolata", size: 10 } }
                         }
                     },
                     plugins: {
-                        legend: { position: "bottom", labels: { color: "#18181b", font: { family: "Public Sans", size: 10 }, boxWidth: 12 } }
+                        legend: { position: "bottom", labels: { color: "#17191c", font: { family: "Libre Franklin", size: 10 }, boxWidth: 12 } }
                     }
                 }
             });
@@ -1888,6 +1888,13 @@ function _renderFleetSnapshot(d) {
     }
     lastFleetBlocked = fleetBlkNow;
 
+    const FLEET_NODE_IMAGES = {
+        "gw-traffic-01": { src: "/assets/images/smart_city_traffic.jpg", alt: "Smart city traffic camera intersection" },
+        "gw-scada-02": { src: "/assets/images/smart_grid_scada.jpg", alt: "Municipal water and power SCADA control facility" },
+        "gw-v2x-03": { src: "/assets/images/transit_v2x_corridor.jpg", alt: "Urban transit expressway V2X gantry" },
+        "gw-mesh-04": { src: "/assets/images/smart_street_mesh.jpg", alt: "Municipal streetlight IoT mesh boulevard" }
+    };
+
     const grid = document.getElementById("fleet-nodes-grid");
     if (!grid) return;
     grid.innerHTML = d.nodes.map(n => {
@@ -1895,9 +1902,12 @@ function _renderFleetSnapshot(d) {
         const tierCls = tier === "FULL" ? "tag-green" : (tier === "REDUCED" ? "tag-blue" : "tag-orange");
         const fwAct = String(n.last_firewall_action || "ALLOW");
         const fwCls = fwAct === "BLOCKED" ? "tag-red" : (fwAct === "MONITOR" ? "tag-orange" : "tag-green");
-        const cpuBarColor = tier === "FULL" ? "#166534" : (tier === "REDUCED" ? "#0052cc" : "#92400e");
+        const cpuBarColor = tier === "FULL" ? "#166534" : (tier === "REDUCED" ? "#0047b3" : "#8a4208");
+        const imgMeta = FLEET_NODE_IMAGES[n.node_id];
+        const imgTag = imgMeta ? `<img class="fleet-thumb" src="${imgMeta.src}" width="960" height="540" loading="lazy" alt="${esc(imgMeta.alt)}">` : "";
         return `
             <div class="card" style="background: var(--bg-surface);">
+                ${imgTag}
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
                     <div>
                         <div class="card-title">${esc(n.name)}</div>

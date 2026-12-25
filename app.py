@@ -27,10 +27,14 @@ st.set_page_config(
 # Custom Styling
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Libre+Franklin:wght@400;500;600;700&family=Inconsolata:wght@500;600&display=swap');
     
     html, body, [class*="css"] {
-        font-family: 'Public Sans', -apple-system, 'Segoe UI', Arial, sans-serif;
+        font-family: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+    }
+    
+    h1, h2, h3 {
+        font-family: 'Source Serif 4', Georgia, serif !important;
     }
     
     .stApp {
@@ -96,7 +100,7 @@ st.markdown("""
         font-size: 1.45rem;
         font-weight: 600;
         color: #18181b;
-        font-family: 'Source Code Pro', Consolas, monospace;
+        font-family: 'Inconsolata', Consolas, monospace;
         line-height: 1.15;
     }
     .kpi-val-green {
@@ -126,7 +130,7 @@ st.markdown("""
         font-weight: 700;
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        font-family: 'Source Code Pro', Consolas, monospace;
+        font-family: 'Inconsolata', Consolas, monospace;
     }
     .threat-Critical { background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.35); }
     .threat-High { background: rgba(249, 115, 22, 0.12); color: #f97316; border: 1px solid rgba(249, 115, 22, 0.35); }
@@ -135,7 +139,7 @@ st.markdown("""
     .threat-Normal { background: rgba(74, 222, 128, 0.1); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); }
     
     .code-box {
-        font-family: 'Source Code Pro', Consolas, monospace;
+        font-family: 'Inconsolata', Consolas, monospace;
         background: #f7f8fa;
         padding: 9px 12px;
         border-radius: 3px;
@@ -268,12 +272,15 @@ with tab_sim:
         
         st.markdown("""
         <div style="margin-top: 16px; padding: 14px; background: #ffffff; border-radius: 6px; border: 1px solid #e2e8f0;">
-            <div style="font-weight: 600; color: #18181b; font-family: 'Source Code Pro', Consolas, monospace; margin-bottom: 6px;">Edge Hardware Profile:</div>
+            <div style="font-weight: 600; color: #18181b; font-family: 'Inconsolata', Consolas, monospace; margin-bottom: 6px;">Edge Hardware Profile:</div>
             <div style="font-size: 0.84rem; color: #475569;">• Target Architecture: ARM Cortex-A72 (Pi4-class)</div>
             <div style="font-size: 0.84rem; color: #475569;">• Latency Scaling Budget: &lt; 1.0 ms / sample</div>
             <div style="font-size: 0.84rem; color: #475569;">• Model Footprint: &lt; 500 KB</div>
         </div>
         """, unsafe_allow_html=True)
+        _gw_img = os.path.join(os.path.dirname(__file__), "assets", "images", "fog_edge_gateway.jpg")
+        if os.path.exists(_gw_img):
+            st.image(_gw_img, caption="Reference DIN-rail fog gateway enclosure & PoE switch", width="stretch")
 
     with c_right:
         st.markdown("#### 📡 Real-Time Detection Log")
@@ -379,8 +386,8 @@ with tab_tier:
         
         st.markdown(f"""
         <div style="background: #101014; border: 1px solid {tier_colors[active_tier]}; border-radius: 4px; padding: 18px; text-align: left;">
-            <div style="color: #656d78; font-size: 0.72rem; font-weight: 600; font-family: 'Source Code Pro', Consolas, monospace;">ACTIVE INFERENCE TIER</div>
-            <div style="font-size: 1.55rem; font-weight: 600; color: {tier_colors[active_tier]}; margin: 4px 0; font-family: 'Source Code Pro', Consolas, monospace;">{active_tier} TIER</div>
+            <div style="color: #656d78; font-size: 0.72rem; font-weight: 600; font-family: 'Inconsolata', Consolas, monospace;">ACTIVE INFERENCE TIER</div>
+            <div style="font-size: 1.55rem; font-weight: 600; color: {tier_colors[active_tier]}; margin: 4px 0; font-family: 'Inconsolata', Consolas, monospace;">{active_tier} TIER</div>
             <div style="font-size: 1.0rem; font-weight: 700; color: #ffffff;">Model: {active_model}</div>
             <div style="margin-top: 8px; font-size: 0.82rem; color: #a1a1aa;">
                 { "Maximum macro-F1 (0.8099), optimal under edge CPU load (<45%)." if active_tier == 'FULL' else 
@@ -414,7 +421,7 @@ with tab_tier:
         fig_tradeoff.update_layout(
             paper_bgcolor="#09090c",
             plot_bgcolor="#101014",
-            font=dict(color="#3f4652", family="Source Code Pro"),
+            font=dict(color="#3a404a", family="Inconsolata"),
             height=340
         )
         st.plotly_chart(fig_tradeoff, width="stretch")
@@ -454,7 +461,7 @@ with tab_bench:
             fig_bar.update_layout(
                 paper_bgcolor="#09090c",
                 plot_bgcolor="#101014",
-                font=dict(color="#3f4652", family="Source Code Pro"),
+                font=dict(color="#3a404a", family="Inconsolata"),
                 height=380,
                 legend=dict(title="Metric")
             )
@@ -482,7 +489,7 @@ with tab_bench:
             fig_per.update_layout(
                 paper_bgcolor="#09090c",
                 plot_bgcolor="#101014",
-                font=dict(color="#3f4652", family="Source Code Pro"),
+                font=dict(color="#3a404a", family="Inconsolata"),
                 height=350
             )
             st.plotly_chart(fig_per, width="stretch")
@@ -513,7 +520,7 @@ with tab_bench:
             fig_lat.update_layout(
                 paper_bgcolor="#09090c",
                 plot_bgcolor="#101014",
-                font=dict(color="#3f4652", family="Source Code Pro"),
+                font=dict(color="#3a404a", family="Inconsolata"),
                 height=360
             )
             st.plotly_chart(fig_lat, width="stretch")
@@ -538,7 +545,7 @@ with tab_bench:
             fig_fog.update_layout(
                 paper_bgcolor="#09090c",
                 plot_bgcolor="#101014",
-                font=dict(color="#3f4652", family="Source Code Pro"),
+                font=dict(color="#3a404a", family="Inconsolata"),
                 height=340
             )
             st.plotly_chart(fig_fog, width="stretch")
@@ -624,7 +631,7 @@ with tab_inspect:
         fig_prob.update_layout(
             paper_bgcolor="#09090c",
             plot_bgcolor="#101014",
-            font=dict(color="#3f4652", family="Source Code Pro"),
+            font=dict(color="#3a404a", family="Inconsolata"),
             height=320
         )
         st.plotly_chart(fig_prob, width="stretch")
