@@ -7,6 +7,7 @@ let streamInterval = null;
 let isStreaming = false;
 let streamRate = 2;
 let totalThreatsBlocked = 0;
+let lastFleetBlocked = 0;
 let realSampleFlows = [];
 let sampleFlowCursor = 0;
 let streamTotal = 0;
@@ -84,21 +85,21 @@ const ARCH_NODE_INFO = {
 };
 
 const CHART_PALETTE = [
-    "#1d4ed8", "#0f766e", "#b45309", "#b91c1c",
-    "#475467", "#64748b", "#334155", "#94a3b8"
+    "#0052cc", "#166534", "#92400e", "#991b1b",
+    "#3f4652", "#656d78", "#18181b", "#9ca3af"
 ];
 
 const CATEGORY_COLORS = {
-    "Benign": "#067647",
-    "BenignTraffic": "#067647",
-    "DDoS": "#b91c1c",
-    "Mirai": "#991b1b",
-    "DoS": "#b54708",
-    "Brute Force": "#d97706",
+    "Benign": "#166534",
+    "BenignTraffic": "#166534",
+    "DDoS": "#991b1b",
+    "Mirai": "#7f1d1d",
+    "DoS": "#92400e",
+    "Brute Force": "#b45309",
     "Web-Based": "#7c2d12",
-    "Spoofing": "#1d4ed8",
-    "Recon": "#64748b",
-    "Attack": "#b91c1c"
+    "Spoofing": "#0052cc",
+    "Recon": "#656d78",
+    "Attack": "#991b1b"
 };
 
 const BASE_SLIDER_BOUNDS = {
@@ -274,8 +275,8 @@ function initLiveThroughputChart() {
             datasets: [{
                 label: "Measured API Latency (µs)",
                 data: [],
-                borderColor: "#1d4ed8",
-                backgroundColor: "rgba(29, 78, 216, 0.06)",
+                borderColor: "#0052cc",
+                backgroundColor: "rgba(0, 82, 204, 0.06)",
                 borderWidth: 1.75,
                 tension: 0.2,
                 fill: true,
@@ -297,16 +298,16 @@ function initLiveThroughputChart() {
                         color: "#667085",
                         padding: 6,
                         maxTicksLimit: 5,
-                        font: { family: "JetBrains Mono", size: 10 }
+                        font: { family: "Source Code Pro", size: 10 }
                     }
                 }
             },
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    backgroundColor: "#111827",
-                    titleFont: { family: "JetBrains Mono", size: 11 },
-                    bodyFont: { family: "JetBrains Mono", size: 11 }
+                    backgroundColor: "#18181b",
+                    titleFont: { family: "Source Code Pro", size: 11 },
+                    bodyFont: { family: "Source Code Pro", size: 11 }
                 }
             }
         }
@@ -594,13 +595,13 @@ function applyTierCardUI(tier, modelName, cpuNum, obsLat) {
     if (!card || !titleEl) return;
 
     const specs = {
-        FULL: { color: "#067647", model: "LightGBM (150 trees)", desc: "Nominal load — 0.8099 Macro-F1 (1.88 ms benchmark)." },
-        REDUCED: { color: "#1d4ed8", model: "CompactMLP (64, 32)", desc: "Moderate pressure — 132.1 µs streaming, 135.4 KB footprint." },
-        MINIMAL: { color: "#b54708", model: "LogReg (L2)", desc: "High pressure — 78.6 µs emergency tier, 5.3 KB footprint." }
+        FULL: { color: "#166534", model: "LightGBM (150 trees)", desc: "Nominal load — 0.8099 Macro-F1 (1.88 ms benchmark)." },
+        REDUCED: { color: "#0052cc", model: "CompactMLP (64, 32)", desc: "Moderate pressure — 132.1 µs streaming, 135.4 KB footprint." },
+        MINIMAL: { color: "#92400e", model: "LogReg (L2)", desc: "High pressure — 78.6 µs emergency tier, 5.3 KB footprint." }
     };
     const sp = specs[tier] || specs.FULL;
     titleEl.innerText = `${tier} TIER`;
-    card.style.borderLeftColor = sp.color;
+    card.style.borderColor = "#c2c8d1";
     modelEl.innerText = `Model: ${modelName || sp.model}`;
     descEl.innerText = `${sp.desc} Target CPU: ${cpuNum}%.${obsLat ? ` API call: ${fmtNum(obsLat, 1)} µs.` : ""}`;
     if (sb) sb.innerText = `${tier} (${modelName || sp.model.split(" ")[0]})`;
@@ -693,9 +694,9 @@ function initTierBubbleChart() {
         type: "bubble",
         data: {
             datasets: [
-                { label: "LogReg (Minimal · 5.3 KB)", data: [{ x: 78.6, y: 0.5480, r: 7 }], backgroundColor: "rgba(181, 71, 8, 0.72)", borderColor: "#b54708", borderWidth: 1.2 },
-                { label: "CompactMLP (Reduced · 135.4 KB)", data: [{ x: 132.1, y: 0.6432, r: 13 }], backgroundColor: "rgba(29, 78, 216, 0.72)", borderColor: "#1d4ed8", borderWidth: 1.2 },
-                { label: "LightGBM (Full · 4.1 MB)", data: [{ x: 1876.0, y: 0.8099, r: 22 }], backgroundColor: "rgba(6, 118, 71, 0.72)", borderColor: "#067647", borderWidth: 1.2 }
+                { label: "LogReg (Minimal · 5.3 KB)", data: [{ x: 78.6, y: 0.5480, r: 7 }], backgroundColor: "rgba(146, 64, 14, 0.72)", borderColor: "#92400e", borderWidth: 1.2 },
+                { label: "CompactMLP (Reduced · 135.4 KB)", data: [{ x: 132.1, y: 0.6432, r: 13 }], backgroundColor: "rgba(0, 82, 204, 0.72)", borderColor: "#0052cc", borderWidth: 1.2 },
+                { label: "LightGBM (Full · 4.1 MB)", data: [{ x: 1876.0, y: 0.8099, r: 22 }], backgroundColor: "rgba(22, 101, 52, 0.72)", borderColor: "#166534", borderWidth: 1.2 }
             ]
         },
         options: {
@@ -708,21 +709,21 @@ function initTierBubbleChart() {
                     type: "logarithmic",
                     min: 40,
                     max: 5000,
-                    title: { display: true, text: "Single-Row Streaming Latency (µs, log scale)", color: "#475467", font: { family: "JetBrains Mono", size: 10 } },
+                    title: { display: true, text: "Single-Row Streaming Latency (µs, log scale)", color: "#3f4652", font: { family: "Source Code Pro", size: 10 } },
                     grid: { color: "#e5e7eb" },
-                    ticks: { color: "#667085", font: { family: "JetBrains Mono", size: 10 } }
+                    ticks: { color: "#656d78", font: { family: "Source Code Pro", size: 10 } }
                 },
                 y: {
-                    title: { display: true, text: "Macro-F1 (8-Class)", color: "#475467", font: { family: "JetBrains Mono", size: 10 } },
+                    title: { display: true, text: "Macro-F1 (8-Class)", color: "#3f4652", font: { family: "Source Code Pro", size: 10 } },
                     min: 0.5,
                     max: 0.88,
                     grid: { color: "#e5e7eb" },
-                    ticks: { color: "#667085", font: { family: "JetBrains Mono", size: 10 } }
+                    ticks: { color: "#656d78", font: { family: "Source Code Pro", size: 10 } }
                 }
             },
             plugins: {
-                legend: { labels: { color: "#374151", font: { family: "Plus Jakarta Sans", size: 11 } } },
-                tooltip: { backgroundColor: "#111827", titleFont: { family: "JetBrains Mono" }, bodyFont: { family: "JetBrains Mono" } }
+                legend: { labels: { color: "#18181b", font: { family: "Public Sans", size: 11 } } },
+                tooltip: { backgroundColor: "#18181b", titleFont: { family: "Source Code Pro" }, bodyFont: { family: "Source Code Pro" } }
             }
         }
     });
@@ -783,12 +784,12 @@ function initInspProbabilityChart() {
             maintainAspectRatio: false,
             animation: false,
             scales: {
-                x: { min: 0, max: 1, grid: { color: "#e5e7eb" }, ticks: { color: "#667085", font: { family: "JetBrains Mono", size: 10 } } },
-                y: { grid: { display: false }, ticks: { color: "#374151", font: { family: "JetBrains Mono", size: 10 } } }
+                x: { min: 0, max: 1, grid: { color: "#e5e7eb" }, ticks: { color: "#656d78", font: { family: "Source Code Pro", size: 10 } } },
+                y: { grid: { display: false }, ticks: { color: "#18181b", font: { family: "Source Code Pro", size: 10 } } }
             },
             plugins: {
                 legend: { display: false },
-                tooltip: { backgroundColor: "#111827", titleFont: { family: "JetBrains Mono" }, bodyFont: { family: "JetBrains Mono" } }
+                tooltip: { backgroundColor: "#18181b", titleFont: { family: "Source Code Pro" }, bodyFont: { family: "Source Code Pro" } }
             }
         }
     });
@@ -1151,7 +1152,7 @@ function printSocAuditReport() {
         return;
     }
     w.document.write(`<!DOCTYPE html><html><head><title>Fog-IDS Audit Report</title><style>
-        body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0f172a;margin:32px;font-size:13px}
+        body{font-family:'Public Sans',Arial,sans-serif;color:#18181b;margin:32px;font-size:13px}
         h1{font-size:18px;margin-bottom:4px} .sub{color:#667085;margin-bottom:20px}
         table{width:100%;border-collapse:collapse;margin:12px 0 24px}
         th,td{border:1px solid #e2e6ec;padding:7px 10px;text-align:left} th{background:#f0f2f5;font-size:11px;text-transform:uppercase}
@@ -1181,7 +1182,7 @@ let currentBatchMeta = null;
 function handleCsvDragOver(e) {
     e.preventDefault();
     const dz = document.getElementById("csv-drop-zone");
-    if (dz) { dz.style.borderColor = "#1d4ed8"; dz.style.background = "#eff6ff"; }
+    if (dz) { dz.style.borderColor = "#0052cc"; dz.style.background = "#f0f5ff"; }
 }
 
 function handleCsvDragLeave(e) {
@@ -1306,8 +1307,8 @@ function renderBatchResults(data) {
                 animation: false,
                 cutout: "62%",
                 plugins: {
-                    legend: { position: "right", labels: { color: "#374151", font: { family: "JetBrains Mono", size: 10 } } },
-                    tooltip: { backgroundColor: "#111827", titleFont: { family: "JetBrains Mono" }, bodyFont: { family: "JetBrains Mono" } }
+                    legend: { position: "right", labels: { color: "#18181b", font: { family: "Source Code Pro", size: 10 } } },
+                    tooltip: { backgroundColor: "#18181b", titleFont: { family: "Source Code Pro" }, bodyFont: { family: "Source Code Pro" } }
                 }
             }
         });
@@ -1398,8 +1399,8 @@ async function runPhase2CloudCompare() {
                 data: {
                     labels: ["Mean Latency (ms)", "Energy / 1k Flows (J)"],
                     datasets: [
-                        { label: `${profile} (${mode})`, data: [fogLat, Number(fog.energy_j_per_1k_flows || 0)], backgroundColor: "#067647", borderRadius: 2 },
-                        { label: "Cloud-Baseline-WAN", data: [cldLat, Number(cld.energy_j_per_1k_flows || 0)], backgroundColor: "#94a3b8", borderRadius: 2 }
+                        { label: `${profile} (${mode})`, data: [fogLat, Number(fog.energy_j_per_1k_flows || 0)], backgroundColor: "#0052cc", borderRadius: 2 },
+                        { label: "Cloud-Baseline-WAN", data: [cldLat, Number(cld.energy_j_per_1k_flows || 0)], backgroundColor: "#9ca3af", borderRadius: 2 }
                     ]
                 },
                 options: {
@@ -1407,16 +1408,16 @@ async function runPhase2CloudCompare() {
                     maintainAspectRatio: false,
                     animation: false,
                     scales: {
-                        x: { grid: { display: false }, ticks: { color: "#374151", font: { family: "Plus Jakarta Sans", size: 10 } } },
+                        x: { grid: { display: false }, ticks: { color: "#18181b", font: { family: "Public Sans", size: 10 } } },
                         y: {
                             type: "logarithmic",
                             afterFit(axis) { axis.width = Math.max(axis.width, 50); },
                             grid: { color: "#e5e7eb" },
-                            ticks: { color: "#667085", font: { family: "JetBrains Mono", size: 10 } }
+                            ticks: { color: "#656d78", font: { family: "Source Code Pro", size: 10 } }
                         }
                     },
                     plugins: {
-                        legend: { position: "bottom", labels: { color: "#374151", font: { family: "Plus Jakarta Sans", size: 10 }, boxWidth: 12 } }
+                        legend: { position: "bottom", labels: { color: "#18181b", font: { family: "Public Sans", size: 10 }, boxWidth: 12 } }
                     }
                 }
             });
@@ -1607,10 +1608,10 @@ function selectArchNode(nodeKey) {
     const info = ARCH_NODE_INFO[nodeKey];
     const box = document.getElementById("arch-node-inspector");
     if (!info || !box) return;
-    box.style.background = "#eff6ff";
-    box.style.borderColor = "#bfdbfe";
-    box.style.color = "#0f172a";
-    box.innerHTML = `<b>${esc(info.title)}</b> · <code>${esc(info.module)}</code> <span class="status-tag tag-blue" style="margin-left:6px;">${esc(info.runtime)}</span><div style="margin-top:4px;font-size:0.75rem;color:#334155;">${esc(info.detail)}</div>`;
+    box.style.background = "#f0f5ff";
+    box.style.borderColor = "#b3cdef";
+    box.style.color = "#18181b";
+    box.innerHTML = `<b>${esc(info.title)}</b> · <code>${esc(info.module)}</code> <span class="status-tag tag-blue" style="margin-left:6px;">${esc(info.runtime)}</span><div style="margin-top:4px;font-size:0.75rem;color:#3f4652;">${esc(info.detail)}</div>`;
 }
 
 function highlightArchitecturePath(tier, details) {
@@ -1627,8 +1628,8 @@ function highlightArchitecturePath(tier, details) {
         el.setAttribute("stroke-width", "2");
         el.setAttribute("marker-end", "url(#arr-slate)");
     });
-    const tierColors = { FULL: "#047857", REDUCED: "#1d4ed8", MINIMAL: "#b45309" };
-    const color = tierColors[tierKey] || "#1d4ed8";
+    const tierColors = { FULL: "#166534", REDUCED: "#0052cc", MINIMAL: "#92400e" };
+    const color = tierColors[tierKey] || "#0052cc";
     const activeWires = ["wire-iot-fr5", "wire-p2-ops"];
     if (tierKey === "FULL") activeWires.push("wire-fr5-full", "wire-full-p2");
     else if (tierKey === "REDUCED") activeWires.push("wire-fr5-reduced", "wire-reduced-p2");
@@ -1639,7 +1640,7 @@ function highlightArchitecturePath(tier, details) {
         if (!el) return;
         el.classList.add("arch-wire-active");
         el.setAttribute("stroke", color);
-        el.setAttribute("stroke-width", "2.8");
+        el.setAttribute("stroke-width", "2.2");
         el.setAttribute("marker-end", "url(#arr-active)");
     });
 
@@ -1647,13 +1648,13 @@ function highlightArchitecturePath(tier, details) {
         const rect = document.querySelector(`#${id} rect.node-box`);
         if (!rect) return;
         rect.setAttribute("fill", "#ffffff");
-        rect.setAttribute("stroke-width", "1.5");
+        rect.setAttribute("stroke-width", "1.2");
     });
     const activeNodeId = tierKey === "FULL" ? "node-tier-full" : (tierKey === "REDUCED" ? "node-tier-reduced" : "node-tier-minimal");
     const activeRect = document.querySelector(`#${activeNodeId} rect.node-box`);
     if (activeRect) {
-        activeRect.setAttribute("fill", tierKey === "FULL" ? "#ecfdf5" : (tierKey === "REDUCED" ? "#eff6ff" : "#fffbeb"));
-        activeRect.setAttribute("stroke-width", "2.5");
+        activeRect.setAttribute("fill", tierKey === "FULL" ? "#f6fbf7" : (tierKey === "REDUCED" ? "#f0f5ff" : "#fdfaf3"));
+        activeRect.setAttribute("stroke-width", "1.8");
     }
 
     const stEl = document.getElementById("svg-fr5-status");
@@ -1854,9 +1855,9 @@ async function traceLiveArchFlow() {
         const d = await res.json();
         highlightArchitecturePath(d.active_tier, `${nextCpu}% CPU`);
         if (box) {
-            box.style.background = "#ecfdf5";
-            box.style.borderColor = "#a7f3d0";
-            box.style.color = "#0f172a";
+            box.style.background = "#f6fbf7";
+            box.style.borderColor = "#c6dfc9";
+            box.style.color = "#18181b";
             box.innerHTML = `<b>Live Trace Executed:</b> CPU <code>${nextCpu}%</code> routed through <b>${esc(d.active_tier)}</b> (<code>${esc(d.model_selected)}</code>) → predicted <b>${esc(d.category)}</b> (${(Number(d.confidence || 0) * 100).toFixed(2)}% confidence, <code>${fmtNum(d.latency_us, 0)} µs</code>). Press again to cycle through CPU tiers.`;
         }
     } catch (e) {
@@ -1879,6 +1880,13 @@ function _renderFleetSnapshot(d) {
     setTxt("fleet-kpi-flows", tot.flows_seen ?? 0);
     setTxt("fleet-kpi-blocked", tot.attacks_blocked ?? 0);
     setTxt("fleet-kpi-sla", `${Number(tot.sla_compliance_pct ?? 100).toFixed(1)}%`);
+    const fleetBlkNow = Number(tot.attacks_blocked ?? 0);
+    if (fleetBlkNow > lastFleetBlocked) {
+        totalThreatsBlocked += (fleetBlkNow - lastFleetBlocked);
+        const topBlk = document.getElementById("kpi-blocked-total");
+        if (topBlk) topBlk.innerText = totalThreatsBlocked;
+    }
+    lastFleetBlocked = fleetBlkNow;
 
     const grid = document.getElementById("fleet-nodes-grid");
     if (!grid) return;
@@ -1887,9 +1895,9 @@ function _renderFleetSnapshot(d) {
         const tierCls = tier === "FULL" ? "tag-green" : (tier === "REDUCED" ? "tag-blue" : "tag-orange");
         const fwAct = String(n.last_firewall_action || "ALLOW");
         const fwCls = fwAct === "BLOCKED" ? "tag-red" : (fwAct === "MONITOR" ? "tag-orange" : "tag-green");
-        const cpuBarColor = tier === "FULL" ? "#047857" : (tier === "REDUCED" ? "#1d4ed8" : "#b45309");
+        const cpuBarColor = tier === "FULL" ? "#166534" : (tier === "REDUCED" ? "#0052cc" : "#92400e");
         return `
-            <div class="card" style="background: var(--bg-surface); border-left: 3px solid ${cpuBarColor};">
+            <div class="card" style="background: var(--bg-surface);">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
                     <div>
                         <div class="card-title">${esc(n.name)}</div>

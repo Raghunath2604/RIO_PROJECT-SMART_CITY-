@@ -9,7 +9,7 @@
     <link rel="alternate icon" href="/favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -99,7 +99,7 @@
                 </div>
                 <div class="header-right">
                     <div class="header-pill">
-                        <span class="pill-title">DATA</span>
+                        <span class="pill-title">Dataset:</span>
                         <span class="pill-value">CICIoT2023 (277,369 flows)</span>
                     </div>
                     <div class="header-pill">
@@ -1087,98 +1087,98 @@
                                     <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
                                 </marker>
                                 <marker id="arr-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0052cc"/>
                                 </marker>
                             </defs>
 
                             <!-- Wires -->
-                            <path id="wire-iot-fr5" d="M 190 170 L 238 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
-                            <path id="wire-fr5-full" d="M 428 170 L 460 170 L 460 72 L 492 72" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
-                            <path id="wire-fr5-reduced" d="M 428 170 L 492 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
-                            <path id="wire-fr5-minimal" d="M 428 170 L 460 170 L 460 268 L 492 268" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-iot-fr5" d="M 190 170 L 238 170" stroke="#9ca3af" stroke-width="1.8" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-fr5-full" d="M 428 170 L 460 170 L 460 72 L 492 72" stroke="#9ca3af" stroke-width="1.8" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-fr5-reduced" d="M 428 170 L 492 170" stroke="#9ca3af" stroke-width="1.8" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-fr5-minimal" d="M 428 170 L 460 170 L 460 268 L 492 268" stroke="#9ca3af" stroke-width="1.8" fill="none" marker-end="url(#arr-slate)"/>
 
-                            <path id="wire-full-p2" d="M 672 72 L 702 72 L 702 170 L 732 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
-                            <path id="wire-reduced-p2" d="M 672 170 L 732 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
-                            <path id="wire-minimal-p2" d="M 672 268 L 702 268 L 702 170 L 732 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-full-p2" d="M 672 72 L 702 72 L 702 170 L 732 170" stroke="#9ca3af" stroke-width="1.8" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-reduced-p2" d="M 672 170 L 732 170" stroke="#9ca3af" stroke-width="1.8" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-minimal-p2" d="M 672 268 L 702 268 L 702 170 L 732 170" stroke="#9ca3af" stroke-width="1.8" fill="none" marker-end="url(#arr-slate)"/>
 
-                            <path id="wire-p2-ops" d="M 902 170 L 940 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-p2-ops" d="M 902 170 L 940 170" stroke="#9ca3af" stroke-width="1.8" fill="none" marker-end="url(#arr-slate)"/>
 
                             <!-- Plane 1: IoT & Datasets -->
                             <g class="arch-node" id="node-iot" onclick="selectArchNode('iot')">
-                                <rect class="node-box" x="20" y="92" width="170" height="156" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-                                <rect x="20" y="92" width="170" height="6" rx="3" fill="#0284c7"/>
-                                <text x="34" y="120" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#0284c7">PLANE 1 · INGEST</text>
-                                <text x="34" y="142" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">IoT &amp; Datasets</text>
-                                <text x="34" y="164" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">CICIoT2023 (46-D)</text>
-                                <text x="34" y="180" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#64748b">277,369 balanced flows</text>
-                                <text x="34" y="204" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">UNSW-NB15 (82,332)</text>
-                                <text x="34" y="220" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#64748b">Cross-dataset test set</text>
+                                <rect class="node-box" x="20" y="92" width="170" height="156" rx="3" fill="#ffffff" stroke="#c2c8d1" stroke-width="1.2"/>
+                                <rect x="20" y="92" width="170" height="4" fill="#3f4652"/>
+                                <text x="34" y="120" font-family="Source Code Pro, monospace" font-size="9.5" font-weight="600" fill="#656d78">Plane 1 · Ingest</text>
+                                <text x="34" y="142" font-family="Public Sans, sans-serif" font-size="13" font-weight="600" fill="#18181b">IoT &amp; Datasets</text>
+                                <text x="34" y="164" font-family="Source Code Pro, monospace" font-size="10" fill="#3f4652">CICIoT2023 (46-D)</text>
+                                <text x="34" y="180" font-family="Public Sans, sans-serif" font-size="10.5" fill="#656d78">277,369 balanced flows</text>
+                                <text x="34" y="204" font-family="Source Code Pro, monospace" font-size="10" fill="#3f4652">UNSW-NB15 (82,332)</text>
+                                <text x="34" y="220" font-family="Public Sans, sans-serif" font-size="10.5" fill="#656d78">Cross-dataset test set</text>
                             </g>
 
                             <!-- Plane 2: Sanitizer & FR5 -->
                             <g class="arch-node" id="node-fr5" onclick="selectArchNode('fr5')">
-                                <rect class="node-box" x="238" y="84" width="190" height="172" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-                                <rect x="238" y="84" width="190" height="6" rx="3" fill="#d97706"/>
-                                <text x="252" y="112" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#d97706">PLANE 2 · CONTROL</text>
-                                <text x="252" y="134" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">FR5 &amp; Security Gate</text>
-                                <text x="252" y="156" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">SHA-256: 12+4 signed</text>
-                                <text x="252" y="174" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#64748b">NaN/Inf clamp · Scaler</text>
-                                <text x="252" y="198" font-family="JetBrains Mono, monospace" font-size="10" fill="#b45309">Up: 45% / 75% CPU</text>
-                                <text x="252" y="216" font-family="JetBrains Mono, monospace" font-size="10" fill="#b45309">Hold: dH=5%, τ=1.0 s</text>
-                                <text x="252" y="238" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b" id="svg-fr5-status">Active: awaiting trace</text>
+                                <rect class="node-box" x="238" y="84" width="190" height="172" rx="3" fill="#ffffff" stroke="#c2c8d1" stroke-width="1.2"/>
+                                <rect x="238" y="84" width="190" height="4" fill="#18181b"/>
+                                <text x="252" y="112" font-family="Source Code Pro, monospace" font-size="9.5" font-weight="600" fill="#656d78">Plane 2 · Control</text>
+                                <text x="252" y="134" font-family="Public Sans, sans-serif" font-size="13" font-weight="600" fill="#18181b">FR5 &amp; Security Gate</text>
+                                <text x="252" y="156" font-family="Source Code Pro, monospace" font-size="10" fill="#3f4652">SHA-256: 12+4 signed</text>
+                                <text x="252" y="174" font-family="Public Sans, sans-serif" font-size="10.5" fill="#656d78">NaN/Inf clamp · Scaler</text>
+                                <text x="252" y="198" font-family="Source Code Pro, monospace" font-size="10" fill="#92400e">Up: 45% / 75% CPU</text>
+                                <text x="252" y="216" font-family="Source Code Pro, monospace" font-size="10" fill="#92400e">Hold: dH=5%, τ=1.0 s</text>
+                                <text x="252" y="238" font-family="Source Code Pro, monospace" font-size="9.5" fill="#656d78" id="svg-fr5-status">Active: awaiting trace</text>
                             </g>
 
                             <!-- Plane 3: Tiered Phase-1 Models -->
                             <g class="arch-node" id="node-tier-full" onclick="selectArchNode('tier_full')">
-                                <rect class="node-box" x="492" y="28" width="180" height="88" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
-                                <rect x="492" y="28" width="6" height="88" rx="2" fill="#047857"/>
-                                <text x="508" y="51" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#047857">FULL · CPU &lt; 45%</text>
-                                <text x="508" y="72" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">LightGBM</text>
-                                <text x="508" y="92" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">96.74% · 0.8099 F1</text>
-                                <text x="508" y="106" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b">1.88 ms · 4.1 MB</text>
+                                <rect class="node-box" x="492" y="28" width="180" height="88" rx="3" fill="#ffffff" stroke="#c2c8d1" stroke-width="1.2"/>
+                                <rect x="492" y="28" width="3" height="88" fill="#166534"/>
+                                <text x="508" y="51" font-family="Source Code Pro, monospace" font-size="9.5" font-weight="600" fill="#166534">FULL · CPU &lt; 45%</text>
+                                <text x="508" y="72" font-family="Public Sans, sans-serif" font-size="13" font-weight="600" fill="#18181b">LightGBM</text>
+                                <text x="508" y="92" font-family="Source Code Pro, monospace" font-size="10" fill="#3f4652">96.74% · 0.8099 F1</text>
+                                <text x="508" y="106" font-family="Source Code Pro, monospace" font-size="9.5" fill="#656d78">1.88 ms · 4.1 MB</text>
                             </g>
 
                             <g class="arch-node" id="node-tier-reduced" onclick="selectArchNode('tier_reduced')">
-                                <rect class="node-box" x="492" y="126" width="180" height="88" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
-                                <rect x="492" y="126" width="6" height="88" rx="2" fill="#1d4ed8"/>
-                                <text x="508" y="149" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">REDUCED · 45-75%</text>
-                                <text x="508" y="170" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">CompactMLP</text>
-                                <text x="508" y="190" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">83.38% · 0.6432 F1</text>
-                                <text x="508" y="204" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b">132.1 µs · 135.4 KB</text>
+                                <rect class="node-box" x="492" y="126" width="180" height="88" rx="3" fill="#ffffff" stroke="#c2c8d1" stroke-width="1.2"/>
+                                <rect x="492" y="126" width="3" height="88" fill="#0052cc"/>
+                                <text x="508" y="149" font-family="Source Code Pro, monospace" font-size="9.5" font-weight="600" fill="#0052cc">REDUCED · 45-75%</text>
+                                <text x="508" y="170" font-family="Public Sans, sans-serif" font-size="13" font-weight="600" fill="#18181b">CompactMLP</text>
+                                <text x="508" y="190" font-family="Source Code Pro, monospace" font-size="10" fill="#3f4652">83.38% · 0.6432 F1</text>
+                                <text x="508" y="204" font-family="Source Code Pro, monospace" font-size="9.5" fill="#656d78">132.1 µs · 135.4 KB</text>
                             </g>
 
                             <g class="arch-node" id="node-tier-minimal" onclick="selectArchNode('tier_minimal')">
-                                <rect class="node-box" x="492" y="224" width="180" height="88" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
-                                <rect x="492" y="224" width="6" height="88" rx="2" fill="#b45309"/>
-                                <text x="508" y="247" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#b45309">MINIMAL · CPU ≥ 75%</text>
-                                <text x="508" y="268" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">LogReg (L2)</text>
-                                <text x="508" y="288" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">76.99% · 0.5480 F1</text>
-                                <text x="508" y="302" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b">78.6 µs · 5.3 KB</text>
+                                <rect class="node-box" x="492" y="224" width="180" height="88" rx="3" fill="#ffffff" stroke="#c2c8d1" stroke-width="1.2"/>
+                                <rect x="492" y="224" width="3" height="88" fill="#92400e"/>
+                                <text x="508" y="247" font-family="Source Code Pro, monospace" font-size="9.5" font-weight="600" fill="#92400e">MINIMAL · CPU ≥ 75%</text>
+                                <text x="508" y="268" font-family="Public Sans, sans-serif" font-size="13" font-weight="600" fill="#18181b">LogReg (L2)</text>
+                                <text x="508" y="288" font-family="Source Code Pro, monospace" font-size="10" fill="#3f4652">76.99% · 0.5480 F1</text>
+                                <text x="508" y="302" font-family="Source Code Pro, monospace" font-size="9.5" fill="#656d78">78.6 µs · 5.3 KB</text>
                             </g>
 
                             <!-- Plane 4: Phase-2 Optimization -->
                             <g class="arch-node" id="node-phase2" onclick="selectArchNode('phase2')">
-                                <rect class="node-box" x="732" y="84" width="170" height="172" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-                                <rect x="732" y="84" width="170" height="6" rx="3" fill="#1d4ed8"/>
-                                <text x="746" y="112" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">PLANE 4 · PHASE-2</text>
-                                <text x="746" y="134" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Optimize &amp; Sim</text>
-                                <text x="746" y="156" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">Top-15 Ablation</text>
-                                <text x="746" y="176" font-family="JetBrains Mono, monospace" font-size="10" fill="#047857">INT8+30%: 11.1 KB</text>
-                                <text x="746" y="196" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">Fed-GBDT: 0.4378</text>
-                                <text x="746" y="218" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#64748b">256 MB Fog Sim</text>
-                                <text x="746" y="236" font-family="JetBrains Mono, monospace" font-size="10" fill="#1d4ed8">37.53× vs Cloud</text>
+                                <rect class="node-box" x="732" y="84" width="170" height="172" rx="3" fill="#ffffff" stroke="#c2c8d1" stroke-width="1.2"/>
+                                <rect x="732" y="84" width="170" height="4" fill="#0052cc"/>
+                                <text x="746" y="112" font-family="Source Code Pro, monospace" font-size="9.5" font-weight="600" fill="#656d78">Plane 4 · Phase-2</text>
+                                <text x="746" y="134" font-family="Public Sans, sans-serif" font-size="13" font-weight="600" fill="#18181b">Optimize &amp; Sim</text>
+                                <text x="746" y="156" font-family="Source Code Pro, monospace" font-size="10" fill="#3f4652">Top-15 Ablation</text>
+                                <text x="746" y="176" font-family="Source Code Pro, monospace" font-size="10" fill="#166534">INT8+30%: 11.1 KB</text>
+                                <text x="746" y="196" font-family="Source Code Pro, monospace" font-size="10" fill="#3f4652">Fed-GBDT: 0.4378</text>
+                                <text x="746" y="218" font-family="Public Sans, sans-serif" font-size="10.5" fill="#656d78">256 MB Fog Sim</text>
+                                <text x="746" y="236" font-family="Source Code Pro, monospace" font-size="10" fill="#0052cc">37.53× vs Cloud</text>
                             </g>
 
                             <!-- Plane 5: XAI, Policy & SIEM -->
                             <g class="arch-node" id="node-ops" onclick="selectArchNode('ops')">
-                                <rect class="node-box" x="940" y="92" width="160" height="156" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-                                <rect x="940" y="92" width="160" height="6" rx="3" fill="#047857"/>
-                                <text x="954" y="120" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#047857">PLANE 5 · OPS</text>
-                                <text x="954" y="142" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">XAI &amp; SIEM</text>
-                                <text x="954" y="164" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#334155">Top-5 Attributions</text>
-                                <text x="954" y="184" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">τ: 0.35 / 0.70 / 0.80</text>
-                                <text x="954" y="204" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#64748b">Rotating JSONL log</text>
-                                <text x="954" y="222" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#047857">iptables / Suricata</text>
+                                <rect class="node-box" x="940" y="92" width="160" height="156" rx="3" fill="#ffffff" stroke="#c2c8d1" stroke-width="1.2"/>
+                                <rect x="940" y="92" width="160" height="4" fill="#3f4652"/>
+                                <text x="954" y="120" font-family="Source Code Pro, monospace" font-size="9.5" font-weight="600" fill="#656d78">Plane 5 · Ops</text>
+                                <text x="954" y="142" font-family="Public Sans, sans-serif" font-size="13" font-weight="600" fill="#18181b">XAI &amp; SIEM</text>
+                                <text x="954" y="164" font-family="Public Sans, sans-serif" font-size="10.5" fill="#3f4652">Top-5 Attributions</text>
+                                <text x="954" y="184" font-family="Source Code Pro, monospace" font-size="10" fill="#3f4652">τ: 0.35 / 0.70 / 0.80</text>
+                                <text x="954" y="204" font-family="Public Sans, sans-serif" font-size="10.5" fill="#656d78">Rotating JSONL log</text>
+                                <text x="954" y="222" font-family="Source Code Pro, monospace" font-size="9.5" fill="#166534">iptables / Suricata</text>
                             </g>
                         </svg>
                     </div>
@@ -1197,7 +1197,7 @@
                         <span class="status-tag tag-green">ANIMATED PNG · 1280×720</span>
                     </div>
 
-                    <div style="border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: #0f172a;">
+                    <div style="border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: #ffffff;">
                         <img src="/assets/architecture.png" width="1280" height="720" alt="Fog-IDS Dynamic Phase-1 and Phase-2 Architecture (APNG)" style="width: 100%; height: auto; display: block;" />
                     </div>
 

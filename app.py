@@ -27,96 +27,94 @@ st.set_page_config(
 # Custom Styling
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap');
     
     html, body, [class*="css"] {
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Public Sans', -apple-system, 'Segoe UI', Arial, sans-serif;
     }
     
     .stApp {
-        background-color: #f4f6f9;
-        color: #0f172a;
+        background-color: #ffffff;
+        color: #18181b;
     }
     
     .main {
-        background-color: #f4f6f9;
-        color: #0f172a;
+        background-color: #ffffff;
+        color: #18181b;
     }
     
     [data-testid="stSidebar"] {
-        background-color: #0f172a;
-        color: #e2e8f0;
+        background-color: #f7f8fa;
+        color: #18181b;
+        border-right: 1px solid #dfe2e6;
     }
     
-    /* Strict Tab Navigation */
+    /* Flat Enterprise Tab Navigation */
     .stTabs [data-baseweb="tab-list"] {
-        gap: 6px;
+        gap: 2px;
         background-color: #ffffff;
-        padding: 6px 8px;
-        border-radius: 6px;
-        border: 1px solid #e2e8f0;
+        padding: 0;
+        border-radius: 0;
+        border-bottom: 1px solid #dfe2e6;
     }
     
     .stTabs [data-baseweb="tab"] {
-        height: 40px;
+        height: 38px;
         white-space: pre-wrap;
         background-color: transparent;
-        border-radius: 5px;
-        color: #475569;
-        font-weight: 600;
-        font-size: 0.84rem;
-        padding: 0px 14px;
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        border: 1px solid transparent;
-        transition: none;
+        border-radius: 0;
+        color: #656d78;
+        font-weight: 500;
+        font-size: 0.82rem;
+        padding: 0px 12px;
+        font-family: 'Public Sans', sans-serif;
+        border: none;
+        border-bottom: 2px solid transparent;
     }
     
     .stTabs [aria-selected="true"] {
-        background-color: #eff6ff !important;
-        color: #1d4ed8 !important;
-        border: 1px solid #bfdbfe !important;
+        background-color: transparent !important;
+        color: #0052cc !important;
+        font-weight: 600;
+        border-bottom: 2px solid #0052cc !important;
         box-shadow: none !important;
     }
     
-    /* Structured KPI Cards: High-Density, Non-Floating */
+    /* Flat Hairline KPI Cells */
     .kpi-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 15px;
+        background: #f7f8fa;
+        border: 1px solid #dfe2e6;
+        border-radius: 3px;
+        padding: 12px 14px;
         text-align: left;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        transition: none;
     }
     .kpi-card:hover {
-        border-color: #1d4ed8;
+        border-color: #0052cc;
     }
     
     .kpi-val {
-        font-size: 1.65rem;
-        font-weight: 700;
-        color: #0f172a;
-        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: #18181b;
+        font-family: 'Source Code Pro', Consolas, monospace;
         line-height: 1.15;
     }
     .kpi-val-green {
-        color: #047857 !important;
+        color: #166534 !important;
     }
     .kpi-val-purple {
-        color: #1d4ed8 !important;
+        color: #0052cc !important;
     }
     .kpi-val-orange {
-        color: #b45309 !important;
+        color: #92400e !important;
     }
     
     .kpi-lbl {
-        color: #64748b;
-        font-size: 0.68rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        font-weight: 700;
-        font-family: 'JetBrains Mono', monospace;
-        margin-top: 6px;
+        color: #656d78;
+        font-size: 0.70rem;
+        font-weight: 500;
+        font-family: 'Public Sans', sans-serif;
+        margin-top: 4px;
     }
     
     /* Threat Tags */
@@ -128,7 +126,7 @@ st.markdown("""
         font-weight: 700;
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        font-family: 'JetBrains Mono', monospace;
+        font-family: 'Source Code Pro', Consolas, monospace;
     }
     .threat-Critical { background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.35); }
     .threat-High { background: rgba(249, 115, 22, 0.12); color: #f97316; border: 1px solid rgba(249, 115, 22, 0.35); }
@@ -137,12 +135,12 @@ st.markdown("""
     .threat-Normal { background: rgba(74, 222, 128, 0.1); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); }
     
     .code-box {
-        font-family: 'JetBrains Mono', monospace;
-        background: #0f172a;
-        padding: 10px 14px;
-        border-radius: 6px;
-        border: 1px solid #1e293b;
-        color: #38bdf8;
+        font-family: 'Source Code Pro', Consolas, monospace;
+        background: #f7f8fa;
+        padding: 9px 12px;
+        border-radius: 3px;
+        border: 1px solid #dfe2e6;
+        color: #18181b;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -183,18 +181,18 @@ engine = load_engine()
 bench_df, prof_df, per_class_df, fog_df, leak_df, meta, report_text = load_results_data()
 
 st.markdown("""
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #dfe2e6;">
     <div>
-        <h1 style="margin: 0; font-size: 1.75rem; font-weight: 700; color: #0f172a; letter-spacing: -0.025em;">
+        <h1 style="margin: 0; font-size: 1.55rem; font-weight: 600; color: #18181b; letter-spacing: -0.015em;">
             Fog-IDS Defense Center
         </h1>
-        <p style="margin: 4px 0 0 0; color: #64748b; font-size: 0.88rem;">
+        <p style="margin: 3px 0 0 0; color: #656d78; font-size: 0.85rem;">
             Resource-Aware Multi-Class Intrusion Detection for Municipal Fog Nodes (CICIoT2023 + Phase-2 UNSW-NB15)
         </p>
     </div>
     <div style="text-align: right;">
-        <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 5px 12px; border-radius: 4px; font-weight: 700; font-size: 0.74rem; font-family: 'JetBrains Mono', monospace;">
-            ONLINE · 277,369 FLOWS VERIFIED
+        <span style="background: #f6fbf7; color: #166534; border: 1px solid #c6dfc9; padding: 4px 10px; border-radius: 2px; font-weight: 600; font-size: 0.72rem; font-family: 'Source Code Pro', monospace;">
+            277,369 flows verified
         </span>
     </div>
 </div>
@@ -270,7 +268,7 @@ with tab_sim:
         
         st.markdown("""
         <div style="margin-top: 16px; padding: 14px; background: #ffffff; border-radius: 6px; border: 1px solid #e2e8f0;">
-            <div style="font-weight: 700; color: #0f172a; font-family: 'JetBrains Mono', monospace; margin-bottom: 6px;">Edge Hardware Profile:</div>
+            <div style="font-weight: 600; color: #18181b; font-family: 'Source Code Pro', Consolas, monospace; margin-bottom: 6px;">Edge Hardware Profile:</div>
             <div style="font-size: 0.84rem; color: #475569;">• Target Architecture: ARM Cortex-A72 (Pi4-class)</div>
             <div style="font-size: 0.84rem; color: #475569;">• Latency Scaling Budget: &lt; 1.0 ms / sample</div>
             <div style="font-size: 0.84rem; color: #475569;">• Model Footprint: &lt; 500 KB</div>
@@ -381,8 +379,8 @@ with tab_tier:
         
         st.markdown(f"""
         <div style="background: #101014; border: 1px solid {tier_colors[active_tier]}; border-radius: 4px; padding: 18px; text-align: left;">
-            <div style="color: #a1a1aa; font-size: 0.72rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;">ACTIVE INFERENCE TIER</div>
-            <div style="font-size: 1.7rem; font-weight: 800; color: {tier_colors[active_tier]}; margin: 4px 0; font-family: 'JetBrains Mono', monospace;">{active_tier} TIER</div>
+            <div style="color: #656d78; font-size: 0.72rem; font-weight: 600; font-family: 'Source Code Pro', Consolas, monospace;">ACTIVE INFERENCE TIER</div>
+            <div style="font-size: 1.55rem; font-weight: 600; color: {tier_colors[active_tier]}; margin: 4px 0; font-family: 'Source Code Pro', Consolas, monospace;">{active_tier} TIER</div>
             <div style="font-size: 1.0rem; font-weight: 700; color: #ffffff;">Model: {active_model}</div>
             <div style="margin-top: 8px; font-size: 0.82rem; color: #a1a1aa;">
                 { "Maximum macro-F1 (0.8099), optimal under edge CPU load (<45%)." if active_tier == 'FULL' else 
@@ -416,7 +414,7 @@ with tab_tier:
         fig_tradeoff.update_layout(
             paper_bgcolor="#09090c",
             plot_bgcolor="#101014",
-            font=dict(color="#a1a1aa", family="JetBrains Mono"),
+            font=dict(color="#3f4652", family="Source Code Pro"),
             height=340
         )
         st.plotly_chart(fig_tradeoff, width="stretch")
@@ -456,7 +454,7 @@ with tab_bench:
             fig_bar.update_layout(
                 paper_bgcolor="#09090c",
                 plot_bgcolor="#101014",
-                font=dict(color="#a1a1aa", family="JetBrains Mono"),
+                font=dict(color="#3f4652", family="Source Code Pro"),
                 height=380,
                 legend=dict(title="Metric")
             )
@@ -484,7 +482,7 @@ with tab_bench:
             fig_per.update_layout(
                 paper_bgcolor="#09090c",
                 plot_bgcolor="#101014",
-                font=dict(color="#a1a1aa", family="JetBrains Mono"),
+                font=dict(color="#3f4652", family="Source Code Pro"),
                 height=350
             )
             st.plotly_chart(fig_per, width="stretch")
@@ -515,7 +513,7 @@ with tab_bench:
             fig_lat.update_layout(
                 paper_bgcolor="#09090c",
                 plot_bgcolor="#101014",
-                font=dict(color="#a1a1aa", family="JetBrains Mono"),
+                font=dict(color="#3f4652", family="Source Code Pro"),
                 height=360
             )
             st.plotly_chart(fig_lat, width="stretch")
@@ -540,7 +538,7 @@ with tab_bench:
             fig_fog.update_layout(
                 paper_bgcolor="#09090c",
                 plot_bgcolor="#101014",
-                font=dict(color="#a1a1aa", family="JetBrains Mono"),
+                font=dict(color="#3f4652", family="Source Code Pro"),
                 height=340
             )
             st.plotly_chart(fig_fog, width="stretch")
@@ -626,7 +624,7 @@ with tab_inspect:
         fig_prob.update_layout(
             paper_bgcolor="#09090c",
             plot_bgcolor="#101014",
-            font=dict(color="#a1a1aa", family="JetBrains Mono"),
+            font=dict(color="#3f4652", family="Source Code Pro"),
             height=320
         )
         st.plotly_chart(fig_prob, width="stretch")

@@ -53,30 +53,30 @@ F_PILL = _font("consolab.ttf", 9)
 F_STATE = _font("consolab.ttf", 11)
 F_FOOT = _font("segoeui.ttf", 10)
 
-# Refined Light Slate Enterprise Palette
-BG = "#F4F6F9"
-HEADER_BG = "#0F172A"
-HEADER_BORDER = "#1E293B"
+# Institutional IEEE / Enterprise Light Palette (Zero dark-navy/cyan clichés)
+BG = "#F7F8FA"
+HEADER_BG = "#FFFFFF"
+HEADER_BORDER = "#DFE2E6"
 PANEL_BG = "#FFFFFF"
-PANEL_BORDER = "#DCE3EC"
-CARD_BG = "#F8FAFC"
-CARD_BORDER = "#CBD5E1"
-INK = "#0F172A"
-INK2 = "#334155"
-MUTED = "#64748B"
+PANEL_BORDER = "#D4D7DD"
+CARD_BG = "#F9FAFB"
+CARD_BORDER = "#DFE2E6"
+INK = "#18181B"
+INK2 = "#3F4652"
+MUTED = "#656D78"
 
-# Semantic Accents
-COBALT = "#1D4ED8"
-COBALT_BG = "#EFF6FF"
-EMERALD = "#059669"
-EMERALD_BG = "#ECFDF5"
-AMBER = "#D97706"
-AMBER_BG = "#FFFBEB"
-CRIMSON = "#DC2626"
-CRIMSON_BG = "#FEF2F2"
-SLATE_LINE = "#94A3B8"
-CYAN_ACCENT = "#0284C7"
-CYAN_BG = "#F0F9FF"
+# Restrained Semantic Accents
+COBALT = "#0052CC"
+COBALT_BG = "#F0F5FF"
+EMERALD = "#166534"
+EMERALD_BG = "#F6FBF7"
+AMBER = "#92400E"
+AMBER_BG = "#FDFAF3"
+CRIMSON = "#991B1B"
+CRIMSON_BG = "#FDF6F6"
+SLATE_LINE = "#656D78"
+CYAN_ACCENT = "#3F4652"
+CYAN_BG = "#F4F5F7"
 
 
 def rbox(d: ImageDraw.ImageDraw, xy, r: int, fill, outline=None, width: int = 1):
@@ -214,23 +214,22 @@ def draw_frame(state_idx: int, sub_t: float, cpu_display: float) -> Image.Image:
     d = ImageDraw.Draw(img)
 
     # ------------------------------------------------------------------
-    # TOP HEADER BAND
+    # TOP HEADER BAND (Crisp Institutional White + Steel Blue Rule)
     # ------------------------------------------------------------------
     d.rectangle([0, 0, CW, 76 * SS], fill=HEADER_BG)
-    d.rectangle([0, 74 * SS, CW, 76 * SS], fill="#38BDF8")
+    d.rectangle([0, 74 * SS, CW, 76 * SS], fill=COBALT)
 
-    # Left status pill
-    rbox(d, (28, 20, 186, 54), 5, "#064E3B", "#10B981", 1)
-    d.ellipse([40 * SS, 33 * SS, 48 * SS, 41 * SS], fill="#34D399")
-    text(d, (55, 37), "LIVE DYNAMIC FLOW", F_BADGE, "#D1FAE5", anchor="lm")
+    # Left technical figure tag (flat monochrome, zero neon pill)
+    rbox(d, (28, 22, 184, 52), 3, "#F4F5F7", "#C2C8D1", 1)
+    text(d, (106, 37), "SYSTEM ARCHITECTURE", F_PILL, INK, anchor="mm")
 
-    text(d, (206, 26), "FOG-IDS: END-TO-END PHASE-1 & PHASE-2 ARCHITECTURE", F_TITLE, "#FFFFFF", anchor="lm")
-    text(d, (206, 50), "Resource-Aware Multi-Class IoT Intrusion Detection  ·  CICIoT2023 + UNSW-NB15  ·  FR5 Hysteresis  ·  INT8 Fog Simulation", F_SUB, "#CBD5E1", anchor="lm")
+    text(d, (204, 27), "FOG-IDS: END-TO-END PHASE-1 & PHASE-2 ARCHITECTURE", F_TITLE, INK, anchor="lm")
+    text(d, (204, 51), "Resource-Aware Multi-Class IoT Intrusion Detection  ·  CICIoT2023 + UNSW-NB15  ·  FR5 Hysteresis  ·  INT8 Fog Simulation", F_SUB, MUTED, anchor="lm")
 
-    # Right university card
-    rbox(d, (1302, 16, 1572, 58), 5, "#1E293B", "#334155", 1)
-    text(d, (1437, 29), "REVA UNIVERSITY · CECT", F_META_B, "#F8FAFC", anchor="mm")
-    text(d, (1437, 46), "RAGHUNATHAREDDY GR (R23EA094)", F_META, "#38BDF8", anchor="mm")
+    # Right university card (clean flat hairline)
+    rbox(d, (1302, 16, 1572, 58), 3, "#F7F8FA", "#C2C8D1", 1)
+    text(d, (1437, 29), "REVA UNIVERSITY · CECT", F_META_B, INK, anchor="mm")
+    text(d, (1437, 46), "RAGHUNATHAREDDY GR (R23EA094)", F_META, COBALT, anchor="mm")
 
     # ------------------------------------------------------------------
     # 5 COLUMN LAYOUT (total width 1544 from x=28 to x=1572)
@@ -428,7 +427,7 @@ def draw_frame(state_idx: int, sub_t: float, cpu_display: float) -> Image.Image:
     ], EMERALD)
 
     draw_card(d, 1314, 630, 242, 150, "Deployment & Exports", [
-        ("Vercel Prod (v2.0.1, 13.4 MB)", INK, F_MONO_B),
+        ("Vercel Prod (v2.1.0, 13.4 MB)", INK, F_MONO_B),
         ("  rio-project-smart-city.vercel.app", COBALT, F_PILL),
         ("Local FastAPI + 12 Models", INK2, F_MONO_B),
         ("  Port 8000 / Streamlit 8501", MUTED, F_MONO),
@@ -510,14 +509,14 @@ def draw_frame(state_idx: int, sub_t: float, cpu_display: float) -> Image.Image:
         d.ellipse([px * SS - r_in, py * SS - r_in, px * SS + r_in, py * SS + r_in], fill=col)
 
     # ------------------------------------------------------------------
-    # BOTTOM LIVE STATUS BAR
+    # BOTTOM LIVE STATUS BAR (Clean Institutional Footer Strip)
     # ------------------------------------------------------------------
-    rbox(d, (28, 818, 1572, 872), 7, "#0F172A", "#1E293B", 1)
-    rbox(d, (42, 830, 266, 860), 5, st["accent"], st["accent"], 1)
+    rbox(d, (28, 818, 1572, 872), 4, "#FFFFFF", "#C2C8D1", 1)
+    rbox(d, (42, 830, 266, 860), 3, st["accent"], st["accent"], 1)
     text(d, (154, 845), st["label"], F_STATE, "#FFFFFF", anchor="mm")
 
-    text(d, (286, 837), f"ACTIVE ROUTE:  46-D Flow -> FR5 ({cpu_display:4.1f}% CPU) -> {st['tier']} [{st['model']}] -> Phase-2 INT8/Policy -> SIEM", F_MONO_B, "#F8FAFC", anchor="lm")
-    text(d, (286, 855), f"SAMPLE TRACE:  {st['flow']}   |   {st['policy']}   |   66/66 pytest   |   12/12 + 4/4 SHA-256", F_FOOT, "#94A3B8", anchor="lm")
+    text(d, (286, 837), f"ACTIVE ROUTE:  46-D Flow -> FR5 ({cpu_display:4.1f}% CPU) -> {st['tier']} [{st['model']}] -> Phase-2 INT8/Policy -> SIEM", F_MONO_B, INK, anchor="lm")
+    text(d, (286, 855), f"SAMPLE TRACE:  {st['flow']}   |   {st['policy']}   |   73/73 pytest   |   12/12 + 4/4 SHA-256", F_FOOT, MUTED, anchor="lm")
 
     return img.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS).convert("RGB")
 
