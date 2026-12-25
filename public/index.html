@@ -981,10 +981,17 @@
                         <button class="sub-tab-btn active" onclick="showPhase2Table('hardware_simulation', this)">Fog vs. Cloud Simulation</button>
                         <button class="sub-tab-btn" onclick="showPhase2Table('quantization_pruning', this)">INT8 Quantization &amp; Pruning</button>
                         <button class="sub-tab-btn" onclick="showPhase2Table('federated_comparison', this)">Non-IID Federated</button>
+                        <button class="sub-tab-btn" onclick="showPhase2Table('dp_federated_tradeoff', this)">DP-Fed &amp; SecAgg</button>
+                        <button class="sub-tab-btn" onclick="showPhase2Table('adversarial_robustness', this)">Adversarial Robustness</button>
+                        <button class="sub-tab-btn" onclick="showPhase2Table('hw_cost_features', this)">HW-Cost Features</button>
+                        <button class="sub-tab-btn" onclick="showPhase2Table('multiseed_stats', this)">5-Seed Stats</button>
+                        <button class="sub-tab-btn" onclick="showPhase2Table('soak_endurance', this)">10k-Flow Soak</button>
                         <button class="sub-tab-btn" onclick="showPhase2Table('threshold_policy', this)">SOC Threshold Policies</button>
                         <button class="sub-tab-btn" onclick="showPhase2Table('feature_ablation', this)">UNSW-NB15 Feature Ablation</button>
                         <button class="sub-tab-btn" onclick="showPhase2Table('ciciot_feature_ranking', this)">CICIoT2023 Feature Ranking</button>
                     </div>
+
+                    <div id="phase2-tinyml-banner" class="inline-note" style="display: none; margin-bottom: 10px; background: var(--bg-surface); border-color: var(--border); color: var(--ink-secondary);"></div>
 
                     <div class="table-container" id="phase2-table-wrap">
                         <table class="data-table" id="phase2-dynamic-table">
@@ -1017,6 +1024,14 @@
                         <a class="figure-card" href="/assets/phase2_federated_threshold.png" target="_blank" rel="noopener noreferrer">
                             <img src="/assets/phase2_federated_threshold.png" alt="Non-IID Federated and SOC Threshold Curves" width="3420" height="1290" loading="lazy">
                             <span>Non-IID Federated Learning &amp; Threshold Policies</span>
+                        </a>
+                        <a class="figure-card" href="/assets/phase2_dp_adversarial.png" target="_blank" rel="noopener noreferrer">
+                            <img src="/assets/phase2_dp_adversarial.png" alt="DP-FedAvg Privacy Tradeoff and Adversarial Evasion Robustness" width="2664" height="959" loading="lazy">
+                            <span>DP-FedAvg + SecAgg Tradeoff &amp; Adversarial Robustness</span>
+                        </a>
+                        <a class="figure-card" href="/assets/phase2_soak_hwcost.png" target="_blank" rel="noopener noreferrer">
+                            <img src="/assets/phase2_soak_hwcost.png" alt="10,000-Flow Soak Endurance and Hardware-Cost Feature Selection" width="2711" height="1071" loading="lazy">
+                            <span>10k-Flow FR5 Soak Endurance &amp; HW-Cost Feature Selection</span>
                         </a>
                     </div>
                 </div>

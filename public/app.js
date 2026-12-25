@@ -1360,6 +1360,14 @@ async function loadPhase2Summary() {
         const res = await fetch(`${API_BASE}/api/v1/phase2/summary`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         phase2Cache = await res.json();
+        const tm = phase2Cache.tinyml_export;
+        const tmEl = document.getElementById("phase2-tinyml-banner");
+        if (tmEl && tm) {
+            const dims = Array.isArray(tm.layer_dims) ? tm.layer_dims.join("→") : "—";
+            const sha = String(tm.sha256 || "").slice(0, 16);
+            tmEl.style.display = "block";
+            tmEl.innerHTML = `<strong>C99 TinyML Export Ready:</strong> <code>models/phase2/ciciot_mlp_int8.h</code> · topology <code>${esc(dims)}</code> · ${Number(tm.file_bytes || 0).toLocaleString()} bytes · SHA-256 <code>${esc(sha)}…</code>`;
+        }
         showPhase2Table("hardware_simulation");
         syncPhase2ModelOptions();
         runPhase2CloudCompare();
@@ -1495,16 +1503,24 @@ function showPhase2Table(key, btnEl) {
     const FIXED4_COLS = new Set([
         "accuracy", "macro_f1", "fpr", "rare_recall", "key_attack_mean_recall", "ddos_mirai_recall",
         "val_macro_f1", "val_fpr", "test_accuracy", "test_macro_f1", "test_fpr", "test_attack_recall", "test_rare_recall",
-        "importance", "hybrid_score", "rf_importance", "mutual_info", "score"
+        "importance", "hybrid_score", "rf_importance", "mutual_info", "score",
+        "acc_undefended", "macro_f1_undefended", "attack_evasion_rate",
+        "acc_defended", "macro_f1_defended", "evasion_after_defense",
+        "acc_mean", "acc_std", "acc_ci95_half", "macro_f1_mean", "macro_f1_std", "macro_f1_ci95_half",
+        "noise_sigma"
     ]);
-    const FIXED2_COLS = new Set(["attack_threshold"]);
+    const FIXED5_COLS = new Set(["f1_per_cost_unit"]);
+    const SCI_COLS = new Set(["secagg_max_err", "delta"]);
+    const FIXED2_COLS = new Set(["attack_threshold", "alpha_cost_weight", "epsilon", "rss_mb", "rss_drift_mb"]);
     const NA_ZERO_COLS = new Set(["batch_us", "model_kb"]);
-    const cols = Object.keys(rows[0]).slice(0, 9);
+    const cols = Object.keys(rows[0]).slice(0, 12);
     thead.innerHTML = `<tr>${cols.map(c => `<th>${esc(c.replace(/_/g, " "))}</th>`).join("")}</tr>`;
     tbody.innerHTML = rows.map(r => `<tr>${cols.map(c => {
         const v = r[c];
         if (typeof v === "number") {
             if (NA_ZERO_COLS.has(c) && v === 0) return `<td class="num" style="color: var(--ink-muted);">—</td>`;
+            if (SCI_COLS.has(c)) return `<td class="num">${v === 0 ? "0" : v.toExponential(2)}</td>`;
+            if (FIXED5_COLS.has(c)) return `<td class="num">${v.toFixed(5)}</td>`;
             if (FIXED2_COLS.has(c)) return `<td class="num">${v.toFixed(2)}</td>`;
             if (FIXED4_COLS.has(c)) return `<td class="num">${v.toFixed(4)}</td>`;
             return `<td class="num">${Number.isInteger(v) ? v : v.toFixed(4).replace(/\.?0+$/, "")}</td>`;

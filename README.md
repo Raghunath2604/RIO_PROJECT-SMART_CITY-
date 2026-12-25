@@ -6,7 +6,7 @@
 [![Python Version](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-22c55e.svg)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Production%20Microservice-22c55e.svg)](https://fastapi.tiangolo.com)
 [![Streamlit](https://img.shields.io/badge/Streamlit-SOC%20Console-22c55e.svg)](https://streamlit.io)
-[![Test Suite](https://img.shields.io/badge/Tests-66%2F66%20Passing-22c55e.svg)](tests/)
+[![Test Suite](https://img.shields.io/badge/Tests-80%2F80%20Passing-22c55e.svg)](tests/)
 [![Dataset](https://img.shields.io/badge/Dataset-CICIoT2023%20(Real)-ffffff.svg)](https://www.unb.ca/cic/datasets/iot-dataset-2023.html)
 [![Code Style](https://img.shields.io/badge/Code%20Style-Black-050507.svg)](https://github.com/psf/black)
 [![License](https://img.shields.io/badge/License-MIT-ffffff.svg)](LICENSE)
@@ -28,6 +28,7 @@
 - **Live Software Firewall ACL API (`/api/v1/firewall/rules`):** Add/remove/reset IP/CIDR or vector rules enforced directly inside `/api/v1/predict` and `/api/v1/predict/adaptive` (`BLOCKED` / `MONITOR` / `ALLOW` + `matched_rule_id`), plus iptables/Suricata draft export.
 - **Custom Flow Inspector:** Test built-in calibrated presets, tweak sliders, or paste arbitrary JSON objects / 46-value CSV rows with optional `src_ip` ACL checks.
 - **Live Host Socket Scan (`/api/v1/system/live-flows`):** Local `START_DEMO.bat` / `cli.py serve` classifies active OS TCP/UDP sockets via `psutil` without requiring Npcap (wire-level L2 TCP flags/IAT still require Npcap + `scapy`).
+- **Advanced Phase-2 Suite (`results/PHASE2_REPORT.md`):** 11 live empirical tables across UNSW-NB15 & CICIoT2023 including DP-FedAvg + pairwise Secure Aggregation (`<= 2.00e-15` reconstruction error), L-infinity continuous-feature adversarial robustness, hardware-cost weighted Top-12 feature selection (`-39.9%` cost at `alpha=0.50`), 5-seed 95% CIs, 10,000-flow FR5 soak endurance (`+0.05 MB` steady-state RSS delta, 3 switches), and zero-dependency C99 TinyML header export (`models/phase2/ciciot_mlp_int8.h`, `5,664 B` raw params, `SHA-256` verified).
 - **Dynamic Animated Architecture (`assets/architecture.png`):** 20-frame `1280x720` APNG (727 KB) looping all 4 FR5 operational states across Phase-1 & Phase-2, paired with an interactive SVG node tracer on the `Architecture` tab.
 
 ---

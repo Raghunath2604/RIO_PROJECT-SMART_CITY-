@@ -124,3 +124,86 @@
 ```
 
 ![Federated and Threshold](figures/phase2_federated_threshold.png)
+
+## 6. Differential Privacy (Gaussian Mechanism) & Pairwise Secure Aggregation
+Evaluated across 6 communication rounds on the Non-IID 4-zone `UNSW-NB15` split (`clip_norm = 1.0`, `delta = 1e-5`). Pairwise additive masking (Bonawitz-style) recovers the exact aggregate mean to machine precision (`secagg_max_err <= 2.00e-15`).
+
+| epsilon | delta | clip_norm | noise_sigma | secagg_max_err | accuracy | macro_f1 | rounds |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| Inf (No DP) | 1.00e-05 | 1.0 | 0.0000 | 1.60e-15 | 0.5698 | 0.2476 | 6 |
+| 10.0 | 1.00e-05 | 1.0 | 0.4845 | 2.00e-15 | 0.5616 | 0.2217 | 6 |
+| 5.0 | 1.00e-05 | 1.0 | 0.9690 | 1.83e-15 | 0.4882 | 0.1926 | 6 |
+| 2.0 | 1.00e-05 | 1.0 | 2.4224 | 1.86e-15 | 0.1838 | 0.0936 | 6 |
+| 1.0 | 1.00e-05 | 1.0 | 4.8448 | 1.78e-15 | 0.1442 | 0.0811 | 6 |
+
+Key finding: `epsilon = 10.0` retains `98.6%` of the non-private baseline accuracy (`0.5616` vs `0.5698`), while strong privacy budgets (`epsilon <= 2.0`) cause Gaussian noise (`sigma >= 2.42`) to dominate clipped 420-parameter updates.
+
+## 7. Adversarial Evasion Robustness & Feature-Squeezing Defense (CICIoT2023)
+Bounded L-infinity jitter applied **only** to continuous standardized flow features on attack rows (binary TCP/protocol flags preserved verbatim so flows remain physically valid). Defense applies z-score clipping (`|z| <= 3.5`) and `0.25`-step feature squeezing.
+
+| model | epsilon | acc_undefended | macro_f1_undefended | attack_evasion_rate | acc_defended | macro_f1_defended | evasion_after_defense |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| LightGBM (FULL) | 0.00 | 0.9600 | 0.9409 | 0.0057 | 0.5400 | 0.3828 | 0.0057 |
+| CompactMLP (REDUCED) | 0.00 | 0.7200 | 0.6691 | 0.0000 | 0.7150 | 0.6511 | 0.0000 |
+| CompactMLP-INT8+P30 | 0.00 | 0.7200 | 0.6841 | 0.0000 | 0.6800 | 0.6470 | 0.0000 |
+| LogReg (MINIMAL) | 0.00 | 0.6600 | 0.5686 | 0.0057 | 0.5850 | 0.4877 | 0.0000 |
+| LightGBM (FULL) | 0.10 | 0.4350 | 0.3974 | 0.0000 | 0.5200 | 0.3693 | 0.0000 |
+| CompactMLP (REDUCED) | 0.10 | 0.7200 | 0.6667 | 0.0114 | 0.6900 | 0.6201 | 0.0171 |
+| CompactMLP-INT8+P30 | 0.10 | 0.6900 | 0.6555 | 0.0114 | 0.6950 | 0.6361 | 0.0114 |
+| LogReg (MINIMAL) | 0.10 | 0.6400 | 0.5873 | 0.0171 | 0.5500 | 0.4845 | 0.0114 |
+| LightGBM (FULL) | 0.20 | 0.3850 | 0.3741 | 0.0057 | 0.3150 | 0.3019 | 0.0057 |
+| CompactMLP (REDUCED) | 0.20 | 0.7000 | 0.6303 | 0.0229 | 0.6500 | 0.5876 | 0.0171 |
+| CompactMLP-INT8+P30 | 0.20 | 0.6850 | 0.6371 | 0.0171 | 0.6400 | 0.5840 | 0.0171 |
+| LogReg (MINIMAL) | 0.20 | 0.5900 | 0.5286 | 0.0286 | 0.5250 | 0.4131 | 0.0457 |
+| LightGBM (FULL) | 0.50 | 0.2850 | 0.3208 | 0.0000 | 0.1900 | 0.2160 | 0.0000 |
+| CompactMLP (REDUCED) | 0.50 | 0.5900 | 0.5431 | 0.0514 | 0.5800 | 0.5181 | 0.0457 |
+| CompactMLP-INT8+P30 | 0.50 | 0.5700 | 0.5207 | 0.0400 | 0.5400 | 0.4692 | 0.0400 |
+| LogReg (MINIMAL) | 0.50 | 0.4300 | 0.3720 | 0.0514 | 0.3700 | 0.2581 | 0.0571 |
+
+Key finding: Axis-aligned LightGBM splits suffer sharp multi-class confusion under `epsilon = 0.20` jitter (`0.9600 -> 0.3850`), though evasion-to-Benign stays `<= 0.57%` (attacks shift into other attack classes). `CompactMLP` and `CompactMLP-INT8+P30` remain dramatically smoother (`0.7200 -> 0.7000` / `0.6850` at `epsilon = 0.20`). Naive `0.25`-step feature squeezing degrades clean LightGBM accuracy (`0.9600 -> 0.5400`) and is therefore **not** recommended ahead of tree tiers; it should be enabled only on neural tiers if evasion defense outweighs a `0.5%` clean accuracy drop.
+
+![DP-FedAvg and Adversarial Robustness](figures/phase2_dp_adversarial.png)
+
+## 8. Hardware-Cost Weighted Feature Selection (Top-12 UNSW-NB15)
+| alpha_cost_weight | n_features | extract_cost_units | accuracy | macro_f1 | f1_per_cost_unit | top_features |
+|---:|---:|---:|---:|---:|---:|:---|
+| 0.00 | 12 | 27.6 | 0.6020 | 0.3065 | 0.01111 | sbytes, sttl, smean, ct_dst_sport_ltm, ct_srv_src |
+| 0.25 | 12 | 25.4 | 0.6200 | 0.3000 | 0.01181 | sbytes, sttl, smean, sload, ct_dst_sport_ltm |
+| 0.50 | 12 | 16.6 | 0.6187 | 0.2835 | 0.01708 | sbytes, sttl, dttl, smean, dbytes |
+| 0.75 | 12 | 12.0 | 0.6271 | 0.2484 | 0.02070 | sbytes, sttl, dttl, dbytes, service |
+
+Raising the extraction cost penalty to `alpha = 0.50` eliminates expensive rolling RTT/jitter statistics, reducing per-packet extraction cost by **`39.9%`** (`27.6 -> 16.6` units) and boosting Macro-F1 per cost unit by **`53.7%`**. At `alpha = 0.75`, only zero-overhead L3/L4 header fields remain (`12.0` units, `+86.3%` F1/cost efficiency).
+
+## 9. 5-Seed Statistical Stability & 95% Confidence Intervals (UNSW-NB15)
+| model | n_seeds | acc_mean | acc_std | acc_ci95_half | macro_f1_mean | macro_f1_std | macro_f1_ci95_half |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| CompactMLP | 5 | 0.7242 | 0.0115 | 0.0143 | 0.3935 | 0.0129 | 0.0160 |
+| LogReg | 5 | 0.6843 | 0.0000 | 0.0000 | 0.3424 | 0.0000 | 0.0000 |
+
+## 10. Sustained 10,000-Flow FR5 Endurance Soak Test
+Executed across 10 consecutive windows (`1,000` real CICIoT2023 flows each) traversing nominal load, ramp-up, DDoS saturation, **deadband hold (`72%`, `71%`)**, and recovery. Steady-state RSS delta from Window 1 to Window 10 is **`+0.05 MB`** (zero leak), with exactly **3 hysteresis-governed tier switches**.
+
+| window | cpu_pct | active_tier | flows | wall_ms | p50_us | p95_us | p99_us | rss_mb | rss_drift_mb | cumulative_switches |
+|---:|---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 25 | FULL | 1000 | 19838.4 | 3634.5 | 38127.6 | 58817.2 | 257.94 | 0.00 | 0 |
+| 2 | 32 | FULL | 1000 | 7023.0 | 3194.3 | 4424.8 | 5679.7 | 257.96 | 0.02 | 0 |
+| 3 | 58 | REDUCED | 1000 | 1103.8 | 329.9 | 656.2 | 822.1 | 257.98 | 0.04 | 1 |
+| 4 | 64 | REDUCED | 1000 | 880.8 | 282.7 | 374.7 | 484.8 | 257.98 | 0.04 | 1 |
+| 5 | 88 | MINIMAL | 1000 | 661.9 | 110.3 | 153.2 | 239.8 | 257.98 | 0.04 | 2 |
+| 6 | 91 | MINIMAL | 1000 | 673.8 | 112.8 | 159.6 | 210.1 | 257.98 | 0.04 | 2 |
+| 7 | 72 | MINIMAL | 1000 | 650.9 | 110.5 | 139.2 | 178.4 | 257.99 | 0.05 | 2 |
+| 8 | 71 | MINIMAL | 1000 | 664.9 | 110.0 | 163.5 | 208.4 | 257.99 | 0.05 | 2 |
+| 9 | 30 | FULL | 1000 | 6630.2 | 3064.1 | 3669.4 | 3898.5 | 257.99 | 0.05 | 3 |
+| 10 | 24 | FULL | 1000 | 6829.0 | 3135.6 | 3714.9 | 3888.7 | 257.99 | 0.05 | 3 |
+
+![10k-Flow Soak and HW-Cost Features](figures/phase2_soak_hwcost.png)
+
+## 11. Zero-Dependency C99 TinyML Export & Hardware Follow-Up Boundary
+- **Header Artifact:** `models/phase2/ciciot_mlp_int8.h` (`26,763` bytes source, `5,664` bytes raw INT8 weights + FP32 biases)
+- **Topology:** `46 -> 64 -> 32 -> 8` (`30.01%` magnitude-pruned sparsity, symmetric INT8 per-layer scale)
+- **SHA-256 (manifest-verified):** `df13ad2cb9fee92f4a4cca7ace230b42560ab25cbc866b4e86e0bb01e562123f`
+- **Entry Point:** `fogids_predict_int8(const float *raw_x, float *probs_out)` (zero heap allocation, portable across ARM Cortex-M / ESP32 / Raspberry Pi 4)
+- **Physical-Hardware Follow-Ups (Outside Software Simulation Scope):**
+  1. Direct USB-C wattmeter power readings and thermal throttling curves on physical Raspberry Pi 4 hardware.
+  2. Live wire-level Layer-2 TCP flag/IAT packet sniffing via Npcap + `scapy` (local host currently runs OS-level TCP/UDP socket classification via `psutil`).
+  3. On-target C99 compilation (`arm-none-eabi-gcc` / `gcc -O2`) verifying hardware MAC cycle counts once an embedded toolchain is attached.

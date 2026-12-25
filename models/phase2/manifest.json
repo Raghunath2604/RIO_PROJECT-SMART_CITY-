@@ -36,6 +36,17 @@
       "dataset": "CICIoT2023",
       "compression": "30% Prune + INT8",
       "fp32_parity": 1.0
+    },
+    "ciciot_mlp_int8.h": {
+      "sha256": "df13ad2cb9fee92f4a4cca7ace230b42560ab25cbc866b4e86e0bb01e562123f",
+      "size_bytes": 26763,
+      "format": "C99 TinyML INT8 Header",
+      "layer_dims": [
+        46,
+        64,
+        32,
+        8
+      ]
     }
   }
 }

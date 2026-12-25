@@ -1145,6 +1145,7 @@ def _load_phase2_policies() -> Dict[str, Any]:
 @app.get("/api/v1/phase2/summary", tags=["Phase-2"])
 def get_phase2_summary():
     """Returns empirical Phase-2 results tables and exported compressed artifact manifest."""
+    import json
     root = os.path.dirname(os.path.abspath(__file__))
     res_dir = os.path.join(root, "results")
     files = {
@@ -1154,6 +1155,11 @@ def get_phase2_summary():
         "federated_comparison": "phase2_federated_comparison.csv",
         "threshold_policy": "phase2_threshold_policy.csv",
         "hardware_simulation": "phase2_hardware_simulation.csv",
+        "dp_federated_tradeoff": "phase2_dp_fed_tradeoff.csv",
+        "adversarial_robustness": "phase2_adversarial_robustness.csv",
+        "hw_cost_features": "phase2_hw_cost_features.csv",
+        "multiseed_stats": "phase2_multiseed_stats.csv",
+        "soak_endurance": "phase2_soak_endurance.csv",
     }
     tables = {}
     for key, fname in files.items():
@@ -1162,10 +1168,28 @@ def get_phase2_summary():
             tables[key] = pd.read_csv(fpath).fillna("").to_dict(orient="records")
         else:
             tables[key] = []
+    tinyml_export = None
+    manifest_path = os.path.join(root, "models", "phase2", "manifest.json")
+    if os.path.exists(manifest_path):
+        with open(manifest_path, "r", encoding="utf-8") as mf:
+            art = json.load(mf).get("artifacts", {}).get("ciciot_mlp_int8.h")
+            if art:
+                tinyml_export = {
+                    "file_bytes": art.get("size_bytes"),
+                    "layer_dims": art.get("layer_dims"),
+                    "sha256": art.get("sha256"),
+                    "format": art.get("format"),
+                }
+    if tinyml_export is None:
+        lite_sum = os.path.join(root, "api", "models_lite", "phase2_summary.json")
+        if os.path.exists(lite_sum):
+            with open(lite_sum, "r", encoding="utf-8") as lf:
+                tinyml_export = json.load(lf).get("tinyml_export")
     return {
         "success": True,
         "policies": _load_phase2_policies(),
         "tables": tables,
+        "tinyml_export": tinyml_export,
     }
 
 

@@ -1,0 +1,5 @@
+alpha_cost_weight,n_features,extract_cost_units,accuracy,macro_f1,f1_per_cost_unit,top_features
+0.0,12,27.6,0.602,0.3065,0.01111,"sbytes, sttl, smean, ct_dst_sport_ltm, ct_srv_src"
+0.25,12,25.4,0.62,0.3,0.01181,"sbytes, sttl, smean, sload, ct_dst_sport_ltm"
+0.5,12,16.6,0.6187,0.2835,0.01708,"sbytes, sttl, dttl, smean, dbytes"
+0.75,12,12.0,0.6271,0.2484,0.0207,"sbytes, sttl, dttl, dbytes, service"
