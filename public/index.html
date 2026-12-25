@@ -26,8 +26,10 @@
                     <h2>Fog-IDS</h2>
                     <span>CECT · REVA University</span>
                 </div>
+                <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileNav()" aria-expanded="false" aria-controls="sidebar-nav-wrap">Menu</button>
             </div>
 
+            <div class="sidebar-nav-wrap" id="sidebar-nav-wrap">
             <div class="sidebar-section-title">Overview</div>
             <nav class="sidebar-menu">
                 <button class="nav-item active" onclick="switchTab('flow')">
@@ -87,6 +89,7 @@
                     <span class="status-dot green-dot" id="sidebar-api-dot"></span>
                     <span id="sidebar-api-text">Checking runtime...</span>
                 </div>
+            </div>
             </div>
         </aside>
 
@@ -153,7 +156,7 @@
                             Replaces slow cloud-only packet inspection with an adaptive, energy-aware edge pipeline. Under nominal CPU load it runs LightGBM (96.74% accuracy, 0.8099 Macro-F1); during DDoS spikes FR5 hysteresis shifts seamlessly to CompactMLP (132.1 µs) or LogReg (78.6 µs), explains every prediction locally, enforces SOC policy thresholds, and cuts mean latency <b>37.53×</b> and energy <b>119.7×</b> versus a Cloud WAN baseline.
                         </p>
                         <div class="mission-actions">
-                            <select id="flow-scenario-select" class="form-input" style="width: auto; min-width: 245px;">
+                            <select id="flow-scenario-select" class="form-input flex-select">
                                 <option value="28">DDoS-SYN_Flood @ 28% CPU (FULL)</option>
                                 <option value="58">SqlInjection @ 58% CPU (REDUCED)</option>
                                 <option value="88">Mirai-greip_flood @ 88% CPU (MINIMAL)</option>
@@ -300,7 +303,7 @@
                             <p class="panel-sub">Dispatches real CICIoT2023 flows across 4 heterogeneous nodes with independent FR5 hysteresis, live ML inference, and enforced ACL checks</p>
                         </div>
                         <div class="panel-actions">
-                            <select id="fleet-scenario-select" class="form-input" style="width: auto; min-width: 175px;">
+                            <select id="fleet-scenario-select" class="form-input flex-select-sm">
                                 <option value="mixed">Mixed Urban Load (26/58/88/72%)</option>
                                 <option value="ddos_surge">DDoS Surge (All ≥82% CPU)</option>
                                 <option value="recovery_hold">Recovery Hold (88→72% Deadband)</option>
@@ -356,7 +359,7 @@
                                 <p class="panel-sub">Executes a real timed burst against stratified CICIoT2023 test rows on this runtime</p>
                             </div>
                         </div>
-                        <div class="controls-grid" style="grid-template-columns: 1fr 0.7fr auto; gap: 8px; align-items: end; margin-bottom: 12px;">
+                        <div class="controls-grid stress-grid">
                             <div class="control-group">
                                 <label for="stress-model-select">Model</label>
                                 <select id="stress-model-select" class="form-input">
@@ -616,7 +619,7 @@
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
                             <div class="card-title">Custom Flow Input (JSON or 46-value CSV row)</div>
                             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                                <input id="custom-src-ip" class="form-input" style="width: 170px;" placeholder="Optional src_ip (e.g. 198.51.100.44)">
+                                <input id="custom-src-ip" class="form-input custom-ip-input" placeholder="Optional src_ip (e.g. 198.51.100.44)">
                                 <button class="btn btn-sm btn-secondary" onclick="classifyCustomFlow()">Classify Custom Flow</button>
                             </div>
                         </div>
@@ -725,7 +728,7 @@
 
                     <div class="card" style="margin-bottom: 12px;">
                         <div class="card-title" style="margin-bottom: 8px;">Add Enforced Software ACL Rule</div>
-                        <div class="controls-grid" style="grid-template-columns: 1.2fr 1fr 0.8fr 1fr auto; gap: 8px; align-items: end;">
+                        <div class="controls-grid acl-grid">
                             <div class="control-group"><label for="fw-add-ip">Target IP / CIDR</label><input id="fw-add-ip" class="form-input" placeholder="198.51.100.50/32" value="198.51.100.50/32"></div>
                             <div class="control-group"><label for="fw-add-vector">Vector</label><select id="fw-add-vector" class="form-input"><option value="DDoS">DDoS</option><option value="Mirai">Mirai</option><option value="DoS">DoS</option><option value="Brute Force">Brute Force</option><option value="Web-Based">Web-Based</option><option value="Spoofing">Spoofing</option><option value="Recon">Recon</option></select></div>
                             <div class="control-group"><label for="fw-add-sev">Severity</label><select id="fw-add-sev" class="form-input"><option value="Critical">Critical</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></div>
@@ -792,7 +795,7 @@
                             <h2>Batch CSV Flow Scanner</h2>
                             <p class="panel-sub">Uploads 46-column CICIoT2023 CSV files to POST /api/v1/analyze/file for real inference</p>
                         </div>
-                        <div class="control-group" style="min-width: 190px;">
+                        <div class="control-group batch-model-ctrl">
                             <select id="batch-model-select" class="form-input">
                                 <option value="CompactMLP">CompactMLP (8-Class · fast)</option>
                                 <option value="LightGBM">LightGBM (8-Class · highest F1)</option>
@@ -900,7 +903,7 @@
                     <div class="grid-2">
                         <div class="card">
                             <div class="card-title" style="margin-bottom: 8px;">Fog vs. Cloud WAN Comparator</div>
-                            <div class="controls-grid" style="grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div class="controls-grid pair-grid">
                                 <div class="control-group">
                                     <label for="p2-sim-profile">Fog Profile</label>
                                     <select id="p2-sim-profile" class="form-input" onchange="syncPhase2ModelOptions()">
@@ -930,7 +933,7 @@
 
                         <div class="card">
                             <div class="card-title" style="margin-bottom: 8px;">SOC Threshold Policy Tester</div>
-                            <div class="controls-grid" style="grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div class="controls-grid pair-grid">
                                 <div class="control-group">
                                     <label for="p2-pol-preset">Flow Preset</label>
                                     <select id="p2-pol-preset" class="form-input">

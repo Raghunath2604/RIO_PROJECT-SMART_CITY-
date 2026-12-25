@@ -218,12 +218,30 @@ async function loadRealPresets() {
 // -----------------------------------------------------------------------------
 // Navigation
 // -----------------------------------------------------------------------------
+function toggleMobileNav() {
+    const sb = document.querySelector(".sidebar");
+    const btn = document.getElementById("mobile-menu-btn");
+    if (!sb) return;
+    const isOpen = sb.classList.toggle("mobile-open");
+    if (btn) {
+        btn.innerText = isOpen ? "Close" : "Menu";
+        btn.setAttribute("aria-expanded", String(isOpen));
+    }
+}
+
 function switchTab(tabId) {
     document.querySelectorAll(".nav-item").forEach(btn => btn.classList.remove("active"));
     document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
 
     const activeBtn = Array.from(document.querySelectorAll(".nav-item")).find(b => b.getAttribute("onclick")?.includes(`'${tabId}'`));
     if (activeBtn) activeBtn.classList.add("active");
+
+    const sb = document.querySelector(".sidebar");
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    if (sb && sb.classList.contains("mobile-open")) {
+        sb.classList.remove("mobile-open");
+        if (menuBtn) { menuBtn.innerText = "Menu"; menuBtn.setAttribute("aria-expanded", "false"); }
+    }
 
     const target = document.getElementById(`tab-${tabId}`);
     if (target) target.classList.add("active");
@@ -1307,7 +1325,7 @@ function renderBatchResults(data) {
                 animation: false,
                 cutout: "62%",
                 plugins: {
-                    legend: { position: "right", labels: { color: "#17191c", font: { family: "Inconsolata", size: 10 } } },
+                    legend: { position: window.innerWidth < 600 ? "bottom" : "right", labels: { color: "#17191c", font: { family: "Inconsolata", size: 10 } } },
                     tooltip: { backgroundColor: "#17191c", titleFont: { family: "Inconsolata" }, bodyFont: { family: "Inconsolata" } }
                 }
             }
