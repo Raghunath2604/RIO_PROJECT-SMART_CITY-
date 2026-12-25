@@ -1,0 +1,11 @@
+profile,model_mode,active_model_used,n_flows,accuracy,macro_f1,fpr,ddos_mirai_recall,latency_p50_ms,latency_p95_ms,latency_p99_ms,mean_latency_ms,throughput_fps,sla_deadline_ms,sla_miss_pct,rss_start_mb,rss_peak_mb,tracemalloc_peak_kb,ram_budget_mb,within_ram_budget,power_watts_model,energy_mj_per_flow,energy_j_per_1k_flows,single_core_pinned
+Cloud-Baseline-WAN,LightGBM,LightGBM,150,0.9867,0.8429,0.1818,1.0,183.9442,233.0131,250.5007,186.1283,5.4,10.0,100.0,142.18,157.54,16446.0,4096.0,True,18.5,3443.373,3443.37,False
+Fog-Native-Host,LightGBM,LightGBM,150,0.9867,0.8429,0.1818,1.0,22.372,51.9927,67.3198,24.7131,40.5,5.0,100.0,142.46,157.41,16445.4,512.0,True,22.0,543.689,543.69,False
+Fog-Pi4-Sim-256MB,LightGBM,LightGBM,150,0.9867,0.8429,0.1818,1.0,21.7784,38.8123,58.58,25.2228,39.6,10.0,100.0,141.94,153.15,16444.1,256.0,True,5.8,146.292,146.29,True
+Fog-Pi4-Sim-256MB,CompactMLP,CompactMLP,150,1.0,1.0,0.0,1.0,7.48,14.7185,80.0731,10.1819,98.2,10.0,17.33,142.46,153.51,16369.8,256.0,True,5.8,59.055,59.06,True
+Fog-Pi4-Sim-256MB,CompactMLP-INT8,CompactMLP-INT8,150,1.0,1.0,0.0,1.0,4.0763,8.5498,12.8784,4.959,201.7,10.0,3.33,142.09,153.48,16370.2,256.0,True,5.8,28.762,28.76,True
+Fog-Pi4-Sim-256MB,RandomForest,RandomForest,150,0.5133,0.1929,1.0,0.6733,307.5702,438.6304,509.6848,324.8512,3.1,10.0,100.0,142.38,212.55,62510.7,256.0,True,5.8,1884.137,1884.14,True
+Fog-Pi4-Sim-256MB,FR5-Adaptive,MINIMAL (LogReg),150,1.0,1.0,0.0,1.0,13.5627,23.9135,61.19,18.2453,54.8,10.0,77.33,141.97,158.4,16466.6,256.0,True,5.8,105.823,105.82,True
+Fog-DDoS-Exhausted,CompactMLP-INT8,CompactMLP-INT8,150,1.0,1.0,0.0,1.0,6.3901,13.3848,22.584,7.1109,140.6,10.0,7.33,142.05,154.05,16370.5,128.0,False,6.2,44.087,44.09,True
+Fog-DDoS-Exhausted,LogReg-INT8,LogReg-INT8,150,1.0,1.0,0.0,1.0,4.1376,6.7483,9.4703,4.6721,214.0,10.0,1.33,141.95,155.18,16370.4,128.0,False,6.2,28.967,28.97,True
+Fog-DDoS-Exhausted,FR5-Adaptive,MINIMAL (LogReg),150,1.0,1.0,0.0,1.0,11.3743,20.0417,30.5703,12.8826,77.6,10.0,98.67,141.92,158.1,16466.1,128.0,False,6.2,79.872,79.87,True

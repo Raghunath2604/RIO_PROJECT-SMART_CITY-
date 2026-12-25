@@ -11,6 +11,8 @@ import os
 import json
 import time
 import logging
+import threading
+from logging.handlers import RotatingFileHandler
 from typing import Dict, Any, Optional
 
 LOGS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs")
@@ -18,12 +20,15 @@ os.makedirs(LOGS_DIR, exist_ok=True)
 
 ALERT_LOG_FILE = os.path.join(LOGS_DIR, "alerts.jsonl")
 AUDIT_LOG_FILE = os.path.join(LOGS_DIR, "audit.log")
+MAX_ALERT_BYTES = 10 * 1024 * 1024  # 10 MB rotation threshold
 
-# Setup standard audit logger
+_LOG_LOCK = threading.Lock()
+
+# Setup rotating audit logger
 audit_logger = logging.getLogger("FogIDS_Audit")
 audit_logger.setLevel(logging.INFO)
 if not audit_logger.handlers:
-    fh = logging.FileHandler(AUDIT_LOG_FILE, encoding="utf-8")
+    fh = RotatingFileHandler(AUDIT_LOG_FILE, maxBytes=5 * 1024 * 1024, backupCount=3, encoding="utf-8")
     formatter = logging.Formatter("[%(asctime)s] [%(levelname)s] %(message)s")
     fh.setFormatter(formatter)
     audit_logger.addHandler(fh)
@@ -70,9 +75,16 @@ class SecurityEventLogger:
             "features_snapshot": features_summary or {}
         }
 
-        # Write to JSONL
-        with open(self.log_file, "a", encoding="utf-8") as f:
-            f.write(json.dumps(event) + "\n")
+        # Thread-safe append with size-based rotation
+        line = json.dumps(event) + "\n"
+        with _LOG_LOCK:
+            if os.path.exists(self.log_file) and os.path.getsize(self.log_file) >= MAX_ALERT_BYTES:
+                archive = f"{self.log_file}.1"
+                if os.path.exists(archive):
+                    os.remove(archive)
+                os.replace(self.log_file, archive)
+            with open(self.log_file, "a", encoding="utf-8") as f:
+                f.write(line)
 
         # Audit log entry for High/Critical threats
         if severity in ("Critical", "High"):
@@ -81,15 +93,16 @@ class SecurityEventLogger:
         return event
 
     def get_recent_alerts(self, limit: int = 50) -> list[Dict[str, Any]]:
-        """Reads the most recent alert records."""
+        """Reads the most recent alert records safely."""
         if not os.path.exists(self.log_file):
             return []
         lines = []
-        with open(self.log_file, "r", encoding="utf-8") as f:
-            for line in f:
-                if line.strip():
-                    try:
-                        lines.append(json.loads(line.strip()))
-                    except Exception:
-                        pass
+        with _LOG_LOCK:
+            with open(self.log_file, "r", encoding="utf-8") as f:
+                for line in f:
+                    if line.strip():
+                        try:
+                            lines.append(json.loads(line.strip()))
+                        except Exception:
+                            pass
         return lines[-limit:]

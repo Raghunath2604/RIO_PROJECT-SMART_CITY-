@@ -60,11 +60,14 @@ archive3.zip
 *.tsv.gz
 *.csv
 !results/*.csv
+!api/models_lite/sample_test.csv
 
 # ==============================================================================
 # Testing, Caches & Intermediate Checkpoints
 # ==============================================================================
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 .coverage
 htmlcov/
 .tox/
@@ -96,4 +99,3 @@ Thumbs.db
 .vercel
 .env*
 scratch/
-docs/visual_check/

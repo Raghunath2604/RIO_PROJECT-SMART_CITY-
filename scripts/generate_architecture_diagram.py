@@ -16,7 +16,6 @@ Design Principles:
 
 import os
 import matplotlib.pyplot as plt
-import matplotlib.patches as patches
 from matplotlib.patches import FancyBboxPatch
 
 def generate_diagram(output_path="assets/architecture.png"):
@@ -134,12 +133,12 @@ def generate_diagram(output_path="assets/architecture.png"):
     # -------------------------------------------------------------
     draw_panel(3, 7.5, 20.5, 82.0, "1", "SMART CITY IOT & INGESTION", "Edge Sensor Fleet & NetFlow Capture", CYAN_PRIMARY)
 
-    # 4 Device Sources
+    # 4 Device Sources (top ends at 83.0, clear of Plane 1 subtitle at 84.7)
     devices = [
-        ("Traffic & Surveillance Cameras", "RTSP / 10GbE High-Res Video Streams", 74.5, CYAN_PRIMARY),
-        ("Water & Power SCADA Grids", "Modbus-TCP / DNP3 Industrial Telemetry", 62.5, CYAN_PRIMARY),
-        ("Autonomous Transit & Fleets", "Cellular V2X / CAN-Bus Telemetry Feeds", 50.5, CYAN_PRIMARY),
-        ("Streetlight & Environmental Hubs", "MQTT / CoAP / 6LoWPAN Sensor Mesh", 38.5, CYAN_PRIMARY),
+        ("Traffic & Surveillance Cameras", "RTSP / 10GbE High-Res Video Streams", 73.5, CYAN_PRIMARY),
+        ("Water & Power SCADA Grids", "Modbus-TCP / DNP3 Industrial Telemetry", 61.5, CYAN_PRIMARY),
+        ("Autonomous Transit & Fleets", "Cellular V2X / CAN-Bus Telemetry Feeds", 49.5, CYAN_PRIMARY),
+        ("Streetlight & Environmental Hubs", "MQTT / CoAP / 6LoWPAN Sensor Mesh", 37.5, CYAN_PRIMARY),
     ]
     for d_title, d_sub, d_y, acc in devices:
         draw_card(4.5, d_y, 17.5, 9.5, d_title, "IoT Sensor Vector", acc)
@@ -163,14 +162,14 @@ def generate_diagram(output_path="assets/architecture.png"):
     # -------------------------------------------------------------
     draw_panel(26, 7.5, 22.5, 82.0, "2", "ADAPTIVE CONTROL PLANE", "FR5 Hysteresis & Dynamic Resource Manager", AMBER_PRIMARY)
 
-    # Edge Hardware Budget Card
-    draw_card(27.5, 73.5, 19.5, 12.5, "Edge Hardware Constraints", "Hardware Profile (FR4)", CYAN_PRIMARY)
+    # Edge Hardware Budget Card (top ends at 83.0, clear of Plane 2 subtitle)
+    draw_card(27.5, 72.5, 19.5, 10.5, "Edge Hardware Constraints", "Hardware Profile (FR4)", CYAN_PRIMARY)
     hw_specs = (
-        "Target Node: ARM Cortex-A72 @ 1.5 GHz (Raspberry Pi 4)\n"
-        "Memory Budget: 4GB LPDDR4 | Latency SLA: < 1.0 ms\n"
+        "Target Profile: 256 MB Fog Sim (1-core pinned, ARM-equiv.)\n"
+        "Cloud Baseline: 186 ms WAN RTT | SLA: 10 ms Sim / <1 ms MLP\n"
         "Continuous psutil CPU / Memory Telemetry Observer"
     )
-    ax.text(28.7, 77.0, hw_specs, fontsize=7.5, color=TEXT_MUTED, linespacing=1.3, zorder=4)
+    ax.text(28.7, 74.8, hw_specs, fontsize=7.3, color=TEXT_MUTED, linespacing=1.32, zorder=4)
 
     # FR5 Hysteresis State Machine Card
     draw_card(27.5, 33.5, 19.5, 37.0, "FR5 Dynamic Tier Switcher", "State Machine (FR5)", AMBER_PRIMARY)
@@ -179,9 +178,9 @@ def generate_diagram(output_path="assets/architecture.png"):
     # 3 Visual State Machine Boxes
     state_y = [54.5, 45.0, 35.5]
     states = [
-        ("FULL TIER (LightGBM)", "CPU Load < 40% (T_low - ΔH)", GREEN_PRIMARY),
-        ("REDUCED TIER (CompactMLP)", "45% ≤ CPU Load < 70%", CYAN_PRIMARY),
-        ("MINIMAL TIER (LogReg)", "CPU Load ≥ 75% (T_high)", AMBER_PRIMARY),
+        ("FULL TIER (LightGBM)", "CPU Load < 45% (Hyst < 40%)", GREEN_PRIMARY),
+        ("REDUCED TIER (CompactMLP)", "45% ≤ CPU Load < 75%", CYAN_PRIMARY),
+        ("MINIMAL TIER (LogReg)", "CPU Load ≥ 75% (Hyst < 70%)", AMBER_PRIMARY),
     ]
     for (s_name, s_cond, s_col), sy in zip(states, state_y):
         s_box = FancyBboxPatch((28.7, sy), 17.1, 7.2, boxstyle="round,pad=0.1,rounding_size=0.4",
@@ -206,45 +205,45 @@ def generate_diagram(output_path="assets/architecture.png"):
     # -------------------------------------------------------------
     draw_panel(51, 7.5, 23.0, 82.0, "3", "MULTI-TIER ML INFERENCE", "12 Verified Artifacts (SHA-256 Validated)", GREEN_PRIMARY)
 
-    # 4 Model Cards with Verified Empirical Metrics
+    # 4 Model Cards with Verified 8-Class CICIoT2023 Empirical Metrics (top ends at 82.9)
     tiers = [
-        ("FULL TIER: LightGBM", "High-Accuracy Gateway Detector",
-         "Accuracy: 98.03% | Macro-F1: 0.9060 | Latency: 1.88 ms | Size: 4.1 MB",
-         "Gradient-boosted decision trees for deep classification during standard load.",
-         70.0, GREEN_PRIMARY),
+        ("FULL TIER: LightGBM", "8-Class High-Accuracy Gateway Tier",
+         "Acc: 96.74% | Macro-F1: 0.8099 | Lat: 1.88 ms | Size: 4.1 MB",
+         "Gradient-boosted decision trees for deep classification under nominal load.",
+         67.7, GREEN_PRIMARY),
 
-        ("REDUCED TIER: CompactMLP", "Fog-Optimized Edge Neural Network",
-         "Accuracy: 83.38% | Macro-F1: 0.6432 | Latency: 132.1 µs | Size: 135.4 KB",
+        ("REDUCED TIER: CompactMLP", "8-Class Fog-Optimized Edge Neural Net",
+         "Acc: 83.38% | Macro-F1: 0.6432 | Lat: 132.1 µs | Size: 135.4 KB",
          "Ultra-fast 2-layer neural net satisfying sub-millisecond edge processing SLA.",
-         49.5, CYAN_PRIMARY),
+         48.6, CYAN_PRIMARY),
 
-        ("MINIMAL TIER: Logistic Regression", "Emergency Load-Shedding Detector",
-         "Accuracy: 76.99% | Macro-F1: 0.5480 | Latency: 78.6 µs | Size: 5.3 KB",
+        ("MINIMAL TIER: Logistic Regression", "8-Class Emergency Load-Shedding Tier",
+         "Acc: 76.99% | Macro-F1: 0.5480 | Lat: 78.6 µs | Size: 5.3 KB",
          "Linear hyper-plane classifier deployed during severe CPU exhaustion bursts.",
-         29.0, AMBER_PRIMARY),
+         29.5, AMBER_PRIMARY),
 
-        ("RESEARCH BASELINE: Random Forest", "Ensemble Comparison Model (Non-Viable)",
-         "Accuracy: 91.51% | Macro-F1: 0.7385 | Latency: 33.8 ms | Size: 48.5 MB",
-         "Proven infeasible for line-rate edge streaming due to 33.8ms dispatch overhead.",
+        ("RESEARCH BASELINE: Random Forest", "8-Class Baseline (Non-Viable Edge)",
+         "Acc: 95.24% | Macro-F1: 0.7660 | Lat: 33.8 ms | Size: 48.5 MB",
+         "Proven infeasible for line-rate edge streaming due to 33.8 ms dispatch overhead.",
          10.5, RED_ACCENT),
     ]
 
     for t_name, t_badge, t_metrics, t_desc, t_y, t_col in tiers:
-        draw_card(52.5, t_y, 20.0, 16.5, t_name, t_badge, t_col)
+        draw_card(52.5, t_y, 20.0, 15.2, t_name, t_badge, t_col)
         # Empirical metric sub-box
-        m_box = FancyBboxPatch((53.7, t_y + 6.2), 17.6, 3.6, boxstyle="round,pad=0.1,rounding_size=0.3",
+        m_box = FancyBboxPatch((53.7, t_y + 5.7), 17.6, 3.4, boxstyle="round,pad=0.1,rounding_size=0.3",
                                facecolor=SUB_CARD_BG, edgecolor=t_col, linewidth=0.8, zorder=4)
         ax.add_patch(m_box)
-        ax.text(54.2, t_y + 8.0, t_metrics, fontsize=7.0, fontweight="bold", color=TEXT_TITLE, zorder=5)
-        ax.text(53.7, t_y + 3.0, t_desc, fontsize=7.2, color=TEXT_MUTED, zorder=4, wrap=True)
+        ax.text(54.2, t_y + 7.4, t_metrics, fontsize=6.9, fontweight="bold", color=TEXT_TITLE, zorder=5)
+        ax.text(53.7, t_y + 2.8, t_desc, fontsize=7.1, color=TEXT_MUTED, zorder=4, wrap=True)
 
     # -------------------------------------------------------------
     # 5. COLUMN 4: XAI, SOC & TELEMETRY PLANE (X: 76.5 - 97)
     # -------------------------------------------------------------
     draw_panel(76.5, 7.5, 20.5, 82.0, "4", "SOC & SECURITY OPERATIONS", "Explainability, Audit & Cloud Gateways", PURPLE_ACCENT)
 
-    # Explainable AI (XAI) Card
-    draw_card(78.0, 68.0, 17.5, 18.0, "Explainable AI (XAI)", "Threat Attribution", PURPLE_ACCENT)
+    # Explainable AI (XAI) Card (top ends at 83.0, clear of Plane 4 subtitle)
+    draw_card(78.0, 66.5, 17.5, 16.5, "Explainable AI (XAI)", "Threat Attribution", PURPLE_ACCENT)
     xai_points = (
         "• Real-Time Surrogate Attribution Engine\n"
         "• Top-5 Directional Feature Weights in <15ms\n"
@@ -253,7 +252,7 @@ def generate_diagram(output_path="assets/architecture.png"):
         "  - Stealth: syn_count, ack_count, IAT\n"
         "• Operator-Interpretable Threat Forensics"
     )
-    ax.text(79.2, 75.0, xai_points, fontsize=7.5, color=TEXT_MUTED, linespacing=1.35, zorder=4)
+    ax.text(79.2, 72.8, xai_points, fontsize=7.4, color=TEXT_MUTED, linespacing=1.32, zorder=4)
 
     # SIEM Security Event Bus Card
     draw_card(78.0, 44.5, 17.5, 20.5, "SIEM Security Event Bus", "Audit Logging (RFC3339)", GREEN_PRIMARY)
@@ -268,36 +267,36 @@ def generate_diagram(output_path="assets/architecture.png"):
     )
     ax.text(79.2, 53.0, siem_points, fontsize=7.5, color=TEXT_MUTED, linespacing=1.35, zorder=4)
 
-    # Enterprise Delivery Endpoints Card
+    # Enterprise Delivery Endpoints Card (spaced below title to prevent overlap)
     draw_card(78.0, 10.5, 17.5, 31.0, "Deployment Endpoints", "Operations Console", CYAN_PRIMARY)
-    ax.text(79.2, 36.5, "Production FastAPI REST Gateway", fontsize=8.2, fontweight="bold", color=TEXT_TITLE, zorder=4)
-    ax.text(79.2, 34.0, "• Port 8000: /predict, /adaptive, /batch", fontsize=7.2, color=CYAN_PRIMARY, zorder=4)
-    ax.text(79.2, 31.8, "• OpenAPI 3.1 Interactive Docs (/docs)", fontsize=7.2, color=TEXT_MUTED, zorder=4)
+    ax.text(79.2, 32.8, "FastAPI Local Inference Gateway", fontsize=7.9, fontweight="bold", color=TEXT_TITLE, zorder=4)
+    ax.text(79.2, 30.6, "• Port 8000: /predict, /adaptive, /batch", fontsize=6.9, color=CYAN_PRIMARY, zorder=4)
+    ax.text(79.2, 28.6, "• OpenAPI 3.1 Docs (/docs) & 12 Models", fontsize=6.9, color=TEXT_MUTED, zorder=4)
 
-    ax.text(79.2, 27.5, "Streamlit Cyber Command Center", fontsize=8.2, fontweight="bold", color=TEXT_TITLE, zorder=4)
-    ax.text(79.2, 25.0, "• Port 8501: Multi-Tab SOC Visualizer", fontsize=7.2, color=GREEN_PRIMARY, zorder=4)
-    ax.text(79.2, 22.8, "• Real-Time Threat Feeds & System Gauges", fontsize=7.2, color=TEXT_MUTED, zorder=4)
+    ax.text(79.2, 25.0, "Web Console (8 Tabs) & Streamlit", fontsize=7.9, fontweight="bold", color=TEXT_TITLE, zorder=4)
+    ax.text(79.2, 22.8, "• Traffic, FR5, XAI, SIEM, CSV, Phase-2", fontsize=6.9, color=GREEN_PRIMARY, zorder=4)
+    ax.text(79.2, 20.8, "• Optional Local Streamlit (Port 8501)", fontsize=6.9, color=TEXT_MUTED, zorder=4)
 
-    ax.text(79.2, 18.5, "Vercel Edge Cloud Production", fontsize=8.2, fontweight="bold", color=TEXT_TITLE, zorder=4)
-    ax.text(79.2, 16.0, "• rio-project-smart-city.vercel.app", fontsize=7.2, color=TEXT_CYAN, zorder=4)
-    ax.text(79.2, 13.8, "• Zero-Setup Serverless Edge Demonstration", fontsize=7.2, color=TEXT_MUTED, zorder=4)
+    ax.text(79.2, 17.2, "Vercel Edge Cloud Production", fontsize=7.9, fontweight="bold", color=TEXT_TITLE, zorder=4)
+    ax.text(79.2, 15.0, "• rio-project-smart-city.vercel.app", fontsize=6.9, color=TEXT_CYAN, zorder=4)
+    ax.text(79.2, 13.0, "• Pure-Python Verified ML Weights", fontsize=6.9, color=TEXT_MUTED, zorder=4)
 
     # -------------------------------------------------------------
     # 6. ORTHOGONAL STEPPED WIRING BUSES (HUMAN ARCHITECT DESIGN)
     # -------------------------------------------------------------
     # Bus 1: NetFlow Extractor -> Plane 2 (FR5 State Machine & HW Monitor)
     draw_stepped_bus((22.0, 22.5), (27.5, 52.0), label="46-D Feature Vector", color=CYAN_PRIMARY, lw=1.6, x_break=24.75)
-    draw_stepped_bus((22.0, 22.5), (27.5, 79.5), label="", color=CYAN_PRIMARY, lw=1.4, x_break=24.75)
+    draw_stepped_bus((22.0, 22.5), (27.5, 77.7), label="", color=CYAN_PRIMARY, lw=1.4, x_break=24.75)
 
     # Bus 2: FR5 State Machine -> Model Tiers (Full, Reduced, Minimal)
-    draw_stepped_bus((47.0, 58.0), (52.5, 78.2), label="Full Tier Dispatch", color=GREEN_PRIMARY, lw=1.6, x_break=49.75)
-    draw_stepped_bus((47.0, 48.5), (52.5, 57.7), label="Reduced Tier Dispatch", color=CYAN_PRIMARY, lw=1.6, x_break=49.75)
-    draw_stepped_bus((47.0, 39.0), (52.5, 37.2), label="Minimal Tier Dispatch", color=AMBER_PRIMARY, lw=1.6, x_break=49.75)
+    draw_stepped_bus((47.0, 58.0), (52.5, 75.3), label="Full Tier Dispatch", color=GREEN_PRIMARY, lw=1.6, x_break=49.75)
+    draw_stepped_bus((47.0, 48.5), (52.5, 56.2), label="Reduced Tier Dispatch", color=CYAN_PRIMARY, lw=1.6, x_break=49.75)
+    draw_stepped_bus((47.0, 39.0), (52.5, 37.1), label="Minimal Tier Dispatch", color=AMBER_PRIMARY, lw=1.6, x_break=49.75)
 
     # Bus 3: Models -> Output Plane (XAI, SIEM, REST API)
-    draw_stepped_bus((72.5, 78.2), (78.0, 77.0), label="Attributions", color=PURPLE_ACCENT, lw=1.5, x_break=75.25)
-    draw_stepped_bus((72.5, 57.7), (78.0, 54.7), label="SIEM Alerts", color=GREEN_PRIMARY, lw=1.5, x_break=75.25)
-    draw_stepped_bus((72.5, 37.2), (78.0, 26.0), label="REST Telemetry", color=CYAN_PRIMARY, lw=1.5, x_break=75.25)
+    draw_stepped_bus((72.5, 75.3), (78.0, 74.7), label="Attributions", color=PURPLE_ACCENT, lw=1.5, x_break=75.25)
+    draw_stepped_bus((72.5, 56.2), (78.0, 54.7), label="SIEM Alerts", color=GREEN_PRIMARY, lw=1.5, x_break=75.25)
+    draw_stepped_bus((72.5, 37.1), (78.0, 26.0), label="REST Telemetry", color=CYAN_PRIMARY, lw=1.5, x_break=75.25)
 
     # -------------------------------------------------------------
     # 7. FOOTER CITATION & ATTRIBUTION BAR

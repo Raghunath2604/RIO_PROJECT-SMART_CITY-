@@ -8,14 +8,13 @@ batch inference, automated pytest suite, and CLI demo.
 
 import sys
 import io
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-
 import urllib.request
 import json
-import time
-import os
 import subprocess
-import pandas as pd
+
+from src.infer import get_preset_attack_samples
+
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 API_URL = "http://localhost:8000"
 DASH_URL = "http://localhost:8501"
@@ -71,7 +70,6 @@ else:
 print("\n" + "=" * 70)
 print("3. TESTING REAL-TIME FLOW PREDICTION + XAI EXPLANATION")
 print("=" * 70)
-from src.infer import get_preset_attack_samples
 presets = get_preset_attack_samples()
 ddos_sample = presets["DDoS-SYN_Flood (Critical)"]
 
@@ -94,12 +92,12 @@ else:
     r_pred = client.post("/api/v1/predict", json=predict_payload)
     pred_res = r_pred.json()
 
-print(f"[SUCCESS] Single Prediction Result:")
+print("[SUCCESS] Single Prediction Result:")
 print(f"          • Detected Threat:    {pred_res['prediction']} ({pred_res['category']})")
 print(f"          • Threat Severity:    {pred_res['threat_severity']}")
 print(f"          • Confidence Score:   {pred_res['confidence']*100:.2f}%")
 print(f"          • Inference Latency:  {pred_res['latency_us']:.1f} us")
-print(f"          • Top Feature Attributions (XAI):")
+print("          • Top Feature Attributions (XAI):")
 for attr in pred_res.get('feature_attributions', [])[:4]:
     print(f"            - {attr['feature']:<20}: impact = {attr['impact_score']:+.4f} ({attr['direction']})")
 
@@ -121,7 +119,7 @@ else:
     r_adapt = client.post("/api/v1/predict/adaptive", json=adaptive_payload)
     adapt_res = r_adapt.json()
 
-print(f"[SUCCESS] Adaptive Prediction Result:")
+print("[SUCCESS] Adaptive Prediction Result:")
 print(f"          • Active Tier:       {adapt_res['active_tier']}")
 print(f"          • Model Selected:    {adapt_res['model_selected']}")
 print(f"          • Prediction:        {adapt_res['prediction']}")
@@ -146,7 +144,7 @@ else:
     r_batch = client.post("/api/v1/predict/batch", json=batch_payload)
     batch_res = r_batch.json()
 
-print(f"[SUCCESS] Batch Prediction Result:")
+print("[SUCCESS] Batch Prediction Result:")
 print(f"          • Total Flows Processed: {batch_res['total_flows']}")
 print(f"          • Model Used:            {batch_res['model_used']}")
 print(f"          • Total Execution Time:  {batch_res['total_time_ms']:.2f} ms")

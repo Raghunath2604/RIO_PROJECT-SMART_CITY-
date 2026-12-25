@@ -1,12 +1,12 @@
 # Vercel Deployment Ignore Rules
-# Excludes heavy local datasets, caches, tests, and figures from Serverless Function bundle
-
+# Excludes heavy datasets, caches, docs, reports, raw joblib models, and scripts
 real_data/
 archive3.zip
-results/_cache/
-results/figures/
+results/
 tests/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 venv/
 .venv/
 __pycache__/
@@ -18,3 +18,16 @@ run_pipeline.py
 run_production_demo.py
 verify_all_live.py
 app.py
+api.py
+src/
+models/
+datasets/
+docs/
+scripts/
+notebooks/
+/assets/
+logs/
+*.pptx
+*.docx
+*.pdf
+*.md

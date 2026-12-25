@@ -4,7 +4,6 @@ tests/test_cli_stream.py
 Automated unit tests for cli.py streaming generator and argument parser.
 """
 
-import io
 import json
 from unittest.mock import patch, MagicMock
 from cli import build_parser, stream_packets

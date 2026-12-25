@@ -4,8 +4,7 @@ tests/test_schema.py
 """
 
 import numpy as np
-import pytest
-from src.schema import FEATURES, CATEGORIES_8, LABELS_34, FINE_TO_CATEGORY, sanitize_feature_matrix
+from src.schema import FEATURES, CATEGORIES_8, LABELS_34, sanitize_feature_matrix
 
 
 def test_features_count():

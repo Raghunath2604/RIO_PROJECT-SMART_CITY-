@@ -95,19 +95,17 @@ if os.path.exists(SDG_LOGO_PATH):
     badge.fill.fore_color.rgb = RGBColor(255, 255, 255)
     badge.line.color.rgb = RGBColor(226, 232, 240)
     badge.line.width = Pt(1.5)
-    badge.text_frame.clear()
     
     # Add Logo centered inside top of badge
-    slide1.shapes.add_picture(SDG_LOGO_PATH, Inches(10.67), Inches(0.55), width=Inches(1.90), height=Inches(1.90))
+    slide1.shapes.add_picture(SDG_LOGO_PATH, Inches(10.67), Inches(0.58), width=Inches(1.90), height=Inches(1.90))
     
-    # Dedicated Caption Box below logo inside badge (no newline hacks)
-    cap_box = slide1.shapes.add_textbox(Inches(10.45), Inches(2.52), Inches(2.35), Inches(1.10))
-    tf = cap_box.text_frame
+    # Text inside badge below logo
+    tf = badge.text_frame
     tf.word_wrap = True
     tf.clear()
     
     p0 = tf.paragraphs[0]
-    p0.text = "UN SDG 17 ALIGNED"
+    p0.text = "\n\n\n\n\n\n\nUN SDG 17 ALIGNED"
     p0.font.size = Pt(9.5)
     p0.font.bold = True
     p0.font.color.rgb = RGBColor(11, 60, 93)
@@ -115,16 +113,10 @@ if os.path.exists(SDG_LOGO_PATH):
     p0.space_after = Pt(2)
     
     p1 = tf.add_paragraph()
-    p1.text = "Goal 9: Industry & Innovation"
-    p1.font.size = Pt(8.5)
+    p1.text = "Goal 9: Industry & Innovation\nGoal 11: Sustainable Cities"
+    p1.font.size = Pt(8.0)
     p1.font.color.rgb = RGBColor(71, 85, 105)
     p1.alignment = PP_ALIGN.CENTER
-    
-    p2 = tf.add_paragraph()
-    p2.text = "Goal 11: Sustainable Cities"
-    p2.font.size = Pt(8.5)
-    p2.font.color.rgb = RGBColor(71, 85, 105)
-    p2.alignment = PP_ALIGN.CENTER
 
 # ==========================================================
 # SLIDE 2: Organisation and Team
@@ -132,9 +124,7 @@ if os.path.exists(SDG_LOGO_PATH):
 slide2 = prs.slides[1]
 update_footer(slide2)
 for s in slide2.shapes:
-    if s.name == 'Text 6':
-        set_text(s, "Host Organization: The RIO Center", font_size=13, bold=True, color=RGBColor(11, 60, 93))
-    elif s.name == 'Text 7':
+    if s.name == 'Text 7':
         tf = s.text_frame
         tf.clear()
         p1 = tf.paragraphs[0]
@@ -149,8 +139,6 @@ for s in slide2.shapes:
         p3.text = "• Mission: Building robust, production-grade cyber-defense solutions for smart municipal grids and campus IoT testbeds."
         p3.font.size = Pt(11)
         p3.font.color.rgb = RGBColor(40, 50, 60)
-    elif s.name == 'Text 9':
-        set_text(s, "Research Pod & Supervision Structure", font_size=13, bold=True, color=RGBColor(11, 60, 93))
     elif s.name == 'Text 10':
         tf = s.text_frame
         tf.clear()
@@ -166,8 +154,6 @@ for s in slide2.shapes:
         p3.text = "• Personal Scope: End-to-end responsibility for the fog-tier traffic ingestion pipeline, feature normalization, and sub-millisecond Random Forest triage module."
         p3.font.size = Pt(11)
         p3.font.color.rgb = RGBColor(40, 50, 60)
-    elif s.name == 'Text 12':
-        set_text(s, "Agile Engineering & Daily Collaboration Rhythm", font_size=13, bold=True, color=RGBColor(11, 60, 93))
     elif s.name == 'Text 13':
         tf = s.text_frame
         tf.clear()
@@ -190,9 +176,7 @@ for s in slide2.shapes:
 slide3 = prs.slides[2]
 update_footer(slide3)
 for s in slide3.shapes:
-    if s.name == 'Text 6':
-        set_text(s, "Problem Scope & Municipal Impact", font_size=13, bold=True, color=RGBColor(11, 60, 93))
-    elif s.name == 'Text 7':
+    if s.name == 'Text 7':
         tf = s.text_frame
         tf.clear()
         p1 = tf.paragraphs[0]
@@ -238,8 +222,6 @@ for s in slide4.shapes:
                 p = cell.text_frame.paragraphs[0]
                 p.font.size = Pt(10.5)
                 p.font.color.rgb = RGBColor(30, 40, 50)
-    elif s.name == 'Text 6':
-        set_text(s, "Sprint Deliverables & Architecture Work", font_size=13, bold=True, color=RGBColor(11, 60, 93))
     elif s.name == 'Text 7':
         tf = s.text_frame
         tf.clear()
@@ -286,9 +268,7 @@ for s in slide5.shapes:
 slide6 = prs.slides[5]
 update_footer(slide6)
 for s in slide6.shapes:
-    if s.name == 'Text 6':
-        set_text(s, "Software Engineering & DevOps Standards", font_size=13, bold=True, color=RGBColor(11, 60, 93))
-    elif s.name == 'Text 7':
+    if s.name == 'Text 7':
         tf = s.text_frame
         tf.clear()
         p1 = tf.paragraphs[0]
@@ -303,8 +283,6 @@ for s in slide6.shapes:
         p3.text = "• Defensive Engineering: Boundary validation, graceful API fallbacks, and structured JSON logging."
         p3.font.size = Pt(11)
         p3.font.color.rgb = RGBColor(40, 50, 60)
-    elif s.name == 'Text 9':
-        set_text(s, "Professional Certifications & Coursework", font_size=13, bold=True, color=RGBColor(11, 60, 93))
     elif s.name == 'Text 10':
         tf = s.text_frame
         tf.clear()
@@ -343,9 +321,7 @@ for s in slide6.shapes:
 slide7 = prs.slides[6]
 update_footer(slide7)
 for s in slide7.shapes:
-    if s.name == 'Text 6':
-        set_text(s, "Technical Competencies Developed", font_size=13, bold=True, color=RGBColor(11, 60, 93))
-    elif s.name == 'Text 7':
+    if s.name == 'Text 7':
         tf = s.text_frame
         tf.clear()
         p1 = tf.paragraphs[0]
@@ -360,8 +336,6 @@ for s in slide7.shapes:
         p3.text = "• Production Mindset: Transitioned from academic prototyping to resilient, containerized, test-backed microservices."
         p3.font.size = Pt(11)
         p3.font.color.rgb = RGBColor(40, 50, 60)
-    elif s.name == 'Text 9':
-        set_text(s, "Systems Engineering & Professional Growth", font_size=13, bold=True, color=RGBColor(11, 60, 93))
     elif s.name == 'Text 10':
         tf = s.text_frame
         tf.clear()
@@ -377,8 +351,6 @@ for s in slide7.shapes:
         p3.text = "• Agile Ownership: Accurately sizing engineering tasks and consistently delivering checkpoints ahead of schedule."
         p3.font.size = Pt(11)
         p3.font.color.rgb = RGBColor(40, 50, 60)
-    elif s.name == 'Text 12':
-        set_text(s, "Core Technical Challenge & Mitigation", font_size=13, bold=True, color=RGBColor(11, 60, 93))
     elif s.name == 'Text 13':
         tf = s.text_frame
         tf.clear()
@@ -401,9 +373,7 @@ for s in slide7.shapes:
 slide8 = prs.slides[7]
 update_footer(slide8)
 for s in slide8.shapes:
-    if s.name == 'Text 6':
-        set_text(s, "Phase-2 Engineering Roadmap", font_size=13, bold=True, color=RGBColor(11, 60, 93))
-    elif s.name == 'Text 7':
+    if s.name == 'Text 7':
         tf = s.text_frame
         tf.clear()
         p1 = tf.paragraphs[0]
@@ -418,43 +388,9 @@ for s in slide8.shapes:
         p3.text = "• Placement Readiness: Completed mock technical interviews; solidifying portfolio with production GitHub repository and live demo."
         p3.font.size = Pt(11.5)
         p3.font.color.rgb = RGBColor(40, 50, 60)
-    elif s.name == 'Text 8':
-        s.top = Inches(4.35)
-        s.height = Inches(0.80)
-        set_text(s, "Thank you. Questions?", font_size=28, bold=True, color=RGBColor(11, 60, 93), align=PP_ALIGN.CENTER)
     elif s.name == 'Text 9':
-        s.top = Inches(5.30)
-        s.height = Inches(1.35)
-        s.width = Inches(12.20)
-        tf = s.text_frame
-        tf.clear()
-        p1 = tf.paragraphs[0]
-        p1.text = f"Candidate: {STUDENT_NAME} ({SRN})  |  Faculty & Workplace Mentor: {GUIDE_NAME}"
-        p1.font.size = Pt(11)
-        p1.font.bold = True
-        p1.font.color.rgb = RGBColor(11, 60, 93)
-        p1.alignment = PP_ALIGN.CENTER
-        p1.space_after = Pt(2)
-        
-        p2 = tf.add_paragraph()
-        p2.text = "Host Organization: The RIO Center, REVA University"
-        p2.font.size = Pt(10.5)
-        p2.font.color.rgb = RGBColor(71, 85, 105)
-        p2.alignment = PP_ALIGN.CENTER
-        p2.space_after = Pt(2)
-        
-        p3 = tf.add_paragraph()
-        p3.text = f"GitHub: {GITHUB_REPO}  |  Email: {EMAIL_ADDR}"
-        p3.font.size = Pt(10)
-        p3.font.color.rgb = RGBColor(0, 114, 206)
-        p3.alignment = PP_ALIGN.CENTER
-        p3.space_after = Pt(2)
-        
-        p4 = tf.add_paragraph()
-        p4.text = f"LinkedIn: {LINKEDIN_URL}"
-        p4.font.size = Pt(10)
-        p4.font.color.rgb = RGBColor(71, 85, 105)
-        p4.alignment = PP_ALIGN.CENTER
+        set_text(s, f"Email: {EMAIL_ADDR}  |  LinkedIn: {LINKEDIN_URL}\nGitHub: {GITHUB_REPO}\nCandidate: {STUDENT_NAME} ({SRN})  |  Faculty Guide: {GUIDE_NAME}  |  The RIO Center, REVA University",
+                 font_size=11, color=RGBColor(0, 114, 206), bold=True, align=PP_ALIGN.CENTER)
 
 # Save PPTX
 prs.save(OUTPUT_PPTX)

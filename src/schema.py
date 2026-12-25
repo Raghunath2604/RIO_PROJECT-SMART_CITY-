@@ -123,7 +123,6 @@ def sanitize_feature_matrix(X, context: str = "") -> "object":
     whenever it actually changes anything -- so a future crash becomes a
     loud, logged substitution instead of a silent one or a crash.
     """
-    import numpy as np
     X = np.asarray(X, dtype=np.float64)
     bad_mask = ~np.isfinite(X)
     n_bad = int(bad_mask.sum())

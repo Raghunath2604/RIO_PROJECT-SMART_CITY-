@@ -2,7 +2,6 @@
 Quick presentation builder alias delegating to scripts/build_presentation_pro.py
 """
 import sys
-import os
 
 sys.stdout.reconfigure(encoding='utf-8')
 

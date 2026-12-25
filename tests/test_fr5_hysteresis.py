@@ -5,8 +5,6 @@ Automated unit and integration tests verifying FR5 dynamic tier switcher logic,
 asymmetric deadband hysteresis (ΔH = 5), and dwell-time smoothing (τ = 1.0s).
 """
 
-import time
-import pytest
 from src.tier_switcher import DynamicTierSwitcher
 
 

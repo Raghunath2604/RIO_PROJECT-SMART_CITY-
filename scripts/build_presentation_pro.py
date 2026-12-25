@@ -35,10 +35,10 @@ def main():
     print("=" * 70)
     print("MASTER DELIVERABLES BUILDER: ALL 8 OFFICIAL DELIVERABLES")
     print("=" * 70)
-    print(f"Candidate: RAGHUNATHAREDDY GR | SRN: R23EA094")
-    print(f"Degree & Sem: B.Tech CSE (AIML), 7th Semester | Academic Year 2026–2027")
-    print(f"Host Org: The RIO Center, REVA University")
-    print(f"Faculty Guide: Dr. Supreeth S, Associate Professor, School of C&SE")
+    print("Candidate: RAGHUNATHAREDDY GR | SRN: R23EA094")
+    print("Degree & Sem: B.Tech CSE (AIML), 7th Semester | Academic Year 2026–2027")
+    print("Host Org: The RIO Center, REVA University")
+    print("Faculty Guide: Dr. Supreeth S, Associate Professor, School of C&SE")
     print("=" * 70)
     
     # Kill any lingering PowerPoint / Word COM processes

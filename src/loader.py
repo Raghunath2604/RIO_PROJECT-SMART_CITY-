@@ -18,7 +18,6 @@ shape: 46 feature columns (schema.FEATURES) + label_34 + label_8 + label_2
 from __future__ import annotations
 import glob
 import os
-import re
 import pandas as pd
 import numpy as np
 

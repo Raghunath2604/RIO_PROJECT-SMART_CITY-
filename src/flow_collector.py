@@ -12,13 +12,14 @@ import time
 import threading
 import pandas as pd
 import numpy as np
-from typing import Dict, Any, Callable, Optional, List
+from typing import Dict, Any, Optional
 
 from .schema import FEATURES
 from .infer import FogInferenceEngine
 from .security_logger import SecurityEventLogger
 
 REAL_DATA_TEST = os.path.join(os.path.dirname(os.path.dirname(__file__)), "real_data", "CICIOT23", "test", "test.csv")
+SAMPLE_DATA_TEST = os.path.join(os.path.dirname(os.path.dirname(__file__)), "datasets", "sample_test.csv")
 
 
 class RealtimeFlowCollector:
@@ -94,13 +95,16 @@ class RealtimeFlowCollector:
         self.is_running = True
 
         def _replay_worker():
-            if not os.path.exists(self.dataset_path):
-                print(f"[Warn] {self.dataset_path} not found. Using synthetic presets.")
+            if os.path.exists(self.dataset_path):
+                df = pd.read_csv(self.dataset_path, nrows=max_flows)
+            elif os.path.exists(SAMPLE_DATA_TEST):
+                print(f"[Info] {self.dataset_path} not found. Replaying real CICIoT2023 capture from {SAMPLE_DATA_TEST}.")
+                df = pd.read_csv(SAMPLE_DATA_TEST, nrows=max_flows)
+            else:
+                print("[Warn] Neither real test split nor sample_test.csv found. Using calibrated presets.")
                 from .infer import get_preset_attack_samples
                 presets = list(get_preset_attack_samples().values())
                 df = pd.DataFrame(presets)
-            else:
-                df = pd.read_csv(self.dataset_path, nrows=max_flows)
 
             nodes = ["node-01 (Gateway)", "node-02 (Hub)", "node-03 (Router)", "node-04 (Sensor)"]
             count = 0

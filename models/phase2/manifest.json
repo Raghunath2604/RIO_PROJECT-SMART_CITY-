@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "updated_at": "2026-12-10 23:16:38",
+  "artifacts": {
+    "UNSW_LightGBM_Top15.joblib": {
+      "file": "UNSW_LightGBM_Top15.joblib",
+      "sha256": "c9198bdad3c8b75484247e51fc3b19f803d96b3e9ff11a45305b2d7f366ecd93",
+      "size_bytes": 1529435,
+      "dataset": "UNSW-NB15",
+      "features": 15,
+      "accuracy": 0.6899,
+      "macro_f1": 0.4818
+    },
+    "UNSW_CompactMLP_Tuned_Top15.joblib": {
+      "file": "UNSW_CompactMLP_Tuned_Top15.joblib",
+      "sha256": "1871f949689814728893c81504310d51a54f75b9fc87945129c094264588c8f6",
+      "size_bytes": 129202,
+      "dataset": "UNSW-NB15",
+      "features": 15,
+      "accuracy": 0.6555,
+      "macro_f1": 0.3322
+    },
+    "UNSW_CompactMLP_INT8_Pruned30.joblib": {
+      "file": "UNSW_CompactMLP_INT8_Pruned30.joblib",
+      "sha256": "883d5bd9048598fd64de97f996a609ddaee1a43717591402b6c6bcaf3ee7f00c",
+      "size_bytes": 34332,
+      "dataset": "UNSW-NB15",
+      "compression": "30% Prune + INT8",
+      "accuracy": 0.6982,
+      "macro_f1": 0.3533
+    },
+    "CICIoT_CompactMLP_8class_INT8_Pruned30.joblib": {
+      "file": "CICIoT_CompactMLP_8class_INT8_Pruned30.joblib",
+      "sha256": "817e64878e4c1f6d36a38146d87f42c3cd0661027734d54dcb0f0b06c758230a",
+      "size_bytes": 14065,
+      "dataset": "CICIoT2023",
+      "compression": "30% Prune + INT8",
+      "fp32_parity": 1.0
+    }
+  }
+}

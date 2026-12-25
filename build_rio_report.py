@@ -54,7 +54,7 @@ def format_table(table, header_bg="0B3C5D"):
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     for i, row in enumerate(table.rows):
         is_header = (i == 0)
-        for c_idx, cell in enumerate(row.cells):
+        for _c_idx, cell in enumerate(row.cells):
             set_cell_margins(cell, top=120, bottom=120, left=160, right=160)
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
             if is_header:

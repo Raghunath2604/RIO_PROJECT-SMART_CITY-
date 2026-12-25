@@ -6,18 +6,26 @@
 [![Python Version](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-22c55e.svg)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Production%20Microservice-22c55e.svg)](https://fastapi.tiangolo.com)
 [![Streamlit](https://img.shields.io/badge/Streamlit-SOC%20Console-22c55e.svg)](https://streamlit.io)
-[![Test Suite](https://img.shields.io/badge/Tests-23%2F23%20Passing-22c55e.svg)](tests/)
+[![Test Suite](https://img.shields.io/badge/Tests-66%2F66%20Passing-22c55e.svg)](tests/)
 [![Dataset](https://img.shields.io/badge/Dataset-CICIoT2023%20(Real)-ffffff.svg)](https://www.unb.ca/cic/datasets/iot-dataset-2023.html)
 [![Code Style](https://img.shields.io/badge/Code%20Style-Black-050507.svg)](https://github.com/psf/black)
 [![License](https://img.shields.io/badge/License-MIT-ffffff.svg)](LICENSE)
 
 **Academic Research & Production Appliance**  
 - **Author:** Raghunatha Reddy G R (SRN: R23EA094)  
-- **Affiliation:** School of Computing Science and Engineering, REVA University, Bengaluru, India  
+- **Affiliation:** Center for Emerging Computing Technologies (CECT), REVA University, Bengaluru, India  
 - **Faculty Supervisor:** Dr. Supreeth S  
-- **Live Production Web Console:** [https://rio-project-smart-city.vercel.app/](https://rio-project-smart-city.vercel.app/)  
-- **Live API Edge Gateway:** [https://api-alpha-eight-29.vercel.app/](https://api-alpha-eight-29.vercel.app/)  
+- **Live Production Web Console (9-tab Working Flow + Phase-1 + Phase-2):** [https://rio-project-smart-city.vercel.app/](https://rio-project-smart-city.vercel.app/)  
+- **Live OpenAPI Documentation:** [https://rio-project-smart-city.vercel.app/docs](https://rio-project-smart-city.vercel.app/docs)  
+- **One-Click Full Local Runtime (12 Models + Live `psutil` Sockets + Fog Sim):** run `START_DEMO.bat` (`http://127.0.0.1:8000`)  
 - **Interactive Cloud Demonstration:** [Open in Google Colab](https://colab.research.google.com/github/Raghunath2604/RIO_PROJECT-SMART_CITY-/blob/main/notebooks/Fog_IDS_Walkthrough.ipynb)
+
+### Key Live Capabilities (Phase-1 & Phase-2)
+- **Default `Working Flow` tab:** 6-stage interactive pipeline runner executing real backend calls across ingestion, FR5 hysteresis (with `88% -> 72%` deadband hold priming), ML inference, local XAI, Phase-2 SOC policy thresholds (`tau = 0.35 / 0.70 / 0.80`), and 256 MB Fog-vs-Cloud comparison (`37.53x` faster mean latency, `119.7x` lower energy/1k flows).
+- **Live Software Firewall ACL API (`/api/v1/firewall/rules`):** Add/remove/reset IP/CIDR or vector rules enforced directly inside `/api/v1/predict` and `/api/v1/predict/adaptive` (`BLOCKED` / `MONITOR` / `ALLOW` + `matched_rule_id`), plus iptables/Suricata draft export.
+- **Custom Flow Inspector:** Test built-in calibrated presets, tweak sliders, or paste arbitrary JSON objects / 46-value CSV rows with optional `src_ip` ACL checks.
+- **Live Host Socket Scan (`/api/v1/system/live-flows`):** Local `START_DEMO.bat` / `cli.py serve` classifies active OS TCP/UDP sockets via `psutil` without requiring Npcap (wire-level L2 TCP flags/IAT still require Npcap + `scapy`).
+- **Dynamic Animated Architecture (`assets/architecture.png`):** 20-frame `1280x720` APNG (727 KB) looping all 4 FR5 operational states across Phase-1 & Phase-2, paired with an interactive SVG node tracer on the `Architecture` tab.
 
 ---
 
@@ -153,7 +161,7 @@ Complete technical specifications, production runbooks, and research analyses ar
 | [**PRD.md**](docs/PRD.md) | **Product Requirements Document:** Functional requirements (FR1–FR9), SLA boundaries, threat profiles, and deployment constraints |
 | [**TRD.md**](docs/TRD.md) | **Technical Requirements Document:** Mathematical formulas, telemetry schemas, ARM edge profiles, and API specifications |
 | [**RUNBOOK.md**](docs/RUNBOOK.md) | **Operations Runbook:** Zero-downtime tier recovery, health monitoring probes, log rotation, and SIEM integration |
-| [**UIUX_FLOW.md**](docs/UIUX_FLOW.md) | **Design System Specification:** Color palette tokens (Obsidian Black, Cyber Lite Green, Pure White), typography, and component states |
+| [**UIUX_FLOW.md**](docs/UIUX_FLOW.md) | **Design System Specification:** UI layout, typography, contrast tokens, and component states |
 | [**APP_FLOW.md**](docs/APP_FLOW.md) | **Application Flow Guide:** Packet vectorization, FR5 dynamic dispatch, explainability surrogate, and alert logging |
 | [**COMPLETE_PROJECT_GUIDE.md**](docs/COMPLETE_PROJECT_GUIDE.md) | **Comprehensive Engineering Guide:** Dataset ingestion, model training, profiling, and CLI simulation instructions |
 | [**PRESENTATION_GUIDE.md**](docs/PRESENTATION_GUIDE.md) | **Stakeholder Presentation Script:** Academic defense narrative, architecture walkthrough, and empirical Q&A defense |
@@ -218,7 +226,7 @@ RIO_PROJECT-SMART_CITY-/
 │
 ├── public/                        # Static Web Console (Pure HTML/CSS/JS)
 │   ├── index.html                 # 8-tab SOC operational interface & architecture viewer
-│   ├── style.css                  # Obsidian Black & Cyber Lite Green styles
+│   ├── style.css                  # Light neutral-slate engineering console styles (projector-safe)
 │   ├── app.js                     # Real-time telemetry engine & API client
 │   └── assets/                    # Static Web Assets
 │       └── architecture.png       # Web-accessible architecture diagram
@@ -247,7 +255,7 @@ RIO_PROJECT-SMART_CITY-/
 │   ├── train_eval.py              # Cost-sensitive training & evaluation
 │   └── profile_model.py           # Streaming single-row latency profiler
 │
-└── tests/                         # Automated Test Suites (23/23 Passing)
+└── tests/                         # Automated Test Suites (66/66 Passing)
     ├── conftest.py                # Path resolution fixtures
     ├── test_api.py                # FastAPI REST microservice integration tests
     ├── test_cli_stream.py         # Streaming packet generator & CLI tests
@@ -268,7 +276,7 @@ For streamlined execution on Linux, macOS, and Windows (with Make installed), us
 | Make Target | Command | Operational Description |
 | :--- | :--- | :--- |
 | `make setup` | `pip install -r requirements.txt` | Install production and testing runtime dependencies |
-| `make test` | `pytest tests/ -v` | Execute full automated test suite (**23/23 tests passing**) |
+| `make test` | `pytest tests/ -v` | Execute full automated test suite (**66/66 tests passing**) |
 | `make audit` | `python cli.py audit` | Run unified 6-point system health and integrity audit |
 | `make serve` | `python cli.py serve` | Launch production FastAPI microservice (Port 8000) |
 | `make dashboard` | `python cli.py dashboard` | Launch Streamlit SOC command center (Port 8501) |
@@ -366,6 +374,22 @@ python run_production_demo.py
 # Build and run using Docker Compose
 docker-compose up --build
 ```
+
+---
+
+## Phase-2 Extensions (Verified Real-Data & Hardware Simulation)
+
+Phase-2 extends the Phase-1 CICIoT2023 pipeline with cross-dataset generalization, model compression, Non-IID federated learning, SOC threshold tuning, and single-core CPU/RAM-constrained fog hardware simulation (`models/phase2/`, `results/phase2_*.csv`):
+
+| Phase-2 Module | Verified Result | CLI / API Entrypoint |
+| :--- | :--- | :--- |
+| **Fog vs. Cloud Simulation** (`src/hardware_sim.py`) | `Fog-Pi4-Sim-256MB` (`CompactMLP-INT8`) vs. `Cloud-Baseline-WAN` (`LightGBM`): **4.96 ms** mean / **4.08 ms** p50 (**37.53×** mean / **45.13×** p50 speedup, **119.73×** energy reduction, `153.48 MB ≤ 256 MB`, `3.33%` SLA miss) | `python cli.py simulate-fog --profile Fog-Pi4-Sim-256MB --model CompactMLP-INT8 --flows 50` / `POST /api/v1/phase2/simulate-cloud-vs-fog` |
+| **INT8 Quantization & Pruning** (`src/quantize_prune.py`) | `UNSW-NB15` (`82,332` real test flows): `CompactMLP-Tuned` `164.4 KB` FP32 → `12.47 KB` INT8 (`0.7079` → `0.7070` Acc, `770.7` → `199.4 µs`); `CICIoT` 8-class `INT8+30%` pruned `4.22 KB` (`100.0%` probe parity) | `python cli.py phase2-summary` / `GET /api/v1/phase2/summary` |
+| **Non-IID Federated Learning** (`src/federated_phase2.py`) | `Fed-GBDT Ensemble` recovers Non-IID Macro-F1 to **0.4378** (vs. `0.2265` linear FedAvg; `0.4914` centralized upper bound) | `GET /api/v1/phase2/summary` |
+| **SOC Threshold Policies** (`src/threshold_tuner.py`) | Validation-tuned operating profiles: `zero_miss_edge` (`τ = 0.35`, `99.69%` attack recall), `balanced_default` (`τ = 0.70`, `0.5067` F1), `low_fpr_soc` (`τ = 0.80`, `20.18%` FPR) | `POST /api/v1/phase2/predict-policy` |
+| **Feature Selection Ablation** (`src/feature_selection.py`) | `UNSW-NB15` `Full-42` → `Top-20` → `Top-15` ablation + `CICIoT2023` 46-feature ranking (`results/phase2_unsw_feature_ablation.csv`) | `GET /api/v1/phase2/summary` |
+
+*Docker cgroup commands are printed by `cli.py simulate-fog`; when Docker is inactive, the simulator automatically uses `psutil` single-core OS isolation.*
 
 ---
 

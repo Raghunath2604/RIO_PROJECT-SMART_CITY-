@@ -4,12 +4,10 @@ tests/test_model_loader.py
 Unit tests for model manifest verification, SHA256 integrity, and loading fallback.
 """
 
-import os
 import pytest
 from models.model_loader import (
     verify_all_artifacts,
     load_model_bundle,
-    compute_sha256,
     verify_artifact_checksum,
     load_manifest,
     DEFAULT_MANIFEST_PATH,

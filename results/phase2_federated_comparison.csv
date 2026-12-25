@@ -1,0 +1,10 @@
+partition_mode,strategy,rounds,local_epochs,train_time_s,model_kb,accuracy,macro_f1,fpr,rare_recall
+Centralized,Centralized LightGBM (Upper Bound),1,1,49.37,1706.44,0.7091,0.4914,0.3369,0.4978
+IID-Sessions,Per-Node Isolated (CompactMLP),1,60,18.17,0.0,0.6679,0.3147,0.3566,0.3301
+IID-Sessions,Linear FedAvg (Phase-1 Baseline),10,3,2.77,3.36,0.6666,0.3269,0.3587,0.3809
+IID-Sessions,FedProx-MLP (mu=0.05),5,2,6.31,19.92,0.5257,0.3085,0.5103,0.4232
+IID-Sessions,Fed-GBDT Ensemble (4x40 trees),1,1,7.82,1580.9,0.6976,0.4493,0.3828,0.534
+Non-IID-Zones,Per-Node Isolated (CompactMLP),1,60,5.15,0.0,0.6198,0.2665,0.2649,0.3685
+Non-IID-Zones,Linear FedAvg (Phase-1 Baseline),10,3,2.72,3.36,0.6993,0.2265,0.1336,0.194
+Non-IID-Zones,FedProx-MLP (mu=0.05),5,2,4.56,19.91,0.5256,0.2595,0.5192,0.2825
+Non-IID-Zones,Fed-GBDT Ensemble (4x40 trees),1,1,8.64,1467.23,0.7024,0.4378,0.3793,0.472

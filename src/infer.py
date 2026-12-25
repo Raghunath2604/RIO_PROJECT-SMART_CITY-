@@ -12,9 +12,9 @@ import pickle
 import time
 import numpy as np
 import pandas as pd
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Tuple
 
-from .schema import FEATURES, FINE_TO_CATEGORY, CATEGORIES_8, sanitize_feature_matrix
+from .schema import FEATURES, FINE_TO_CATEGORY, sanitize_feature_matrix
 
 CACHE_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), "results", "_cache", "benchmark_results_raw.pkl")
 
@@ -36,8 +36,7 @@ class FogInferenceEngine:
         self.cache_file = cache_file_path
         self.models: Dict[Tuple[str, str], Dict[str, Any]] = {}
         self.loaded = False
-        if os.path.exists(cache_file_path):
-            self.load_models()
+        self.load_models()
 
     def load_models(self):
         if os.path.exists(self.cache_file):
@@ -139,12 +138,15 @@ class FogInferenceEngine:
         else:
             prob_dict = {str(pred_label): 1.0}
 
-        # Threat classification
+        # Threat classification & clean binary label formatting (parity with Vercel pure_ml_engine)
         cat_label = pred_label
         if task == "34class":
             cat_label = FINE_TO_CATEGORY.get(pred_label, "Attack")
         elif task == "binary":
-            cat_label = "Benign" if pred_label == 0 else "Attack"
+            bin_map = {"0": "Benign", "1": "Attack"}
+            cat_label = "Benign" if str(pred_label) == "0" else "Attack"
+            pred_label = cat_label
+            prob_dict = {bin_map.get(k, k): v for k, v in prob_dict.items()}
 
         severity, color = THREAT_LEVELS.get(str(cat_label), ("High", "orange"))
 
@@ -162,64 +164,78 @@ class FogInferenceEngine:
 
 
 def get_preset_attack_samples() -> Dict[str, Dict[str, float]]:
-    """Returns archetypal feature vectors for standard attack types from schema."""
-    from .schema import BINARY_FEATURES, CONTINUOUS_FEATURES
-
-    def _base():
-        d = {f: 0.0 for f in BINARY_FEATURES}
-        d.update({f: 10.0 for f in CONTINUOUS_FEATURES})
-        return d
-
-    presets = {}
-
-    # 1. DDoS Flood
-    ddos = _base()
-    ddos.update({
-        "TCP": 1.0, "UDP": 0.0, "syn_flag_number": 1.0, "ack_flag_number": 1.0,
-        "syn_count": 18.0, "ack_count": 12.0, "Rate": 980.0, "Srate": 980.0, "Drate": 0.01,
-        "Tot size": 90.0, "IAT": 1.2, "flow_duration": 0.02, "Header_Length": 65535.0
-    })
-    presets["DDoS-SYN_Flood (Critical)"] = ddos
-
-    # 2. Mirai IoT Botnet
-    mirai = _base()
-    mirai.update({
-        "UDP": 1.0, "TCP": 0.0, "Rate": 520.0, "Srate": 520.0, "Header_Length": 32000.0,
-        "Tot size": 240.0, "IAT": 4.5, "ack_flag_number": 0.0
-    })
-    presets["Mirai-greip_flood (Critical)"] = mirai
-
-    # 3. Brute Force (Rare minority class)
-    brute = _base()
-    brute.update({
-        "TCP": 1.0, "SSH": 1.0, "Telnet": 1.0, "Rate": 12.0, "Srate": 12.0,
-        "ack_flag_number": 1.0, "psh_flag_number": 1.0, "Tot size": 85.0, "IAT": 180.0
-    })
-    presets["DictionaryBruteForce (Rare Minority)"] = brute
-
-    # 4. Web-Based SQL Injection (Rare minority class)
-    web = _base()
-    web.update({
-        "HTTP": 1.0, "HTTPS": 1.0, "TCP": 1.0, "Rate": 6.0, "Srate": 6.0,
-        "ack_flag_number": 1.0, "Tot size": 450.0, "IAT": 220.0
-    })
-    presets["SqlInjection / Web-Based (Rare Minority)"] = web
-
-    # 5. Recon PortScan
-    recon = _base()
-    recon.update({
-        "TCP": 1.0, "syn_flag_number": 1.0, "rst_flag_number": 1.0, "Rate": 4.5, "Srate": 4.5,
-        "Tot size": 60.0, "IAT": 450.0
-    })
-    presets["Recon-PortScan (Low/Medium)"] = recon
-
-    # 6. Benign IoT Traffic
-    benign = _base()
-    benign.update({
-        "TCP": 1.0, "UDP": 1.0, "HTTP": 1.0, "HTTPS": 1.0, "DNS": 1.0,
-        "Rate": 15.0, "Srate": 15.0, "Drate": 8.0, "ack_flag_number": 1.0, "syn_flag_number": 0.0,
-        "Tot size": 140.0, "IAT": 350.0, "flow_duration": 1.2
-    })
-    presets["BenignTraffic (Normal IoT Flow)"] = benign
-
-    return presets
+    """Returns calibrated archetypal feature vectors aligned with CICIoT2023 scaling across all tiers."""
+    return {
+        "DDoS-SYN_Flood (Critical)": {
+            "flow_duration": 0.0, "Header_Length": 2096550.336, "Protocol Type": 6.0, "Duration": 64.0,
+            "Rate": 117003.989, "Srate": 138206.858, "Drate": 0.0, "fin_flag_number": 0.0,
+            "syn_flag_number": 1.0, "rst_flag_number": 1.0, "psh_flag_number": 1.0, "ack_flag_number": 1.0,
+            "ece_flag_number": 0.0, "cwr_flag_number": 0.0, "ack_count": 0.0, "syn_count": 0.0,
+            "fin_count": 0.165, "urg_count": 0.0, "rst_count": 430.021, "HTTP": 0.0, "HTTPS": 0.0,
+            "DNS": 0.0, "Telnet": 0.0, "SMTP": 1.0, "SSH": 0.0, "IRC": 1.0, "TCP": 1.0, "UDP": 0.0,
+            "DHCP": 0.0, "ARP": 1.0, "ICMP": 0.0, "IPv": 1.0, "LLC": 1.0, "Tot sum": 0.0,
+            "Min": 0.0, "Max": 0.0, "AVG": 427.766, "Std": 259.632, "Tot size": 0.0,
+            "IAT": 138352578.555, "Number": 9.538, "Magnitue": 35.509, "Radius": 580.709,
+            "Covariance": 0.0, "Variance": 0.911, "Weight": 205.151,
+        },
+        "Mirai-greip_flood (Critical)": {
+            "flow_duration": 0.0, "Header_Length": 887620.004, "Protocol Type": 17.0, "Duration": 64.0,
+            "Rate": 29306.239, "Srate": 31419.587, "Drate": 0.0, "fin_flag_number": 0.0,
+            "syn_flag_number": 0.0, "rst_flag_number": 0.0, "psh_flag_number": 0.0, "ack_flag_number": 0.0,
+            "ece_flag_number": 0.0, "cwr_flag_number": 0.0, "ack_count": 0.049, "syn_count": 0.333,
+            "fin_count": 0.445, "urg_count": 197.8, "rst_count": 410.098, "HTTP": 0.0, "HTTPS": 0.0,
+            "DNS": 0.0, "Telnet": 1.0, "SMTP": 0.0, "SSH": 0.0, "IRC": 1.0, "TCP": 0.0, "UDP": 1.0,
+            "DHCP": 0.0, "ARP": 0.0, "ICMP": 0.0, "IPv": 1.0, "LLC": 1.0, "Tot sum": 5201.836,
+            "Min": 317.085, "Max": 0.0, "AVG": 0.0, "Std": 162.854, "Tot size": 493.871,
+            "IAT": 114376536.086, "Number": 10.085, "Magnitue": 47.954, "Radius": 61.882,
+            "Covariance": 1140047.825, "Variance": 0.0, "Weight": 134.114,
+        },
+        "DictionaryBruteForce (Rare Minority)": {
+            "flow_duration": 3296.269, "Header_Length": 0.0, "Protocol Type": 6.0, "Duration": 64.0,
+            "Rate": 0.0, "Srate": 0.0, "Drate": 0.0, "fin_flag_number": 0.0,
+            "syn_flag_number": 0.0, "rst_flag_number": 0.0, "psh_flag_number": 1.0, "ack_flag_number": 1.0,
+            "ece_flag_number": 1.0, "cwr_flag_number": 0.0, "ack_count": 0.391, "syn_count": 0.986,
+            "fin_count": 0.632, "urg_count": 379.794, "rst_count": 986.636, "HTTP": 0.0, "HTTPS": 0.0,
+            "DNS": 0.0, "Telnet": 0.0, "SMTP": 1.0, "SSH": 1.0, "IRC": 0.0, "TCP": 1.0, "UDP": 0.0,
+            "DHCP": 0.0, "ARP": 0.0, "ICMP": 0.0, "IPv": 1.0, "LLC": 1.0, "Tot sum": 8148.18,
+            "Min": 295.652, "Max": 1706.578, "AVG": 406.587, "Std": 0.0, "Tot size": 0.0,
+            "IAT": 40467251.802, "Number": 8.965, "Magnitue": 24.244, "Radius": 614.863,
+            "Covariance": 465880.701, "Variance": 1.463, "Weight": 309.951,
+        },
+        "SqlInjection / Web-Based (Rare Minority)": {
+            "flow_duration": 3334.459, "Header_Length": 515189.121, "Protocol Type": 6.0, "Duration": 64.0,
+            "Rate": 0.0, "Srate": 0.0, "Drate": 0.0, "fin_flag_number": 1.0,
+            "syn_flag_number": 0.0, "rst_flag_number": 0.0, "psh_flag_number": 0.0, "ack_flag_number": 0.0,
+            "ece_flag_number": 1.0, "cwr_flag_number": 0.0, "ack_count": 0.444, "syn_count": 0.367,
+            "fin_count": 0.0, "urg_count": 536.053, "rst_count": 0.0, "HTTP": 1.0, "HTTPS": 0.0,
+            "DNS": 0.0, "Telnet": 0.0, "SMTP": 0.0, "SSH": 0.0, "IRC": 0.0, "TCP": 1.0, "UDP": 0.0,
+            "DHCP": 0.0, "ARP": 0.0, "ICMP": 0.0, "IPv": 1.0, "LLC": 1.0, "Tot sum": 14986.825,
+            "Min": 525.833, "Max": 2727.836, "AVG": 89.539, "Std": 0.0, "Tot size": 1976.116,
+            "IAT": 228419795.078, "Number": 13.027, "Magnitue": 38.846, "Radius": 0.0,
+            "Covariance": 0.0, "Variance": 0.756, "Weight": 216.269,
+        },
+        "Recon-PortScan (Low/Medium)": {
+            "flow_duration": 3998.903, "Header_Length": 0.0, "Protocol Type": 6.0, "Duration": 64.0,
+            "Rate": 0.0, "Srate": 0.0, "Drate": 0.0, "fin_flag_number": 0.0,
+            "syn_flag_number": 1.0, "rst_flag_number": 1.0, "psh_flag_number": 1.0, "ack_flag_number": 0.0,
+            "ece_flag_number": 0.0, "cwr_flag_number": 1.0, "ack_count": 0.0, "syn_count": 1.43,
+            "fin_count": 1.897, "urg_count": 802.764, "rst_count": 2345.523, "HTTP": 0.0, "HTTPS": 0.0,
+            "DNS": 1.0, "Telnet": 0.0, "SMTP": 0.0, "SSH": 0.0, "IRC": 1.0, "TCP": 1.0, "UDP": 0.0,
+            "DHCP": 0.0, "ARP": 1.0, "ICMP": 1.0, "IPv": 1.0, "LLC": 1.0, "Tot sum": 1988.884,
+            "Min": 0.0, "Max": 1321.363, "AVG": 615.514, "Std": 495.464, "Tot size": 436.51,
+            "IAT": 0.0, "Number": 11.401, "Magnitue": 0.0, "Radius": 150.491,
+            "Covariance": 1554601.268, "Variance": 1.036, "Weight": 11.677,
+        },
+        "BenignTraffic (Normal IoT Flow)": {
+            "flow_duration": 40.23, "Header_Length": 1645311.547, "Protocol Type": 6.0, "Duration": 64.0,
+            "Rate": 76864.365, "Srate": 113442.478, "Drate": 0.0, "fin_flag_number": 1.0,
+            "syn_flag_number": 0.0, "rst_flag_number": 0.0, "psh_flag_number": 1.0, "ack_flag_number": 1.0,
+            "ece_flag_number": 1.0, "cwr_flag_number": 1.0, "ack_count": 0.045, "syn_count": 0.892,
+            "fin_count": 0.138, "urg_count": 218.512, "rst_count": 2439.104, "HTTP": 0.0, "HTTPS": 1.0,
+            "DNS": 0.0, "Telnet": 1.0, "SMTP": 1.0, "SSH": 0.0, "IRC": 1.0, "TCP": 1.0, "UDP": 0.0,
+            "DHCP": 0.0, "ARP": 0.0, "ICMP": 1.0, "IPv": 1.0, "LLC": 1.0, "Tot sum": 14913.34,
+            "Min": 241.979, "Max": 4607.08, "AVG": 610.411, "Std": 828.576, "Tot size": 1826.245,
+            "IAT": 16378407.872, "Number": 13.483, "Magnitue": 28.743, "Radius": 479.94,
+            "Covariance": 118013.049, "Variance": 0.64, "Weight": 23.657,
+        },
+    }

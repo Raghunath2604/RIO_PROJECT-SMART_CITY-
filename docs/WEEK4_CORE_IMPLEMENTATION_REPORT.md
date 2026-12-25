@@ -12,7 +12,7 @@
 **Academic Milestone:** Week 4 — First Implementation Checkpoint (Target: ~30% Project Completion)  
 **Repository & Verification Artifacts:** [https://github.com/Raghunath2604/RIO_PROJECT-SMART_CITY-](https://github.com/Raghunath2604/RIO_PROJECT-SMART_CITY-)  
 **Live Production Web Appliance:** [https://rio-project-smart-city.vercel.app/](https://rio-project-smart-city.vercel.app/)  
-**Live API Microservice:** [https://api-alpha-eight-29.vercel.app/](https://api-alpha-eight-29.vercel.app/)  
+**Live API Microservice:** [https://rio-project-smart-city.vercel.app/docs](https://rio-project-smart-city.vercel.app/docs)  
 
 ---
 

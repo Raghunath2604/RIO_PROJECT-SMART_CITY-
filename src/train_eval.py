@@ -17,7 +17,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.metrics import (accuracy_score, f1_score, precision_recall_fscore_support,
-                              confusion_matrix, classification_report)
+                              confusion_matrix)
 import lightgbm as lgb
 
 from .schema import FEATURES, sanitize_feature_matrix

@@ -15,10 +15,9 @@ import time
 import pickle
 import os
 import numpy as np
-import pandas as pd
-from typing import Dict, Any, Tuple, List
+from typing import Dict, Any, Tuple, List, Optional
 
-from .schema import FEATURES, sanitize_feature_matrix
+from .schema import sanitize_feature_matrix
 
 
 class ResourceMonitor:
@@ -80,7 +79,7 @@ class DynamicTierSwitcher:
         try:
             from .model_registry import ModelRegistry
             reg = ModelRegistry()
-            for tier_name, model_name in self.TIERS.items():
+            for _tier_name, model_name in self.TIERS.items():
                 try:
                     bundle = reg.load_model(model_name, task)
                     self.models_cache[model_name] = {
@@ -156,7 +155,7 @@ class DynamicTierSwitcher:
 
         return self.current_tier
 
-    def predict(self, X: np.ndarray, task: str = "8class") -> Dict[str, Any]:
+    def predict(self, X: np.ndarray, task: str = "8class", include_probs: bool = True) -> Dict[str, Any]:
         """Classifies input using dynamically selected model tier."""
         cpu, ram = self.monitor.get_resource_state()
         active_tier = self.evaluate_tier(cpu)
@@ -194,9 +193,8 @@ class DynamicTierSwitcher:
         pred_idx = estimator.predict(X_scaled)
         latency_us = (time.perf_counter() - t0) * 1e6
 
-        # Probabilities if available
         probs = None
-        if hasattr(estimator, "predict_proba"):
+        if include_probs and hasattr(estimator, "predict_proba"):
             try:
                 probs = estimator.predict_proba(X_scaled)
             except Exception:

@@ -1,0 +1,16 @@
+model,dataset,accuracy,macro_f1,fpr,key_attack_mean_recall,size_kb,batch_us,streaming_us,track,compression_mode
+CompactMLP-Tuned FP32,"UNSW-NB15 (82,332 real test flows)",0.7079,0.3564,0.3451,0.3935,164.4,1.964,770.66,"UNSW-NB15 (Real 82,332 Test Flows)",FP32 Baseline
+CompactMLP-Tuned INT8,"UNSW-NB15 (82,332 real test flows)",0.707,0.3561,0.3478,0.3931,12.47,3.052,199.43,"UNSW-NB15 (Real 82,332 Test Flows)",INT8 Packed Weights
+CompactMLP-Tuned INT8 + 30% Pruned,"UNSW-NB15 (82,332 real test flows)",0.6982,0.3533,0.3737,0.4124,11.1,2.996,177.85,"UNSW-NB15 (Real 82,332 Test Flows)",30% Prune + INT8
+CompactMLP-Tuned INT8 + 50% Pruned,"UNSW-NB15 (82,332 real test flows)",0.6806,0.3104,0.378,0.4281,9.28,3.014,165.16,"UNSW-NB15 (Real 82,332 Test Flows)",50% Prune + INT8
+PyTorch qint8 Dynamic MLP,"UNSW-NB15 (82,332 real test flows)",0.4402,0.1651,0.4376,0.2002,19.19,4.989,5779.26,"UNSW-NB15 (Real 82,332 Test Flows)",PyTorch qint8
+LightGBM (100 trees),"UNSW-NB15 (82,332 real test flows)",0.7016,0.4994,0.3526,0.5048,1509.96,277.875,3608.71,"UNSW-NB15 (Real 82,332 Test Flows)",Trees=100
+LightGBM (50 trees),"UNSW-NB15 (82,332 real test flows)",0.6858,0.4927,0.3816,0.5029,716.1,93.833,3061.46,"UNSW-NB15 (Real 82,332 Test Flows)",Trees=50
+LightGBM (25 trees),"UNSW-NB15 (82,332 real test flows)",0.6717,0.4613,0.4027,0.5046,358.72,47.064,2945.34,"UNSW-NB15 (Real 82,332 Test Flows)",Trees=25
+LogReg INT8,"UNSW-NB15 (82,332 real test flows)",0.6703,0.3252,0.3899,0.3491,0.64,0.628,91.79,"UNSW-NB15 (Real 82,332 Test Flows)",INT8 Linear
+CICIoT CompactMLP-8cls FP32,CICIoT2023 Phase-1 Weights (300 calibrated probes),1.0,1.0,0.0,1.0,125.45,0.0,931.45,CICIoT2023 Real Phase-1 Weights,Phase-1 Artifact (FP32 parity=100.00%)
+CICIoT CompactMLP-8cls INT8,CICIoT2023 Phase-1 Weights (300 calibrated probes),1.0,1.0,0.0,1.0,4.42,0.0,153.97,CICIoT2023 Real Phase-1 Weights,INT8 Packed (FP32 parity=100.00%)
+CICIoT CompactMLP-8cls INT8+30%Prune,CICIoT2023 Phase-1 Weights (300 calibrated probes),1.0,1.0,0.0,1.0,4.22,0.0,180.75,CICIoT2023 Real Phase-1 Weights,30% Prune + INT8 (FP32 parity=100.00%)
+CICIoT CompactMLP-8cls PyTorch qint8,CICIoT2023 Phase-1 Weights (300 calibrated probes),1.0,1.0,0.0,1.0,10.06,0.0,20103.7,CICIoT2023 Real Phase-1 Weights,PyTorch qint8 (FP32 parity=100.00%)
+CICIoT LogReg-8cls INT8,CICIoT2023 Phase-1 Weights (300 calibrated probes),1.0,1.0,0.0,1.0,0.56,0.0,99.26,CICIoT2023 Real Phase-1 Weights,INT8 Linear (FP32 parity=100.00%)
+CICIoT LightGBM-8cls Pruned (50 trees),CICIoT2023 Phase-1 Weights (300 calibrated probes),0.99,0.8511,0.0811,0.9933,552.84,0.0,24714.92,CICIoT2023 Real Phase-1 Weights,50/150 Trees (FP32 parity=99.33%)

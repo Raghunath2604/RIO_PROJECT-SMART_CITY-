@@ -10,7 +10,7 @@ PYTHON ?= python
 help:
 	@echo "Fog-IDS Developer Automation Commands:"
 	@echo "  make setup        - Install dependencies from requirements.txt"
-	@echo "  make test         - Execute automated pytest test suite (23 tests)"
+	@echo "  make test         - Execute automated pytest test suite (66 tests)"
 	@echo "  make audit        - Run unified CLI system health audit"
 	@echo "  make verify       - Run full live stack verification suite"
 	@echo "  make serve        - Start production FastAPI microservice (port 8000)"

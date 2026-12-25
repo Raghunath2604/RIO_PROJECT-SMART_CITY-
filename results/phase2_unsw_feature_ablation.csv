@@ -1,0 +1,21 @@
+model,dataset,accuracy,macro_f1,fpr,key_attack_mean_recall,size_kb,batch_us,streaming_us,feature_set,n_features
+LightGBM,"UNSW-NB15 (82,332 real test flows)",0.7016,0.4994,0.3526,0.5048,1509.96,244.52,1682.91,Full-42,42
+"CompactMLP (64,32)","UNSW-NB15 (82,332 real test flows)",0.7183,0.3544,0.3069,0.4012,63.06,1.435,943.24,Full-42,42
+"CompactMLP-Tuned (128,64)","UNSW-NB15 (82,332 real test flows)",0.7079,0.3564,0.3451,0.3935,164.4,1.961,934.94,Full-42,42
+ShallowRF (40x8),"UNSW-NB15 (82,332 real test flows)",0.6498,0.4095,0.4238,0.5132,579.23,8.037,14557.82,Full-42,42
+LogReg,"UNSW-NB15 (82,332 real test flows)",0.6754,0.3263,0.3796,0.3554,5.21,0.586,243.63,Full-42,42
+LightGBM,"UNSW-NB15 (82,332 real test flows)",0.6929,0.4932,0.3622,0.4853,1500.02,198.527,1215.81,Top-20,20
+"CompactMLP (64,32)","UNSW-NB15 (82,332 real test flows)",0.698,0.3329,0.3381,0.3667,47.08,1.234,1035.11,Top-20,20
+"CompactMLP-Tuned (128,64)","UNSW-NB15 (82,332 real test flows)",0.7188,0.3372,0.2812,0.384,132.78,1.977,1012.13,Top-20,20
+ShallowRF (40x8),"UNSW-NB15 (82,332 real test flows)",0.6467,0.3957,0.4319,0.4914,692.83,8.0,13537.11,Top-20,20
+LogReg,"UNSW-NB15 (82,332 real test flows)",0.6045,0.2814,0.4342,0.3056,3.1,0.412,263.17,Top-20,20
+LightGBM,"UNSW-NB15 (82,332 real test flows)",0.6899,0.4818,0.3711,0.4701,1493.48,261.277,3072.77,Top-15,15
+"CompactMLP (64,32)","UNSW-NB15 (82,332 real test flows)",0.6342,0.3001,0.3753,0.3533,43.01,1.24,901.15,Top-15,15
+"CompactMLP-Tuned (128,64)","UNSW-NB15 (82,332 real test flows)",0.6555,0.3322,0.349,0.3953,126.07,1.893,922.72,Top-15,15
+ShallowRF (40x8),"UNSW-NB15 (82,332 real test flows)",0.6248,0.3906,0.4764,0.4499,725.41,8.324,14251.16,Top-15,15
+LogReg,"UNSW-NB15 (82,332 real test flows)",0.5892,0.2686,0.4043,0.3164,2.59,0.382,322.89,Top-15,15
+LightGBM,"UNSW-NB15 (82,332 real test flows)",0.6597,0.4569,0.4116,0.4467,1479.13,255.669,1653.18,Top-10,10
+"CompactMLP (64,32)","UNSW-NB15 (82,332 real test flows)",0.6331,0.2863,0.3222,0.2912,39.87,1.175,1025.04,Top-10,10
+"CompactMLP-Tuned (128,64)","UNSW-NB15 (82,332 real test flows)",0.5973,0.2696,0.4253,0.2734,119.05,1.911,920.72,Top-10,10
+ShallowRF (40x8),"UNSW-NB15 (82,332 real test flows)",0.5986,0.3744,0.493,0.4209,760.22,7.846,14607.74,Top-10,10
+LogReg,"UNSW-NB15 (82,332 real test flows)",0.5332,0.2018,0.3385,0.1306,2.08,0.417,367.65,Top-10,10

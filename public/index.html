@@ -3,312 +3,397 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fog-IDS | Smart City Edge Intrusion Detection Dashboard</title>
-    <meta name="description" content="Production-grade intrusion detection dashboard for Smart City IoT fog nodes benchmarked on real CICIoT2023 dataset.">
-    <!-- Google Fonts -->
+    <title>Fog-IDS Console · Smart City IoT Intrusion Detection</title>
+    <meta name="description" content="Fog-IDS research console: CICIoT2023 multi-tier intrusion detection, FR5 hysteresis switching, XAI attribution, CSV forensics, and Phase-2 fog simulation.">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate icon" href="/favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Chart.js -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="layout-wrapper">
-        <!-- ================================================================= -->
-        <!-- LEFT SIDEBAR NAVIGATION PANEL -->
-        <!-- ================================================================= -->
         <aside class="sidebar">
             <div class="sidebar-brand">
                 <div class="brand-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        <path d="M9 12l2 2 4-4"/>
                     </svg>
                 </div>
                 <div class="brand-text">
                     <h2>Fog-IDS</h2>
-                    <span>Smart City SOC</span>
+                    <span>CECT · REVA University</span>
                 </div>
             </div>
 
-            <div class="sidebar-section-title">SECURITY MODULES</div>
+            <div class="sidebar-section-title">Overview</div>
             <nav class="sidebar-menu">
-                <button class="nav-item active" onclick="switchTab('stream')">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                    <span>Live Traffic Stream</span>
+                <button class="nav-item active" onclick="switchTab('flow')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="2.5"/><circle cx="12" cy="5" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="12" cy="19" r="2.5"/><line x1="7.2" y1="10.2" x2="10.2" y2="7.2"/><line x1="13.8" y1="7.2" x2="16.8" y2="10.2"/><line x1="16.8" y1="13.8" x2="13.8" y2="16.8"/><line x1="10.2" y1="16.8" x2="7.2" y2="13.8"/></svg>
+                    <span>Working Flow</span>
+                </button>
+
+                <div class="sidebar-section-title" style="margin-top: 10px;">Phase-1 · Real-Time IDS</div>
+                <button class="nav-item" onclick="switchTab('stream')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <span>Traffic Monitor</span>
                 </button>
                 <button class="nav-item" onclick="switchTab('tier')">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                    <span>Dynamic Tier (FR5)</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span>Tier Control (FR5)</span>
                 </button>
                 <button class="nav-item" onclick="switchTab('inspector')">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <span>Threat Studio & XAI</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>Flow Inspector</span>
                 </button>
                 <button class="nav-item" onclick="switchTab('firewall')">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    <span>Edge Firewall & Mitigation</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>Firewall &amp; SIEM</span>
                 </button>
                 <button class="nav-item" onclick="switchTab('batch')">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                    <span>Batch CSV Forensics</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span>CSV Forensics</span>
                 </button>
+
+                <div class="sidebar-section-title" style="margin-top: 10px;">Phase-2 · Optimization</div>
                 <button class="nav-item" onclick="switchTab('benchmark')">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                    <span>Empirical Benchmark</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span>Phase-2 Lab &amp; Results</span>
                 </button>
                 <button class="nav-item" onclick="switchTab('api')">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                    <span>REST API Sandbox</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    <span>API Console</span>
                 </button>
                 <button class="nav-item" onclick="switchTab('architecture')">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-                    <span>System Architecture</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="7" rx="1"/><rect x="2" y="14" width="20" height="7" rx="1"/></svg>
+                    <span>Architecture</span>
                 </button>
             </nav>
 
             <div class="sidebar-footer">
-                <div class="sidebar-section-title">SMART CITY CLUSTER</div>
+                <div class="sidebar-section-title">Gateway State</div>
                 <div class="cluster-summary-box">
-                    <div class="cluster-row"><span>City Zones:</span> <b class="text-green">4 Active</b></div>
-                    <div class="cluster-row"><span>Inference Tier:</span> <b class="text-blue" id="sidebar-tier-label">FULL (LightGBM)</b></div>
-                    <div class="cluster-row"><span>Dataset Base:</span> <b class="text-green">CICIoT2023 Real</b></div>
+                    <div class="cluster-row"><span>Source</span><b>CICIoT2023</b></div>
+                    <div class="cluster-row"><span>Tier</span><b id="sidebar-tier-label">FULL (LightGBM)</b></div>
+                    <div class="cluster-row"><span>Schema</span><b>46 features</b></div>
                 </div>
                 <div class="sidebar-api-status">
                     <span class="status-dot green-dot" id="sidebar-api-dot"></span>
-                    <span id="sidebar-api-text">API Online (Port 8000)</span>
+                    <span id="sidebar-api-text">Checking runtime...</span>
                 </div>
             </div>
         </aside>
 
-        <!-- ================================================================= -->
-        <!-- MAIN CONTENT AREA -->
-        <!-- ================================================================= -->
         <div class="main-wrapper">
-            <!-- Top Header Bar -->
             <header class="top-header">
                 <div class="header-breadcrumb">
-                    <span class="breadcrumb-root">Smart City Fog Defense Center</span>
+                    <span class="breadcrumb-root">Fog-IDS</span>
                     <span class="breadcrumb-separator">/</span>
-                    <span class="breadcrumb-current" id="current-view-title">Live Ingestion & Cluster</span>
+                    <span class="breadcrumb-current" id="current-view-title">Working Flow</span>
                 </div>
-
                 <div class="header-right">
                     <div class="header-pill">
-                        <span class="pill-title">DATASET:</span>
-                        <span class="pill-value text-green">CICIoT2023 (277K Flows)</span>
+                        <span class="pill-title">DATA</span>
+                        <span class="pill-value">CICIoT2023 (277,369 flows)</span>
                     </div>
-
                     <div class="header-pill">
-                        <span class="pill-title">SYSTEM CLOCK:</span>
-                        <span class="pill-value" id="header-utc-clock">00:00:00 UTC</span>
+                        <span class="pill-title">UTC</span>
+                        <span class="pill-value" id="header-utc-clock">00:00:00</span>
                     </div>
-
-                    <button class="btn btn-sm btn-outline" onclick="checkApiHealth()" title="Refresh Telemetry">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                        <span>Sync</span>
-                    </button>
+                    <button class="btn btn-sm btn-secondary" onclick="checkApiHealth()">Refresh</button>
                 </div>
             </header>
 
-            <!-- KPI Metric Cards Grid (Flat, High-Density) -->
-            <section class="kpi-grid">
+            <section class="kpi-grid kpi-grid-6">
                 <div class="kpi-card">
-                    <div class="kpi-title">8-Class Top Accuracy</div>
-                    <div class="kpi-val text-blue">96.74%</div>
-                    <div class="kpi-sub">0.8099 Macro-F1 (LightGBM)</div>
+                    <div class="kpi-title">8-Class Accuracy</div>
+                    <div class="kpi-val">96.74%</div>
+                    <div class="kpi-sub">LightGBM · 0.8099 Macro-F1</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-title">Edge Streaming Latency</div>
-                    <div class="kpi-val text-purple">132.1 µs</div>
-                    <div class="kpi-sub">135.4 KB Footprint (CompactMLP)</div>
+                    <div class="kpi-title">Reduced Streaming</div>
+                    <div class="kpi-val">132.1 µs</div>
+                    <div class="kpi-sub">CompactMLP · 135.4 KB</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-title">Minority Attack Recall</div>
-                    <div class="kpi-val text-orange">84.0%</div>
-                    <div class="kpi-sub">Web (84.0%) & Brute Force (73.4%)</div>
+                    <div class="kpi-title">Web Attack Recall</div>
+                    <div class="kpi-val">84.0%</div>
+                    <div class="kpi-sub">Brute Force: 73.4%</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-title">Peak Ingestion Speed</div>
-                    <div class="kpi-val text-green">209.8K</div>
-                    <div class="kpi-sub">Flows / Second (Vectorized)</div>
+                    <div class="kpi-title">Minimal Streaming</div>
+                    <div class="kpi-val">78.6 µs</div>
+                    <div class="kpi-sub">LogReg · 5.3 KB</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-title">Smart City Fog Zones</div>
-                    <div class="kpi-val text-green">4 Zones</div>
-                    <div class="kpi-sub">Dynamic Resource Tiering (FR5)</div>
+                    <div class="kpi-title">Signed Artifacts</div>
+                    <div class="kpi-val">12 / 12</div>
+                    <div class="kpi-sub">SHA-256 verified</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-title">Firewall Dropped Attacks</div>
-                    <div class="kpi-val text-red" id="kpi-blocked-total">154</div>
-                    <div class="kpi-sub">Real-Time IP Drop Rules</div>
+                    <div class="kpi-title">Blocked Events</div>
+                    <div class="kpi-val text-red" id="kpi-blocked-total">0</div>
+                    <div class="kpi-sub">Live session counter</div>
                 </div>
             </section>
 
-            <!-- ============================================================= -->
-            <!-- TAB 1: LIVE TRAFFIC STREAM -->
-            <!-- ============================================================= -->
-            <section id="tab-stream" class="tab-panel active">
+            <!-- TAB 0: WORKING FLOW (DEFAULT LANDING) -->
+            <section id="tab-flow" class="tab-panel active">
+                <div class="mission-banner">
+                    <div>
+                        <div class="mission-eyebrow">Phase-1 &amp; Phase-2 · Smart City Fog-IDS</div>
+                        <h1>Resource-Aware IoT Intrusion Detection for Fog Gateways</h1>
+                        <p>
+                            Replaces slow cloud-only packet inspection with an adaptive, energy-aware edge pipeline. Under nominal CPU load it runs LightGBM (96.74% accuracy, 0.8099 Macro-F1); during DDoS spikes FR5 hysteresis shifts seamlessly to CompactMLP (132.1 µs) or LogReg (78.6 µs), explains every prediction locally, enforces SOC policy thresholds, and cuts mean latency <b>37.53×</b> and energy <b>119.7×</b> versus a Cloud WAN baseline.
+                        </p>
+                    </div>
+                    <div class="mission-actions">
+                        <select id="flow-scenario-select" class="form-input" style="width: auto; min-width: 245px;">
+                            <option value="28">DDoS-SYN_Flood @ 28% CPU (FULL)</option>
+                            <option value="58">SqlInjection @ 58% CPU (REDUCED)</option>
+                            <option value="88">Mirai-greip_flood @ 88% CPU (MINIMAL)</option>
+                            <option value="72">BenignTraffic @ 72% CPU (HOLD)</option>
+                            <option value="real">Next Real CICIoT2023 Test Flow @ 28%</option>
+                        </select>
+                        <button id="run-flow-btn" class="btn btn-primary" onclick="runEndToEndPipelineFlow()">Run End-to-End Flow</button>
+                        <button class="btn btn-secondary" onclick="switchTab('stream')">Traffic Monitor</button>
+                        <button class="btn btn-secondary" onclick="switchTab('architecture')">Dynamic Architecture</button>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-bottom: 14px;">
+                    <div class="panel-header" style="margin-bottom: 6px;">
+                        <div>
+                            <h2>Live 6-Stage Pipeline Execution</h2>
+                            <p class="panel-sub">Runs real HTTP calls sequentially across ingestion, FR5 switching, ML inference, XAI, Phase-2 policy gating, and Fog-vs-Cloud telemetry</p>
+                        </div>
+                        <span class="status-tag tag-neutral" id="flow-run-status">Ready</span>
+                    </div>
+
+                    <div class="flow-stepper">
+                        <div class="flow-step-card" id="flow-step-1">
+                            <span class="flow-step-num">01 · Ingest</span>
+                            <div class="flow-step-title">Real Flow Vector</div>
+                            <div class="flow-step-val" id="flow-s1-val">46-D CICIoT2023</div>
+                            <div class="flow-step-meta" id="flow-s1-meta">Calibrated / sample_test.csv</div>
+                        </div>
+                        <div class="flow-step-card" id="flow-step-2">
+                            <span class="flow-step-num">02 · FR5 Control</span>
+                            <div class="flow-step-title">Hysteresis Tier</div>
+                            <div class="flow-step-val" id="flow-s2-val">Idle</div>
+                            <div class="flow-step-meta" id="flow-s2-meta">45% / 75% CPU · ΔH=5%</div>
+                        </div>
+                        <div class="flow-step-card" id="flow-step-3">
+                            <span class="flow-step-num">03 · Phase-1 ML</span>
+                            <div class="flow-step-title">Live Prediction</div>
+                            <div class="flow-step-val" id="flow-s3-val">Pending</div>
+                            <div class="flow-step-meta" id="flow-s3-meta">LightGBM / MLP / LogReg</div>
+                        </div>
+                        <div class="flow-step-card" id="flow-step-4">
+                            <span class="flow-step-num">04 · Local XAI</span>
+                            <div class="flow-step-title">Top Attribution</div>
+                            <div class="flow-step-val" id="flow-s4-val">Pending</div>
+                            <div class="flow-step-meta" id="flow-s4-meta">Per-flow sensitivity</div>
+                        </div>
+                        <div class="flow-step-card" id="flow-step-5">
+                            <span class="flow-step-num">05 · Policy Gate</span>
+                            <div class="flow-step-title">SOC Threshold (τ)</div>
+                            <div class="flow-step-val" id="flow-s5-val">Pending</div>
+                            <div class="flow-step-meta" id="flow-s5-meta">Threshold risk gating</div>
+                        </div>
+                        <div class="flow-step-card" id="flow-step-6">
+                            <span class="flow-step-num">06 · Fog vs Cloud</span>
+                            <div class="flow-step-title">Speedup &amp; SIEM</div>
+                            <div class="flow-step-val" id="flow-s6-val">Pending</div>
+                            <div class="flow-step-meta" id="flow-s6-meta">256 MB Sim · JSONL log</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom: 14px;">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Phase-1 · Real-Time Edge IDS</h2>
+                                <p class="panel-sub">CICIoT2023 (277,369 balanced flows, 46 features, 8/34 classes)</p>
+                            </div>
+                            <span class="phase-badge tag-green">Ready</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <tbody>
+                                    <tr><td><b>Primary Model (FULL)</b></td><td class="num">LightGBM · 96.74% (0.8099 F1)</td></tr>
+                                    <tr><td><b>Edge Tiers (FR5)</b></td><td class="num">CompactMLP 132.1 µs · LogReg 78.6 µs</td></tr>
+                                    <tr><td><b>Rare-Class Recall</b></td><td class="num">Web-Based 84.0% · Brute Force 73.4%</td></tr>
+                                    <tr><td><b>Real Replay Check</b></td><td class="num">192 / 200 (96.00%, 0 parity diff)</td></tr>
+                                    <tr><td><b>Signed Artifacts</b></td><td class="num">12 / 12 SHA-256 verified</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+                            <button class="btn btn-sm btn-secondary" onclick="switchTab('stream')">Traffic Monitor</button>
+                            <button class="btn btn-sm btn-secondary" onclick="switchTab('tier')">Tier Control (FR5)</button>
+                            <button class="btn btn-sm btn-secondary" onclick="switchTab('inspector')">Flow Inspector</button>
+                            <button class="btn btn-sm btn-secondary" onclick="switchTab('batch')">CSV Forensics</button>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Phase-2 · Compression &amp; Fog Simulation</h2>
+                                <p class="panel-sub">UNSW-NB15 (82,332 unseen flows), INT8, Non-IID Fed-GBDT, 256 MB Sim</p>
+                            </div>
+                            <span class="phase-badge tag-blue">Ready</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <tbody>
+                                    <tr><td><b>Feature Ablation</b></td><td class="num">UNSW 42 → 15 features (0.4818 F1)</td></tr>
+                                    <tr><td><b>INT8 + 30% Pruning</b></td><td class="num">164.4 KB → 11.1 KB (177.9 µs)</td></tr>
+                                    <tr><td><b>Non-IID Fed-GBDT</b></td><td class="num">0.4378 F1 vs. FedAvg 0.2265 F1</td></tr>
+                                    <tr><td><b>Fog-Pi4 vs Cloud WAN</b></td><td class="num">37.53× faster · 119.7× less energy</td></tr>
+                                    <tr><td><b>SOC Threshold Modes</b></td><td class="num">τ = 0.35 / 0.70 / 0.80 live API</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+                            <button class="btn btn-sm btn-secondary" onclick="switchTab('benchmark')">Phase-2 Lab</button>
+                            <button class="btn btn-sm btn-secondary" onclick="switchTab('firewall')">Firewall &amp; SIEM</button>
+                            <button class="btn btn-sm btn-secondary" onclick="switchTab('api')">API Console</button>
+                            <button class="btn btn-sm btn-secondary" onclick="switchTab('architecture')">Architecture</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header" style="margin-bottom: 8px;">
+                        <div>
+                            <h3>Last Live Pipeline Trace</h3>
+                            <p class="panel-sub">Compact JSON trace assembled from live FastAPI responses across all 6 stages</p>
+                        </div>
+                        <button class="btn btn-sm btn-outline" onclick="switchTab('api')">Open API Console</button>
+                    </div>
+                    <pre id="flow-trace-output" class="json-box" style="max-height: 220px;">{
+  "status": "ready",
+  "instruction": "Choose a scenario above and click 'Run End-to-End Flow' to execute real Phase-1 and Phase-2 API calls."
+}</pre>
+                </div>
+            </section>
+
+            <!-- TAB 1: TRAFFIC MONITOR -->
+            <section id="tab-stream" class="tab-panel">
                 <div class="grid-2-1">
                     <div class="panel">
                         <div class="panel-header">
                             <div>
-                                <h2>Real-Time Network Ingestion Feed</h2>
-                                <p class="panel-sub">Simulated packet streams captured across smart city municipal zones</p>
+                                <h2>Real CICIoT2023 Flow Stream</h2>
+                                <p class="panel-sub" id="stream-accuracy-note">Replays real 46-feature flows from sample_test.csv to POST /api/v1/predict/adaptive</p>
                             </div>
                             <div class="panel-actions">
-                                <button id="stream-toggle-btn" class="btn btn-primary" onclick="toggleStream()">Start Ingestion</button>
-                                <button class="btn btn-outline" onclick="clearStreamTable()">Clear</button>
+                                <button id="stream-toggle-btn" class="btn btn-primary" onclick="toggleStream()">Start Stream</button>
+                                <button class="btn btn-secondary" onclick="scanLiveHostSockets()">Scan Live Host Sockets</button>
+                                <button class="btn btn-secondary" onclick="clearStreamTable()">Clear</button>
                                 <div class="rate-selector">
-                                    <span>Rate:</span>
-                                    <input type="range" id="stream-rate-slider" min="1" max="10" value="2" oninput="updateStreamRate(this.value)">
+                                    <span>Rate</span>
+                                    <input type="range" id="stream-rate-slider" min="1" max="6" value="2" oninput="updateStreamRate(this.value)">
                                     <b id="stream-rate-display">2</b>/s
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Live Wave Injector Bar -->
                         <div class="injector-bar">
-                            <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">SIMULATE ATTACK SURGE:</span>
-                            <button class="btn btn-sm btn-secondary" onclick="injectAttackSurge('DDoS-SYN_Flood')">⚡ Inject DDoS Flood</button>
-                            <button class="btn btn-sm btn-secondary" onclick="injectAttackSurge('Mirai-greip_flood')">⚡ Inject Mirai Botnet</button>
-                            <button class="btn btn-sm btn-secondary" onclick="injectAttackSurge('DictionaryBruteForce')">⚡ Inject SSH Brute Force</button>
+                            <span class="injector-label">Inject burst</span>
+                            <button class="btn btn-sm btn-secondary" onclick="injectAttackSurge('DDoS-SYN_Flood')">DDoS-SYN</button>
+                            <button class="btn btn-sm btn-secondary" onclick="injectAttackSurge('Mirai-greip_flood')">Mirai</button>
+                            <button class="btn btn-sm btn-secondary" onclick="injectAttackSurge('DictionaryBruteForce')">Brute Force</button>
+                            <button class="btn btn-sm btn-secondary" onclick="injectAttackSurge('SqlInjection')">SQL Injection</button>
+                            <button class="btn btn-sm btn-outline" onclick="injectAttackSurge('BenignTraffic')">Benign</button>
                         </div>
 
-                        <!-- Live Throughput Chart -->
-                        <div class="chart-box" style="height: 150px; margin-top: 10px;">
+                        <div class="chart-box" style="height: 155px;">
                             <canvas id="liveThroughputChart"></canvas>
                         </div>
 
-                        <!-- Table -->
-                        <div class="table-container" style="margin-top: 14px;">
+                        <div class="table-container" style="margin-top: 12px;">
                             <table class="data-table">
                                 <thead>
                                     <tr>
-                                        <th>Timestamp</th>
-                                        <th>City Zone</th>
-                                        <th>Category</th>
-                                        <th>Predicted Vector</th>
-                                        <th>Confidence</th>
-                                        <th>Latency</th>
-                                        <th>Mitigation</th>
+                                        <th>Time</th>
+                                        <th>Source</th>
+                                        <th>Predicted</th>
+                                        <th>Ground Truth</th>
+                                        <th>Tier / Model</th>
+                                        <th class="num">Conf.</th>
+                                        <th class="num">Latency</th>
+                                        <th>ACL / Sev.</th>
                                     </tr>
                                 </thead>
-                                <tbody id="stream-table-body">
-                                    <!-- Populated dynamically -->
-                                </tbody>
+                                <tbody id="stream-table-body"></tbody>
                             </table>
                         </div>
                     </div>
 
-                    <!-- Smart City Fog Nodes Panel -->
                     <div class="panel">
                         <div class="panel-header">
                             <div>
-                                <h2>Smart City Fog Topology</h2>
-                                <p class="panel-sub">Distributed Municipal Infrastructure</p>
+                                <h2 id="telemetry-panel-title">Host &amp; Runtime Telemetry</h2>
+                                <p class="panel-sub" id="telemetry-panel-sub">Live snapshot from GET /api/v1/system/live</p>
                             </div>
+                            <button class="btn btn-sm btn-secondary" onclick="refreshSystemTelemetry()">Poll</button>
                         </div>
-
-                        <div class="node-grid">
-                            <div class="node-card" id="node-card-1">
-                                <div class="node-title-row">
-                                    <b>Zone 1: Traffic Control Hub</b>
-                                    <span class="status-tag tag-green">ONLINE</span>
-                                </div>
-                                <div class="node-stats">
-                                    <div><span>Rate:</span> <b class="text-blue" id="node-1-tput">380 p/s</b></div>
-                                    <div><span>CPU:</span> <b id="node-1-cpu">28%</b></div>
-                                    <div><span>RAM:</span> <b id="node-1-ram">64 MB</b></div>
-                                    <div><span>Blocked:</span> <b class="text-red" id="node-1-blocked">42</b></div>
-                                </div>
-                            </div>
-
-                            <div class="node-card" id="node-card-2">
-                                <div class="node-title-row">
-                                    <b>Zone 2: Smart Power Grid</b>
-                                    <span class="status-tag tag-green">ONLINE</span>
-                                </div>
-                                <div class="node-stats">
-                                    <div><span>Rate:</span> <b class="text-blue" id="node-2-tput">240 p/s</b></div>
-                                    <div><span>CPU:</span> <b id="node-2-cpu">34%</b></div>
-                                    <div><span>RAM:</span> <b id="node-2-ram">48 MB</b></div>
-                                    <div><span>Blocked:</span> <b class="text-red" id="node-2-blocked">19</b></div>
-                                </div>
-                            </div>
-
-                            <div class="node-card" id="node-card-3">
-                                <div class="node-title-row">
-                                    <b>Zone 3: Water Treatment SCADA</b>
-                                    <span class="status-tag tag-orange">PRESSURE</span>
-                                </div>
-                                <div class="node-stats">
-                                    <div><span>Rate:</span> <b class="text-blue" id="node-3-tput">510 p/s</b></div>
-                                    <div><span>CPU:</span> <b id="node-3-cpu" class="text-orange">52%</b></div>
-                                    <div><span>RAM:</span> <b id="node-3-ram">92 MB</b></div>
-                                    <div><span>Blocked:</span> <b class="text-red" id="node-3-blocked">87</b></div>
-                                </div>
-                            </div>
-
-                            <div class="node-card" id="node-card-4">
-                                <div class="node-title-row">
-                                    <b>Zone 4: Airport Transit Gateway</b>
-                                    <span class="status-tag tag-green">ONLINE</span>
-                                </div>
-                                <div class="node-stats">
-                                    <div><span>Rate:</span> <b class="text-blue" id="node-4-tput">160 p/s</b></div>
-                                    <div><span>CPU:</span> <b id="node-4-cpu">18%</b></div>
-                                    <div><span>RAM:</span> <b id="node-4-ram">32 MB</b></div>
-                                    <div><span>Blocked:</span> <b class="text-red" id="node-4-blocked">6</b></div>
-                                </div>
+                        <div id="host-telemetry-body" class="node-grid">
+                            <div class="node-card">
+                                <div class="node-title-row"><b>Loading runtime telemetry...</b></div>
+                                <p style="font-size: 0.74rem; color: var(--ink-muted);">Fetching GET /api/v1/system/live</p>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- ============================================================= -->
-            <!-- TAB 2: DYNAMIC TIER SWITCHER (FR5) -->
-            <!-- ============================================================= -->
+            <!-- TAB 2: TIER CONTROL (FR5) -->
             <section id="tab-tier" class="tab-panel">
                 <div class="grid-1-2">
                     <div class="panel">
                         <div class="panel-header">
                             <div>
-                                <h2>Resource Pressure Controller</h2>
-                                <p class="panel-sub">Simulate rush hour CPU loads on Smart City Fog Cabinets</p>
+                                <h2>FR5 Hysteresis Controller</h2>
+                                <p class="panel-sub">Asymmetric thresholds with 5% deadband &amp; 1.0 s dwell lock</p>
                             </div>
+                            <button class="btn btn-sm btn-primary" onclick="runHysteresisSweep()">Run 20→60→90→72→35% Sweep</button>
                         </div>
 
                         <div class="controller-box">
                             <div class="slider-title-row">
-                                <span>Simulated CPU Load:</span>
+                                <span>Target CPU Load</span>
                                 <b class="slider-numeric-val" id="tier-cpu-val">35%</b>
                             </div>
                             <input type="range" id="tier-cpu-slider" class="flat-slider" min="0" max="100" value="35" oninput="updateTierSimulation(this.value)">
                             <div class="slider-bounds">
-                                <span>0% (Idle)</span>
-                                <span>45% (Full / Reduced Boundary)</span>
-                                <span>75% (Reduced / Minimal Boundary)</span>
-                                <span>100%</span>
+                                <span style="left: 0%;">0%</span>
+                                <span style="left: 45%; transform: translateX(-50%);">45% (UP)</span>
+                                <span style="left: 75%; transform: translateX(-50%);">75% (UP)</span>
+                                <span style="right: 0%;">100%</span>
                             </div>
                         </div>
 
                         <div class="tier-card" id="tier-display-card">
-                            <div class="tier-card-badge" id="active-tier-badge">ACTIVE INFERENCE TIER</div>
-                            <div class="tier-card-title text-blue" id="active-tier-title">FULL TIER</div>
+                            <div class="tier-card-badge" id="active-tier-badge">Active Inference Tier</div>
+                            <div class="tier-card-title" id="active-tier-title">FULL TIER</div>
                             <div class="tier-card-model" id="active-tier-model">Model: LightGBM (150 trees)</div>
-                            <p class="tier-card-desc" id="active-tier-desc">Optimal macro-F1 (0.8099) under standard edge CPU load (&lt;45%).</p>
+                            <p class="tier-card-desc" id="active-tier-desc">Optimal Macro-F1 (0.8099) under nominal CPU headroom.</p>
                         </div>
 
                         <div class="tier-rules-card">
-                            <h3>⚡ State Transition Rules (FR5)</h3>
+                            <h3>State Transition Policy</h3>
                             <ul>
-                                <li><b>FULL TIER (LightGBM):</b> Active when CPU &lt; 45% (0.8099 Macro-F1)</li>
-                                <li><b>REDUCED TIER (CompactMLP):</b> Active when 45% ≤ CPU ≤ 75% (132.1 µs latency)</li>
-                                <li><b>MINIMAL TIER (LogReg):</b> Active when CPU &gt; 75% (78.6 µs emergency fallback)</li>
-                                <li><b>5% Hysteresis Buffer:</b> Prevents rapid flapping across threshold boundaries</li>
+                                <li><b>FULL (LightGBM):</b> Default below 45% CPU (0.8099 F1, 1.88 ms).</li>
+                                <li><b>REDUCED (CompactMLP):</b> Enters at ≥ 45% CPU (132.1 µs, 135.4 KB).</li>
+                                <li><b>MINIMAL (LogReg):</b> Enters at ≥ 75% CPU (78.6 µs, 5.3 KB).</li>
+                                <li><b>Deadband Hold:</b> Downward recovery requires ≤ 70% / ≤ 40% after τ = 1.0 s.</li>
                             </ul>
                         </div>
                     </div>
@@ -316,52 +401,29 @@
                     <div class="panel">
                         <div class="panel-header">
                             <div>
-                                <h2>Pareto Latency-Accuracy Frontier</h2>
-                                <p class="panel-sub">Macro-F1 vs. Single-Row Edge Streaming Latency (Bubble Size = Footprint)</p>
+                                <h2>Pareto Frontier &amp; Transition Log</h2>
+                                <p class="panel-sub">Macro-F1 vs. N=1 streaming latency (x-axis log scale)</p>
                             </div>
                         </div>
 
-                        <div class="chart-box" style="height: 270px;">
+                        <div class="chart-box" style="height: 250px;">
                             <canvas id="tierBubbleChart"></canvas>
                         </div>
 
-                        <div class="table-container" style="margin-top: 16px;">
+                        <div class="table-container" style="margin-top: 14px;">
                             <table class="data-table">
                                 <thead>
                                     <tr>
-                                        <th>Tier</th>
-                                        <th>Model Family</th>
-                                        <th>Macro-F1</th>
-                                        <th>Streaming Latency</th>
-                                        <th>Footprint</th>
-                                        <th>Raspberry Pi 4 Est.</th>
+                                        <th>Step</th>
+                                        <th class="num">CPU</th>
+                                        <th>Selected Tier</th>
+                                        <th>Model</th>
+                                        <th class="num">Conf.</th>
+                                        <th>Behavior</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><span class="status-tag tag-blue">FULL</span></td>
-                                        <td>LightGBM (150 Trees)</td>
-                                        <td><b>0.8099</b></td>
-                                        <td>1,876.0 µs</td>
-                                        <td>4.1 MB</td>
-                                        <td>9.38 – 12.19 ms</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="status-tag tag-purple">REDUCED</span></td>
-                                        <td>CompactMLP (64, 32)</td>
-                                        <td><b>0.6432</b></td>
-                                        <td><b>132.1 µs</b></td>
-                                        <td><b>135.4 KB</b></td>
-                                        <td><b>0.66 – 0.86 ms</b></td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="status-tag tag-orange">MINIMAL</span></td>
-                                        <td>LogisticRegression (L2)</td>
-                                        <td>0.5480</td>
-                                        <td>78.6 µs</td>
-                                        <td>5.3 KB</td>
-                                        <td>0.39 – 0.51 ms</td>
-                                    </tr>
+                                <tbody id="fr5-sweep-tbody">
+                                    <tr><td colspan="6" style="color: var(--ink-muted);">Click "Run 20→60→90→72→35% Sweep" to record live backend FR5 state transitions.</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -369,130 +431,137 @@
                 </div>
             </section>
 
-            <!-- ============================================================= -->
-            <!-- TAB 3: THREAT STUDIO & XAI -->
-            <!-- ============================================================= -->
+            <!-- TAB 3: FLOW INSPECTOR & XAI -->
             <section id="tab-inspector" class="tab-panel">
                 <div class="panel">
                     <div class="panel-header">
                         <div>
-                            <h2>Threat Vector Studio & Explainable AI (XAI)</h2>
-                            <p class="panel-sub">Inspect packet features, compute local attributions, and trigger mitigations</p>
+                            <h2>Flow Vector Inspector &amp; Local Attribution</h2>
+                            <p class="panel-sub">Runs live inference with 46 calibrated CICIoT2023 features and perturbation sensitivity</p>
                         </div>
                         <button class="btn btn-primary" onclick="executeInspection()">Classify Vector</button>
                     </div>
 
                     <div class="controls-grid">
                         <div class="control-group">
-                            <label for="vector-preset">Threat Preset Archetype:</label>
+                            <label for="vector-preset">Traffic Preset (46-D)</label>
                             <select id="vector-preset" class="form-input" onchange="loadPresetFeatures(this.value)">
-                                <option value="DDoS-SYN_Flood">DDoS-SYN_Flood (Critical Flood)</option>
-                                <option value="Mirai-greip_flood">Mirai-greip_flood (Critical IoT Botnet)</option>
-                                <option value="DictionaryBruteForce">DictionaryBruteForce (Rare Minority Attack)</option>
-                                <option value="SqlInjection">SqlInjection / Web-Based (Rare Minority Attack)</option>
-                                <option value="Recon-PortScan">Recon-PortScan (Probing Reconnaissance)</option>
-                                <option value="BenignTraffic">BenignTraffic (Normal IoT Flow)</option>
+                                <option value="DDoS-SYN_Flood">DDoS-SYN_Flood (Critical)</option>
+                                <option value="Mirai-greip_flood">Mirai-greip_flood (Critical)</option>
+                                <option value="DictionaryBruteForce">DictionaryBruteForce (Rare)</option>
+                                <option value="SqlInjection">SqlInjection / Web-Based (Rare)</option>
+                                <option value="Recon-PortScan">Recon-PortScan (Low)</option>
+                                <option value="BenignTraffic">BenignTraffic (Normal)</option>
                             </select>
                         </div>
                         <div class="control-group">
-                            <label for="inspector-model">Model Architecture:</label>
+                            <label for="inspector-model">Model</label>
                             <select id="inspector-model" class="form-input" onchange="executeInspection()">
-                                <option value="LightGBM">LightGBM (Full Tier - 0.81 F1)</option>
-                                <option value="CompactMLP">CompactMLP (Reduced Tier - 132 µs)</option>
-                                <option value="LogReg">LogisticRegression (Minimal Tier - 78 µs)</option>
-                                <option value="RandomForest">RandomForest (120 Trees Ensemble)</option>
+                                <option value="LightGBM">LightGBM (Full · 0.8099 F1)</option>
+                                <option value="CompactMLP">CompactMLP (Reduced · 132.1 µs)</option>
+                                <option value="LogReg">LogReg (Minimal · 78.6 µs)</option>
+                                <option value="RandomForest">RandomForest (local only)</option>
                             </select>
                         </div>
                         <div class="control-group">
-                            <label for="inspector-task">Taxonomy Depth:</label>
+                            <label for="inspector-task">Task Scope</label>
                             <select id="inspector-task" class="form-input" onchange="executeInspection()">
-                                <option value="8class">8-Class (Category Classification)</option>
-                                <option value="binary">Binary (Benign vs Malicious)</option>
-                                <option value="34class">34-Class (Fine-Grained Sub-Attacks)</option>
+                                <option value="8class">8-Class Categories</option>
+                                <option value="binary">Binary (Benign / Attack)</option>
+                                <option value="34class">34-Class (local only)</option>
                             </select>
                         </div>
                     </div>
 
-                    <!-- Flow Sliders -->
+                    <div id="inspector-runtime-note" class="inline-note" style="display: none;"></div>
+
                     <div class="sliders-row">
                         <div class="slider-card">
-                            <div class="slider-head"><span>Rate (pkts/s):</span><b id="feat-rate-val">980.0</b></div>
+                            <div class="slider-head"><span>Rate</span><b id="feat-rate-val">0</b></div>
                             <input type="range" id="feat-rate" class="flat-slider" min="0" max="1500" value="980" oninput="document.getElementById('feat-rate-val').innerText=this.value">
                         </div>
                         <div class="slider-card">
-                            <div class="slider-head"><span>SYN Count:</span><b id="feat-syn-val">18.0</b></div>
+                            <div class="slider-head"><span>SYN Count</span><b id="feat-syn-val">0</b></div>
                             <input type="range" id="feat-syn" class="flat-slider" min="0" max="50" value="18" oninput="document.getElementById('feat-syn-val').innerText=this.value">
                         </div>
                         <div class="slider-card">
-                            <div class="slider-head"><span>ACK Count:</span><b id="feat-ack-val">12.0</b></div>
+                            <div class="slider-head"><span>ACK Count</span><b id="feat-ack-val">0</b></div>
                             <input type="range" id="feat-ack" class="flat-slider" min="0" max="50" value="12" oninput="document.getElementById('feat-ack-val').innerText=this.value">
                         </div>
                         <div class="slider-card">
-                            <div class="slider-head"><span>Tot size:</span><b id="feat-size-val">90.0</b></div>
+                            <div class="slider-head"><span>Tot size</span><b id="feat-size-val">0</b></div>
                             <input type="range" id="feat-size" class="flat-slider" min="10" max="1500" value="90" oninput="document.getElementById('feat-size-val').innerText=this.value">
                         </div>
                         <div class="slider-card">
-                            <div class="slider-head"><span>IAT (ms):</span><b id="feat-iat-val">1.2</b></div>
+                            <div class="slider-head"><span>IAT</span><b id="feat-iat-val">0</b></div>
                             <input type="range" id="feat-iat" class="flat-slider" min="0" max="500" step="0.5" value="1.2" oninput="document.getElementById('feat-iat-val').innerText=this.value">
                         </div>
                         <div class="slider-card">
-                            <div class="slider-head"><span>Header Length:</span><b id="feat-hdr-val">65535</b></div>
+                            <div class="slider-head"><span>Header Length</span><b id="feat-hdr-val">0</b></div>
                             <input type="range" id="feat-hdr" class="flat-slider" min="20" max="65535" step="100" value="65535" oninput="document.getElementById('feat-hdr-val').innerText=this.value">
                         </div>
                     </div>
 
-                    <!-- Output Dashboard -->
-                    <div class="grid-2-1" style="margin-top: 18px;">
+                    <div class="card" style="margin-top: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
+                            <div class="card-title">Custom Flow Input (JSON or 46-value CSV row)</div>
+                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                <input id="custom-src-ip" class="form-input" style="width: 170px;" placeholder="Optional src_ip (e.g. 198.51.100.44)">
+                                <button class="btn btn-sm btn-secondary" onclick="classifyCustomFlow()">Classify Custom Flow</button>
+                            </div>
+                        </div>
+                        <textarea id="custom-flow-input" class="form-input code-editor" rows="2" placeholder='Paste JSON e.g. {"Rate": 95000, "syn_flag_number": 1, "TCP": 1} or a 46-number CSV row'></textarea>
+                    </div>
+
+                    <div class="grid-2-1" style="margin-top: 16px;">
                         <div>
                             <div class="results-kpi-row">
                                 <div class="res-box">
-                                    <span class="res-label">PREDICTED THREAT</span>
-                                    <span class="res-val text-blue" id="insp-prediction">DDoS</span>
-                                    <span class="res-sub" id="insp-category">Category: DDoS</span>
+                                    <span class="res-label">Prediction</span>
+                                    <span class="res-val" id="insp-prediction">-</span>
+                                    <span class="res-sub" id="insp-category">Awaiting run</span>
                                 </div>
                                 <div class="res-box">
-                                    <span class="res-label">CONFIDENCE</span>
-                                    <span class="res-val text-green" id="insp-confidence">99.8%</span>
-                                    <span class="res-sub">Softmax Output</span>
+                                    <span class="res-label">Confidence</span>
+                                    <span class="res-val text-green" id="insp-confidence">-</span>
+                                    <span class="res-sub">Probability</span>
                                 </div>
                                 <div class="res-box">
-                                    <span class="res-label">SEVERITY</span>
-                                    <span class="status-tag tag-red" id="insp-severity" style="margin-top: 6px; font-size: 0.8rem;">CRITICAL</span>
-                                    <span class="res-sub" id="insp-action">Firewall Auto-Drop</span>
+                                    <span class="res-label">Severity</span>
+                                    <span class="status-tag tag-neutral" id="insp-severity" style="margin-top: 4px;">-</span>
+                                    <span class="res-sub" id="insp-action">-</span>
                                 </div>
                                 <div class="res-box">
-                                    <span class="res-label">LATENCY</span>
-                                    <span class="res-val text-purple" id="insp-latency">1,876.0 µs</span>
-                                    <span class="res-sub">Single-Row Timing</span>
+                                    <span class="res-label">API Timing</span>
+                                    <span class="res-val" id="insp-latency">-</span>
+                                    <span class="res-sub">Live call</span>
                                 </div>
                             </div>
 
-                            <div class="panel-header" style="margin-top: 16px;">
-                                <h3>🧠 Local Feature Attributions (XAI Waterfall)</h3>
-                                <button class="btn btn-sm btn-secondary" onclick="triggerManualFirewallRule()">Block Threat IP</button>
+                            <div class="panel-header" style="margin-top: 16px; margin-bottom: 8px;">
+                                <h3>Top-5 Local Feature Attributions</h3>
+                                <button class="btn btn-sm btn-secondary" onclick="triggerManualFirewallRule()">Add to Firewall Rules</button>
                             </div>
                             <div class="table-container">
                                 <table class="data-table">
                                     <thead>
                                         <tr>
                                             <th>Feature</th>
-                                            <th>Value</th>
-                                            <th>Attribution</th>
-                                            <th>Diagnostic Impact</th>
+                                            <th class="num">Value</th>
+                                            <th class="num">Δ Prob.</th>
+                                            <th>Direction</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="xai-table-body">
-                                        <!-- Populated dynamically -->
-                                    </tbody>
+                                    <tbody id="xai-table-body"></tbody>
                                 </table>
                             </div>
                         </div>
 
                         <div>
-                            <div class="panel-header">
-                                <h3>📊 Multi-Class Probability Distribution</h3>
+                            <div class="panel-header" style="margin-bottom: 8px;">
+                                <h3>Class Probabilities</h3>
                             </div>
-                            <div class="chart-box" style="height: 280px;">
+                            <div class="chart-box" style="height: 290px;">
                                 <canvas id="inspProbabilityChart"></canvas>
                             </div>
                         </div>
@@ -500,44 +569,54 @@
                 </div>
             </section>
 
-            <!-- ============================================================= -->
-            <!-- TAB 4: EDGE FIREWALL & ACTIVE MITIGATION -->
-            <!-- ============================================================= -->
+            <!-- TAB 4: FIREWALL & SIEM -->
             <section id="tab-firewall" class="tab-panel">
-                <div class="panel">
+                <div class="panel" style="margin-bottom: 14px;">
                     <div class="panel-header">
                         <div>
-                            <h2>Active Edge Firewall & Mitigation Rules</h2>
-                            <p class="panel-sub">Real-time IP drop rules, rate limits, and network containment policies applied at Fog Nodes</p>
+                            <h2>Edge Firewall Rules</h2>
+                            <p class="panel-sub">Draft iptables and Suricata policy rules synced with inspected detections</p>
                         </div>
-                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                            <button class="btn btn-sm btn-secondary" onclick="exportIptablesRules()"><i class="fas fa-terminal"></i> Export iptables (.sh)</button>
-                            <button class="btn btn-sm btn-secondary" onclick="exportSnortRules()"><i class="fas fa-shield-alt"></i> Export Suricata / Snort (.rules)</button>
-                            <button class="btn btn-sm btn-outline" onclick="resetFirewallRules()">Reset All Rules</button>
+                        <div class="panel-actions">
+                            <button class="btn btn-sm btn-secondary" onclick="exportIptablesRules()">Export iptables (.sh)</button>
+                            <button class="btn btn-sm btn-secondary" onclick="exportSnortRules()">Export Suricata (.rules)</button>
+                            <button class="btn btn-sm btn-outline" onclick="resetFirewallRules()">Reset Rules</button>
                         </div>
                     </div>
 
-                    <div class="kpi-grid" style="margin-bottom: 16px;">
+                    <div class="kpi-grid kpi-grid-4">
                         <div class="kpi-card">
-                            <div class="kpi-title">ACTIVE DROP RULES</div>
-                            <div class="kpi-val text-red" id="fw-active-rules">6</div>
-                            <div class="kpi-sub">Line-Rate Drops Active</div>
+                            <div class="kpi-title">Active Rules</div>
+                            <div class="kpi-val text-red" id="fw-active-rules">5</div>
+                            <div class="kpi-sub">Session policy set</div>
                         </div>
                         <div class="kpi-card">
-                            <div class="kpi-title">RATE-LIMITED IPS</div>
-                            <div class="kpi-val text-orange">3</div>
-                            <div class="kpi-sub">Slow-Rate Brute Force</div>
+                            <div class="kpi-title">SIEM Events</div>
+                            <div class="kpi-val" id="siem-total-count">-</div>
+                            <div class="kpi-sub">Fetched from /api/v1/alerts</div>
                         </div>
                         <div class="kpi-card">
-                            <div class="kpi-title">ISOLATED PORTS</div>
-                            <div class="kpi-val text-purple">2</div>
-                            <div class="kpi-sub">IoT Mirai Containment</div>
+                            <div class="kpi-title">Audit Format</div>
+                            <div class="kpi-val" style="font-size: 1.05rem;">RFC3339</div>
+                            <div class="kpi-sub">JSONL event schema</div>
                         </div>
                         <div class="kpi-card">
-                            <div class="kpi-title">DEFENSE ENGINE</div>
-                            <div class="kpi-val text-green">ACTIVE</div>
-                            <div class="kpi-sub">Zero-Packet-Drop Mode</div>
+                            <div class="kpi-title">Policy Mode</div>
+                            <div class="kpi-val text-blue" style="font-size: 0.96rem;">LIVE API ACL</div>
+                            <div class="kpi-sub">Enforced on /predict</div>
                         </div>
+                    </div>
+
+                    <div class="card" style="margin-bottom: 12px;">
+                        <div class="card-title" style="margin-bottom: 8px;">Add Enforced Software ACL Rule</div>
+                        <div class="controls-grid" style="grid-template-columns: 1.2fr 1fr 0.8fr 1fr auto; gap: 8px; align-items: end;">
+                            <div class="control-group"><label for="fw-add-ip">Target IP / CIDR</label><input id="fw-add-ip" class="form-input" placeholder="198.51.100.50/32" value="198.51.100.50/32"></div>
+                            <div class="control-group"><label for="fw-add-vector">Vector</label><select id="fw-add-vector" class="form-input"><option value="DDoS">DDoS</option><option value="Mirai">Mirai</option><option value="DoS">DoS</option><option value="Brute Force">Brute Force</option><option value="Web-Based">Web-Based</option><option value="Spoofing">Spoofing</option><option value="Recon">Recon</option></select></div>
+                            <div class="control-group"><label for="fw-add-sev">Severity</label><select id="fw-add-sev" class="form-input"><option value="Critical">Critical</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></div>
+                            <div class="control-group"><label for="fw-add-action">Action</label><select id="fw-add-action" class="form-input"><option value="IPTABLES_DROP">IPTABLES_DROP</option><option value="PORT_ISOLATE">PORT_ISOLATE</option><option value="WAF_BLOCK">WAF_BLOCK</option><option value="RATE_LIMIT_10">RATE_LIMIT_10</option><option value="ALERT_LOG">ALERT_LOG</option></select></div>
+                            <button class="btn btn-primary" onclick="addFirewallRuleFromForm()">Add Rule</button>
+                        </div>
+                        <div id="fw-status-msg" style="font-size: 0.72rem; color: var(--ink-muted); margin-top: 6px;">Synced with GET /api/v1/firewall/rules</div>
                     </div>
 
                     <div class="table-container">
@@ -545,289 +624,501 @@
                             <thead>
                                 <tr>
                                     <th>Rule ID</th>
-                                    <th>Target IP / Subnet</th>
-                                    <th>Attack Vector</th>
+                                    <th>Target CIDR</th>
+                                    <th>Vector</th>
                                     <th>Severity</th>
                                     <th>Action</th>
-                                    <th>Source Node</th>
-                                    <th>Timestamp</th>
+                                    <th>Zone</th>
+                                    <th>Time</th>
                                     <th>Control</th>
                                 </tr>
                             </thead>
-                            <tbody id="firewall-rules-tbody">
-                                <!-- Populated dynamically -->
-                            </tbody>
+                            <tbody id="firewall-rules-tbody"></tbody>
                         </table>
                     </div>
                 </div>
-            </section>
 
-            <!-- ============================================================= -->
-            <!-- TAB 5: BATCH CSV FORENSICS -->
-            <!-- ============================================================= -->
-            <section id="tab-batch" class="tab-panel">
                 <div class="panel">
                     <div class="panel-header">
                         <div>
-                            <h2>High-Throughput Batch Network Flow Scanner</h2>
-                            <p class="panel-sub">Upload packet capture CSV files for high-speed anomaly discovery</p>
+                            <h2>Recent SIEM Event Log</h2>
+                            <p class="panel-sub">Live entries from GET /api/v1/alerts (baseline seed + current session inferences)</p>
                         </div>
+                        <button class="btn btn-sm btn-secondary" onclick="refreshSiemAlerts()">Refresh Log</button>
                     </div>
-
-                    <div class="drop-zone" onclick="document.getElementById('csv-file-input').click()">
-                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--green-lite);">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                            <polyline points="17 8 12 3 7 8"/>
-                            <line x1="12" y1="3" x2="12" y2="15"/>
-                        </svg>
-                        <p style="margin-top: 8px; font-weight: 600;">Drag & drop network capture CSV or <span style="color: var(--green-lite); text-decoration: underline;">browse files</span></p>
-                        <span style="font-size: 0.78rem; color: var(--text-muted);">Supports 46-feature CICIoT2023 schema</span>
-                        <input type="file" id="csv-file-input" accept=".csv" style="display: none;" onchange="handleFileSelected(this.files)">
-                    </div>
-
-                    <div style="margin-top: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-                        <button class="btn btn-secondary" onclick="generateDemoDataset()">Load Demo 500-Flow Attack Capture</button>
-                        <button class="btn btn-secondary" onclick="exportBatchReportJson()">Export JSON Audit Log</button>
-                        <button class="btn btn-primary" onclick="printSocAuditReport()">Generate SOC Audit Report</button>
-                        <span id="batch-file-status" style="font-size: 0.85rem; color: var(--text-muted); font-family: 'JetBrains Mono';">No capture loaded</span>
-                    </div>
-
-                    <div id="batch-results-section" style="display: none; margin-top: 20px;">
-                        <div class="kpi-grid">
-                            <div class="kpi-card">
-                                <div class="kpi-title">FLOWS ANALYZED</div>
-                                <div class="kpi-val text-blue" id="batch-total-flows">500</div>
-                            </div>
-                            <div class="kpi-card">
-                                <div class="kpi-title">EXECUTION TIME</div>
-                                <div class="kpi-val text-purple" id="batch-time">2.38 ms</div>
-                            </div>
-                            <div class="kpi-card">
-                                <div class="kpi-title">THROUGHPUT RATE</div>
-                                <div class="kpi-val text-green" id="batch-throughput">210.1K /s</div>
-                            </div>
-                            <div class="kpi-card">
-                                <div class="kpi-title">ATTACKS DETECTED</div>
-                                <div class="kpi-val text-red" id="batch-attacks">412 (82.4%)</div>
-                            </div>
-                        </div>
-
-                        <div class="grid-2-1" style="margin-top: 18px;">
-                            <div class="panel">
-                                <div class="panel-header">
-                                    <h3>Threat Distribution Breakdown</h3>
-                                    <button class="btn btn-sm btn-outline" onclick="exportBatchReportJson()">Export JSON Audit</button>
-                                </div>
-                                <div class="table-container">
-                                    <table class="data-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Category</th>
-                                                <th>Count</th>
-                                                <th>Share %</th>
-                                                <th>Severity</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="batch-table-body">
-                                            <!-- Dynamically populated -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <div class="panel">
-                                <div class="panel-header">
-                                    <h3>Distribution Breakdown</h3>
-                                </div>
-                                <div class="chart-box" style="height: 220px;">
-                                    <canvas id="batchDonutChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ============================================================= -->
-            <!-- TAB 6: EMPIRICAL BENCHMARK -->
-            <!-- ============================================================= -->
-            <section id="tab-benchmark" class="tab-panel">
-                <div class="panel">
-                    <div class="panel-header">
-                        <div>
-                            <h2>Empirical Benchmark Results on Real CICIoT2023 Dataset</h2>
-                            <p class="panel-sub">277,369 balanced sample flows across 4 model families and 3 taxonomy scopes</p>
-                        </div>
-                    </div>
-
                     <div class="table-container">
                         <table class="data-table">
                             <thead>
                                 <tr>
-                                    <th>Task Scope</th>
-                                    <th>Model Architecture</th>
-                                    <th>Accuracy</th>
-                                    <th>Macro-F1</th>
-                                    <th>Weighted-F1</th>
-                                    <th>Training Support</th>
-                                    <th>Testing Support</th>
+                                    <th>Timestamp (UTC)</th>
+                                    <th>Node</th>
+                                    <th>Source</th>
+                                    <th>Threat</th>
+                                    <th>Severity</th>
+                                    <th class="num">Conf.</th>
+                                    <th>Model</th>
+                                    <th class="num">Latency</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr><td><b>Binary (2-Class)</b></td><td><b>LightGBM</b></td><td><b>0.9803</b></td><td><b>0.9060</b></td><td>0.9816</td><td>152,525</td><td>124,844</td></tr>
-                                <tr><td>Binary</td><td>RandomForest</td><td>0.9786</td><td>0.8972</td><td>0.9799</td><td>152,525</td><td>124,844</td></tr>
-                                <tr><td>Binary</td><td>CompactMLP</td><td>0.9674</td><td>0.7615</td><td>0.9619</td><td>152,525</td><td>124,844</td></tr>
-                                <tr><td>Binary</td><td>LogisticRegression</td><td>0.9611</td><td>0.6889</td><td>0.9521</td><td>152,525</td><td>124,844</td></tr>
-                                <tr style="border-top: 1px solid var(--border-subtle);"><td><b>8-Class (Category)</b></td><td><b>LightGBM (Full Tier)</b></td><td><b>0.9674</b></td><td><b>0.8099</b></td><td>0.9707</td><td>152,525</td><td>124,844</td></tr>
-                                <tr><td>8-Class</td><td>RandomForest</td><td>0.9524</td><td>0.7660</td><td>0.9589</td><td>152,525</td><td>124,844</td></tr>
-                                <tr><td>8-Class</td><td>CompactMLP (Reduced Tier)</td><td>0.8338</td><td>0.6432</td><td>0.8245</td><td>152,525</td><td>124,844</td></tr>
-                                <tr><td>8-Class</td><td>LogisticRegression (Minimal Tier)</td><td>0.7699</td><td>0.5480</td><td>0.7391</td><td>152,525</td><td>124,844</td></tr>
-                                <tr style="border-top: 1px solid var(--border-subtle);"><td><b>34-Class (Fine-Grained)</b></td><td><b>LightGBM</b></td><td><b>0.9579</b></td><td><b>0.8064</b></td><td>0.9598</td><td>152,525</td><td>124,844</td></tr>
-                                <tr><td>34-Class</td><td>RandomForest</td><td>0.9151</td><td>0.7385</td><td>0.9268</td><td>152,525</td><td>124,844</td></tr>
-                                <tr><td>34-Class</td><td>CompactMLP</td><td>0.8104</td><td>0.6357</td><td>0.8112</td><td>152,525</td><td>124,844</td></tr>
-                                <tr><td>34-Class</td><td>LogisticRegression</td><td>0.7357</td><td>0.5314</td><td>0.7225</td><td>152,525</td><td>124,844</td></tr>
+                            <tbody id="siem-alerts-tbody">
+                                <tr><td colspan="8" style="color: var(--ink-muted);">Open this tab or click Refresh Log to fetch live SIEM alerts.</td></tr>
                             </tbody>
                         </table>
                     </div>
+                </div>
+            </section>
 
-                    <div class="grid-2-1" style="margin-top: 20px;">
-                        <div class="panel" style="background: var(--black-panel); border: 1px solid var(--border-subtle);">
-                            <h3>🎯 Minority Class Starvation Solved (RQ4)</h3>
-                            <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6; margin-top: 6px;">
-                                Standard models in IoT literature achieve only 3–30% recall on rare attacks. Our per-class Bernoulli subsampling alongside cost-sensitive balanced class weighting boosted <b>Web-Based Recall to 84.0%</b> and <b>Brute Force Recall to 73.4%</b>.
-                            </p>
+            <!-- TAB 5: CSV FORENSICS -->
+            <section id="tab-batch" class="tab-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Batch CSV Flow Scanner</h2>
+                            <p class="panel-sub">Uploads 46-column CICIoT2023 CSV files to POST /api/v1/analyze/file for real inference</p>
                         </div>
-                        <div class="panel" style="background: var(--black-panel); border: 1px solid var(--border-subtle);">
-                            <h3>⚡ Single-Row Streaming Latency (RQ3)</h3>
-                            <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6; margin-top: 6px;">
-                                True per-packet streaming timing reveals that <b>Random Forest takes 33.8 ms/sample</b> (unviable for edge line-rate processing), whereas <b>CompactMLP operates in 132.1 µs at 135.4 KB</b>.
-                            </p>
+                        <div class="control-group" style="min-width: 190px;">
+                            <select id="batch-model-select" class="form-input">
+                                <option value="CompactMLP">CompactMLP (8-Class · fast)</option>
+                                <option value="LightGBM">LightGBM (8-Class · highest F1)</option>
+                                <option value="LogReg">LogReg (8-Class · minimal)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="drop-zone" id="csv-drop-zone" onclick="document.getElementById('csv-file-input').click()" ondragover="handleCsvDragOver(event)" ondragleave="handleCsvDragLeave(event)" ondrop="handleCsvDrop(event)">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--ink-muted);">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <p style="margin-top: 6px; font-weight: 600; color: var(--ink);">Select a network capture CSV file</p>
+                        <span style="font-size: 0.76rem; color: var(--ink-muted);">Up to 1,000 rows per serverless scan (5,000 max query)</span>
+                        <input type="file" id="csv-file-input" accept=".csv" style="display: none;" onchange="handleFileSelected(this.files)">
+                    </div>
+
+                    <div style="margin-top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="generateDemoDataset()">Load Real CICIoT2023 Sample (200 Flows)</button>
+                        <button class="btn btn-secondary" onclick="exportBatchReportJson()">Export JSON</button>
+                        <button class="btn btn-secondary" onclick="printSocAuditReport()">Printable Report</button>
+                        <span id="batch-file-status" class="mono" style="font-size: 0.76rem; color: var(--ink-muted);">No capture scanned yet</span>
+                    </div>
+
+                    <div id="batch-results-section" style="display: none; margin-top: 16px;">
+                        <div class="kpi-grid kpi-grid-4">
+                            <div class="kpi-card"><div class="kpi-title">Flows Scanned</div><div class="kpi-val" id="batch-total-flows">0</div></div>
+                            <div class="kpi-card"><div class="kpi-title">Scan Time</div><div class="kpi-val" id="batch-time">0 ms</div></div>
+                            <div class="kpi-card"><div class="kpi-title">Throughput</div><div class="kpi-val text-green" id="batch-throughput">0 /s</div></div>
+                            <div class="kpi-card"><div class="kpi-title">Attacks Detected</div><div class="kpi-val text-red" id="batch-attacks">0 (0%)</div></div>
+                        </div>
+
+                        <div class="grid-2-1" style="margin-top: 12px;">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th class="num">Count</th>
+                                            <th class="num">Share</th>
+                                            <th>Severity</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="batch-table-body"></tbody>
+                                </table>
+                            </div>
+                            <div class="chart-box" style="height: 230px;">
+                                <canvas id="batchDonutChart"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- ============================================================= -->
-            <!-- TAB 7: REST API SANDBOX -->
-            <!-- ============================================================= -->
+            <!-- TAB 6: BENCHMARKS & PHASE-2 -->
+            <section id="tab-benchmark" class="tab-panel">
+                <div class="panel" style="margin-bottom: 14px;">
+                    <div class="panel-header">
+                        <div>
+                            <h2>CICIoT2023 Phase-1 Benchmarks</h2>
+                            <p class="panel-sub">Session-aware disjoint split · 152,525 training / 124,844 held-out test flows</p>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Task</th>
+                                    <th>Model</th>
+                                    <th class="num">Accuracy</th>
+                                    <th class="num">Macro-F1</th>
+                                    <th class="num">Weighted-F1</th>
+                                    <th class="num">Train</th>
+                                    <th class="num">Test</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><b>Binary</b></td><td><b>LightGBM</b></td><td class="num"><b>0.9803</b></td><td class="num"><b>0.9060</b></td><td class="num">0.9816</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                                <tr><td>Binary</td><td>RandomForest</td><td class="num">0.9786</td><td class="num">0.8972</td><td class="num">0.9799</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                                <tr><td>Binary</td><td>CompactMLP</td><td class="num">0.9674</td><td class="num">0.7615</td><td class="num">0.9619</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                                <tr><td>Binary</td><td>LogReg</td><td class="num">0.9611</td><td class="num">0.6889</td><td class="num">0.9521</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                                <tr><td><b>8-Class</b></td><td><b>LightGBM (Full)</b></td><td class="num"><b>0.9674</b></td><td class="num"><b>0.8099</b></td><td class="num">0.9707</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                                <tr><td>8-Class</td><td>RandomForest</td><td class="num">0.9524</td><td class="num">0.7660</td><td class="num">0.9589</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                                <tr><td>8-Class</td><td>CompactMLP (Reduced)</td><td class="num">0.8338</td><td class="num">0.6432</td><td class="num">0.8245</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                                <tr><td>8-Class</td><td>LogReg (Minimal)</td><td class="num">0.7699</td><td class="num">0.5480</td><td class="num">0.7391</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                                <tr><td><b>34-Class</b></td><td><b>LightGBM</b></td><td class="num"><b>0.9579</b></td><td class="num"><b>0.8064</b></td><td class="num">0.9598</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                                <tr><td>34-Class</td><td>RandomForest</td><td class="num">0.9151</td><td class="num">0.7385</td><td class="num">0.9268</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                                <tr><td>34-Class</td><td>CompactMLP</td><td class="num">0.8104</td><td class="num">0.6357</td><td class="num">0.8112</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                                <tr><td>34-Class</td><td>LogReg</td><td class="num">0.7357</td><td class="num">0.5314</td><td class="num">0.7225</td><td class="num">152,525</td><td class="num">124,844</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-bottom: 14px;">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Interactive Phase-2 Simulator &amp; SOC Policy Tester</h2>
+                            <p class="panel-sub">Compare Fog profiles against Cloud WAN RTT and test validation-tuned attack thresholds live</p>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom: 8px;">Fog vs. Cloud WAN Comparator</div>
+                            <div class="controls-grid" style="grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <div class="control-group">
+                                    <label for="p2-sim-profile">Fog Profile</label>
+                                    <select id="p2-sim-profile" class="form-input" onchange="syncPhase2ModelOptions()">
+                                        <option value="Fog-Pi4-Sim-256MB">Fog-Pi4-Sim-256MB</option>
+                                        <option value="Fog-DDoS-Exhausted">Fog-DDoS-Exhausted</option>
+                                        <option value="Fog-Native-Host">Fog-Native-Host</option>
+                                    </select>
+                                </div>
+                                <div class="control-group">
+                                    <label for="p2-sim-model">Model Mode</label>
+                                    <select id="p2-sim-model" class="form-input">
+                                        <option value="CompactMLP-INT8">CompactMLP-INT8</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-primary" style="margin-top: 10px;" onclick="runPhase2CloudCompare()">Compare vs. Cloud WAN</button>
+                            <div class="kpi-grid kpi-grid-2" style="margin-top: 10px; margin-bottom: 10px;">
+                                <div class="kpi-card"><div class="kpi-title">Mean Speedup</div><div class="kpi-val text-green" id="p2-sim-speedup">—</div><div class="kpi-sub" id="p2-sim-p50">p50: —</div></div>
+                                <div class="kpi-card"><div class="kpi-title">Energy Saved</div><div class="kpi-val text-green" id="p2-sim-energy">—</div><div class="kpi-sub">vs Cloud WAN</div></div>
+                                <div class="kpi-card"><div class="kpi-title">Fog Mean</div><div class="kpi-val" id="p2-sim-foglat">—</div><div class="kpi-sub" id="p2-sim-cldlat">Cloud: —</div></div>
+                                <div class="kpi-card"><div class="kpi-title">Peak RAM</div><div class="kpi-val" id="p2-sim-ram">—</div><div class="kpi-sub" id="p2-sim-sla">SLA miss: —</div></div>
+                            </div>
+                            <div class="chart-box" style="height: 170px;">
+                                <canvas id="phase2CompareChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom: 8px;">SOC Threshold Policy Tester</div>
+                            <div class="controls-grid" style="grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <div class="control-group">
+                                    <label for="p2-pol-preset">Flow Preset</label>
+                                    <select id="p2-pol-preset" class="form-input">
+                                        <option value="BenignTraffic">BenignTraffic (Normal)</option>
+                                        <option value="SqlInjection">SqlInjection (Web-Based)</option>
+                                        <option value="DictionaryBruteForce">DictionaryBruteForce</option>
+                                        <option value="DDoS-SYN_Flood">DDoS-SYN_Flood</option>
+                                        <option value="Mirai-greip_flood">Mirai-greip_flood</option>
+                                        <option value="Recon-PortScan">Recon-PortScan</option>
+                                    </select>
+                                </div>
+                                <div class="control-group">
+                                    <label for="p2-pol-profile">SOC Profile</label>
+                                    <select id="p2-pol-profile" class="form-input">
+                                        <option value="zero_miss_edge">zero_miss_edge (τ=0.35)</option>
+                                        <option value="balanced_default" selected>balanced_default (τ=0.70)</option>
+                                        <option value="low_fpr_soc">low_fpr_soc (τ=0.80)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-primary" style="margin-top: 10px;" onclick="runPhase2PolicyTest()">Evaluate Policy</button>
+                            <div class="kpi-grid kpi-grid-2" style="margin-top: 10px; margin-bottom: 10px;">
+                                <div class="kpi-card"><div class="kpi-title">Decision</div><div class="kpi-val" id="p2-pol-decision" style="font-size: 1.08rem;">—</div><div class="kpi-sub" id="p2-pol-model">LightGBM</div></div>
+                                <div class="kpi-card"><div class="kpi-title">Threshold <span style="text-transform: none;">τ</span></div><div class="kpi-val" id="p2-pol-tau">—</div><div class="kpi-sub">Attack cutoff</div></div>
+                                <div class="kpi-card"><div class="kpi-title">Attack Prob.</div><div class="kpi-val" id="p2-pol-prob">—</div><div class="kpi-sub">1 − P(Benign)</div></div>
+                                <div class="kpi-card"><div class="kpi-title">Latency</div><div class="kpi-val" id="p2-pol-lat" style="font-size: 1.08rem;">—</div><div class="kpi-sub">Live call</div></div>
+                            </div>
+                            <div class="inline-note" id="p2-pol-note" style="display: block; background: var(--bg-surface); border-color: var(--border); color: var(--ink-secondary);">
+                                Pick a flow preset and SOC profile, then click Evaluate Policy to test threshold gating against <code>POST /api/v1/phase2/predict-policy</code>.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-bottom: 14px;">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Phase-2 Measured Results (UNSW-NB15, INT8, Fog vs. Cloud)</h2>
+                            <p class="panel-sub">Loaded live from GET /api/v1/phase2/summary</p>
+                        </div>
+                        <button class="btn btn-sm btn-secondary" onclick="loadPhase2Summary()">Reload Data</button>
+                    </div>
+
+                    <div class="sub-tabs">
+                        <button class="sub-tab-btn active" onclick="showPhase2Table('hardware_simulation', this)">Fog vs. Cloud Simulation</button>
+                        <button class="sub-tab-btn" onclick="showPhase2Table('quantization_pruning', this)">INT8 Quantization &amp; Pruning</button>
+                        <button class="sub-tab-btn" onclick="showPhase2Table('federated_comparison', this)">Non-IID Federated</button>
+                        <button class="sub-tab-btn" onclick="showPhase2Table('threshold_policy', this)">SOC Threshold Policies</button>
+                        <button class="sub-tab-btn" onclick="showPhase2Table('feature_ablation', this)">UNSW-NB15 Feature Ablation</button>
+                        <button class="sub-tab-btn" onclick="showPhase2Table('ciciot_feature_ranking', this)">CICIoT2023 Feature Ranking</button>
+                    </div>
+
+                    <div class="table-container" id="phase2-table-wrap">
+                        <table class="data-table" id="phase2-dynamic-table">
+                            <thead></thead>
+                            <tbody><tr><td style="color: var(--ink-muted);">Loading measured Phase-2 data...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Phase-2 Empirical Figures</h2>
+                            <p class="panel-sub">Click any chart to open full resolution</p>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <a class="figure-card" href="/assets/phase2_cloud_vs_fog.png" target="_blank" rel="noopener noreferrer">
+                            <img src="/assets/phase2_cloud_vs_fog.png" alt="Cloud WAN vs Fog Hardware Simulation" width="3450" height="1320" loading="lazy">
+                            <span>Fog Hardware Simulation vs. Cloud WAN Baseline</span>
+                        </a>
+                        <a class="figure-card" href="/assets/phase2_quantization_pareto.png" target="_blank" rel="noopener noreferrer">
+                            <img src="/assets/phase2_quantization_pareto.png" alt="INT8 Quantization and Pruning Pareto" width="3060" height="1440" loading="lazy">
+                            <span>INT8 Quantization &amp; Pruning Pareto Frontier</span>
+                        </a>
+                        <a class="figure-card" href="/assets/phase2_feature_ablation.png" target="_blank" rel="noopener noreferrer">
+                            <img src="/assets/phase2_feature_ablation.png" alt="UNSW-NB15 Feature Selection Ablation" width="3360" height="1260" loading="lazy">
+                            <span>UNSW-NB15 Feature Selection Ablation (42 → 10)</span>
+                        </a>
+                        <a class="figure-card" href="/assets/phase2_federated_threshold.png" target="_blank" rel="noopener noreferrer">
+                            <img src="/assets/phase2_federated_threshold.png" alt="Non-IID Federated and SOC Threshold Curves" width="3420" height="1290" loading="lazy">
+                            <span>Non-IID Federated Learning &amp; Threshold Policies</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: API CONSOLE -->
             <section id="tab-api" class="tab-panel">
                 <div class="panel">
                     <div class="panel-header">
                         <div>
-                            <h2>Production REST API & Sandbox</h2>
-                            <p class="panel-sub">Test live microservice endpoints and inspect JSON payloads</p>
+                            <h2>REST API Console</h2>
+                            <p class="panel-sub">Direct HTTP client for live endpoints served on this origin</p>
                         </div>
-                        <a href="/docs" target="_blank" class="btn btn-primary">Open Swagger Docs</a>
+                        <a href="/docs" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open OpenAPI /docs</a>
                     </div>
 
-                    <div class="grid-1-2" style="margin-top: 14px;">
+                    <div class="grid-1-2">
                         <div>
                             <div class="control-group">
-                                <label for="api-test-endpoint">Select Target Endpoint:</label>
+                                <label for="api-test-endpoint">Endpoint</label>
                                 <select id="api-test-endpoint" class="form-input" onchange="updateApiConsolePayload(this.value)">
-                                    <option value="/health">GET /health (System Telemetry)</option>
-                                    <option value="/api/v1/models">GET /api/v1/models (Registry & Checksums)</option>
-                                    <option value="/api/v1/predict">POST /api/v1/predict (Single Flow + XAI)</option>
-                                    <option value="/api/v1/predict/adaptive">POST /api/v1/predict/adaptive (FR5 Tier Switcher)</option>
-                                    <option value="/api/v1/predict/batch">POST /api/v1/predict/batch (Vectorized Ingestion)</option>
+                                    <option value="/health">GET /health</option>
+                                    <option value="/api/v1/metrics">GET /api/v1/metrics</option>
+                                    <option value="/api/v1/system/live">GET /api/v1/system/live</option>
+                                    <option value="/api/v1/system/live-flows">GET /api/v1/system/live-flows</option>
+                                    <option value="/api/v1/firewall/rules">GET /api/v1/firewall/rules</option>
+                                    <option value="/api/v1/sample-flows?limit=5">GET /api/v1/sample-flows?limit=5</option>
+                                    <option value="/api/v1/models">GET /api/v1/models</option>
+                                    <option value="/api/v1/presets">GET /api/v1/presets</option>
+                                    <option value="/api/v1/alerts">GET /api/v1/alerts</option>
+                                    <option value="/api/v1/predict">POST /api/v1/predict</option>
+                                    <option value="/api/v1/predict/adaptive">POST /api/v1/predict/adaptive</option>
+                                    <option value="/api/v1/predict/batch">POST /api/v1/predict/batch</option>
+                                    <option value="/api/v1/phase2/summary">GET /api/v1/phase2/summary</option>
+                                    <option value="/api/v1/phase2/predict-policy">POST /api/v1/phase2/predict-policy</option>
+                                    <option value="/api/v1/phase2/simulate-cloud-vs-fog">POST /api/v1/phase2/simulate-cloud-vs-fog</option>
                                 </select>
                             </div>
-
                             <div class="control-group" style="margin-top: 12px;">
-                                <label for="api-test-payload">Request JSON Payload:</label>
-                                <textarea id="api-test-payload" class="form-input code-editor" rows="8"></textarea>
+                                <label for="api-test-payload">Request Body (JSON)</label>
+                                <textarea id="api-test-payload" class="form-input code-editor" rows="12"></textarea>
                             </div>
-
-                            <button class="btn btn-primary" style="margin-top: 10px; width: 100%;" onclick="sendConsoleApiRequest()">Send API Request</button>
+                            <button class="btn btn-primary" style="margin-top: 10px; width: 100%;" onclick="sendConsoleApiRequest()">Send Request</button>
                         </div>
-
                         <div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                <span style="font-size: 0.85rem; font-weight: 700;">Live Response:</span>
-                                <div style="display: flex; gap: 8px;">
-                                    <span class="status-tag tag-green" id="api-response-status">Status: 200 OK</span>
-                                    <span class="status-tag tag-purple" id="api-response-time">Latency: -- ms</span>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <span style="font-size: 0.78rem; font-weight: 600; color: var(--ink-secondary);">Response</span>
+                                <div style="display: flex; gap: 6px;">
+                                    <span class="status-tag tag-neutral" id="api-response-status">Idle</span>
+                                    <span class="status-tag tag-neutral" id="api-response-time">-- ms</span>
                                 </div>
                             </div>
                             <pre id="api-response-viewer" class="json-box">{
-  "status": "Ready",
-  "message": "Click 'Send API Request' to test live microservice endpoint."
+  "status": "ready",
+  "note": "Select an endpoint and click Send Request."
 }</pre>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- ============================================================= -->
-            <!-- TAB 8: SYSTEM ARCHITECTURE & ENGINEERING FLOW -->
-            <!-- ============================================================= -->
+            <!-- TAB 8: ARCHITECTURE -->
             <section id="tab-architecture" class="tab-panel">
+                <div class="panel" style="margin-bottom: 14px;">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Interactive Live Architecture Flow</h2>
+                            <p class="panel-sub">Click any module node to inspect implementation details, or trace a real flow across the 5 planes</p>
+                        </div>
+                        <div class="panel-actions">
+                            <button id="arch-trace-btn" class="btn btn-primary" onclick="traceLiveArchFlow()">Trace Real Flow on Diagram</button>
+                            <a href="/assets/architecture.png" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Open Animated PNG</a>
+                            <a href="https://github.com/Raghunath2604/RIO_PROJECT-SMART_CITY-" target="_blank" rel="noopener noreferrer" class="btn btn-outline">GitHub</a>
+                        </div>
+                    </div>
+
+                    <div class="dyn-arch-wrap">
+                        <svg class="dyn-arch-svg" viewBox="0 0 1120 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Fog-IDS Architecture Flow Map">
+                            <defs>
+                                <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+                                </marker>
+                                <marker id="arr-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                                </marker>
+                            </defs>
+
+                            <!-- Wires -->
+                            <path id="wire-iot-fr5" d="M 190 170 L 238 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-fr5-full" d="M 428 170 L 460 170 L 460 72 L 492 72" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-fr5-reduced" d="M 428 170 L 492 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-fr5-minimal" d="M 428 170 L 460 170 L 460 268 L 492 268" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
+
+                            <path id="wire-full-p2" d="M 672 72 L 702 72 L 702 170 L 732 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-reduced-p2" d="M 672 170 L 732 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
+                            <path id="wire-minimal-p2" d="M 672 268 L 702 268 L 702 170 L 732 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
+
+                            <path id="wire-p2-ops" d="M 902 170 L 940 170" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-slate)"/>
+
+                            <!-- Plane 1: IoT & Datasets -->
+                            <g class="arch-node" id="node-iot" onclick="selectArchNode('iot')">
+                                <rect class="node-box" x="20" y="92" width="170" height="156" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                                <rect x="20" y="92" width="170" height="6" rx="3" fill="#0284c7"/>
+                                <text x="34" y="120" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#0284c7">PLANE 1 · INGEST</text>
+                                <text x="34" y="142" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">IoT &amp; Datasets</text>
+                                <text x="34" y="164" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">CICIoT2023 (46-D)</text>
+                                <text x="34" y="180" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#64748b">277,369 balanced flows</text>
+                                <text x="34" y="204" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">UNSW-NB15 (82,332)</text>
+                                <text x="34" y="220" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#64748b">Cross-dataset test set</text>
+                            </g>
+
+                            <!-- Plane 2: Sanitizer & FR5 -->
+                            <g class="arch-node" id="node-fr5" onclick="selectArchNode('fr5')">
+                                <rect class="node-box" x="238" y="84" width="190" height="172" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                                <rect x="238" y="84" width="190" height="6" rx="3" fill="#d97706"/>
+                                <text x="252" y="112" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#d97706">PLANE 2 · CONTROL</text>
+                                <text x="252" y="134" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">FR5 &amp; Security Gate</text>
+                                <text x="252" y="156" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">SHA-256: 12+4 signed</text>
+                                <text x="252" y="174" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#64748b">NaN/Inf clamp · Scaler</text>
+                                <text x="252" y="198" font-family="JetBrains Mono, monospace" font-size="10" fill="#b45309">Up: 45% / 75% CPU</text>
+                                <text x="252" y="216" font-family="JetBrains Mono, monospace" font-size="10" fill="#b45309">Hold: dH=5%, τ=1.0 s</text>
+                                <text x="252" y="238" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b" id="svg-fr5-status">Active: awaiting trace</text>
+                            </g>
+
+                            <!-- Plane 3: Tiered Phase-1 Models -->
+                            <g class="arch-node" id="node-tier-full" onclick="selectArchNode('tier_full')">
+                                <rect class="node-box" x="492" y="28" width="180" height="88" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
+                                <rect x="492" y="28" width="6" height="88" rx="2" fill="#047857"/>
+                                <text x="508" y="51" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#047857">FULL · CPU &lt; 45%</text>
+                                <text x="508" y="72" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">LightGBM</text>
+                                <text x="508" y="92" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">96.74% · 0.8099 F1</text>
+                                <text x="508" y="106" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b">1.88 ms · 4.1 MB</text>
+                            </g>
+
+                            <g class="arch-node" id="node-tier-reduced" onclick="selectArchNode('tier_reduced')">
+                                <rect class="node-box" x="492" y="126" width="180" height="88" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+                                <rect x="492" y="126" width="6" height="88" rx="2" fill="#1d4ed8"/>
+                                <text x="508" y="149" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">REDUCED · 45-75%</text>
+                                <text x="508" y="170" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">CompactMLP</text>
+                                <text x="508" y="190" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">83.38% · 0.6432 F1</text>
+                                <text x="508" y="204" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b">132.1 µs · 135.4 KB</text>
+                            </g>
+
+                            <g class="arch-node" id="node-tier-minimal" onclick="selectArchNode('tier_minimal')">
+                                <rect class="node-box" x="492" y="224" width="180" height="88" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+                                <rect x="492" y="224" width="6" height="88" rx="2" fill="#b45309"/>
+                                <text x="508" y="247" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#b45309">MINIMAL · CPU ≥ 75%</text>
+                                <text x="508" y="268" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">LogReg (L2)</text>
+                                <text x="508" y="288" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">76.99% · 0.5480 F1</text>
+                                <text x="508" y="302" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b">78.6 µs · 5.3 KB</text>
+                            </g>
+
+                            <!-- Plane 4: Phase-2 Optimization -->
+                            <g class="arch-node" id="node-phase2" onclick="selectArchNode('phase2')">
+                                <rect class="node-box" x="732" y="84" width="170" height="172" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                                <rect x="732" y="84" width="170" height="6" rx="3" fill="#1d4ed8"/>
+                                <text x="746" y="112" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">PLANE 4 · PHASE-2</text>
+                                <text x="746" y="134" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Optimize &amp; Sim</text>
+                                <text x="746" y="156" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">Top-15 Ablation</text>
+                                <text x="746" y="176" font-family="JetBrains Mono, monospace" font-size="10" fill="#047857">INT8+30%: 11.1 KB</text>
+                                <text x="746" y="196" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">Fed-GBDT: 0.4378</text>
+                                <text x="746" y="218" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#64748b">256 MB Fog Sim</text>
+                                <text x="746" y="236" font-family="JetBrains Mono, monospace" font-size="10" fill="#1d4ed8">37.53× vs Cloud</text>
+                            </g>
+
+                            <!-- Plane 5: XAI, Policy & SIEM -->
+                            <g class="arch-node" id="node-ops" onclick="selectArchNode('ops')">
+                                <rect class="node-box" x="940" y="92" width="160" height="156" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                                <rect x="940" y="92" width="160" height="6" rx="3" fill="#047857"/>
+                                <text x="954" y="120" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#047857">PLANE 5 · OPS</text>
+                                <text x="954" y="142" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">XAI &amp; SIEM</text>
+                                <text x="954" y="164" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#334155">Top-5 Attributions</text>
+                                <text x="954" y="184" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">τ: 0.35 / 0.70 / 0.80</text>
+                                <text x="954" y="204" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#64748b">Rotating JSONL log</text>
+                                <text x="954" y="222" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#047857">iptables / Suricata</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div id="arch-node-inspector" class="inline-note" style="display: block; background: var(--bg-subtle); border-color: var(--border); color: var(--ink-secondary); margin-top: 10px;">
+                        Click any block above or press <b>Trace Real Flow on Diagram</b> to illuminate the active FR5 inference path and inspect its module details.
+                    </div>
+                </div>
+
                 <div class="panel">
                     <div class="panel-header">
                         <div>
-                            <h2>Multi-Tier System Architecture & Operational Blueprint</h2>
-                            <p class="panel-sub">End-to-end edge pipeline topology from IoT sensor telemetry to SIEM event audit</p>
+                            <h2>Dynamic Animated Architecture Diagram (APNG)</h2>
+                            <p class="panel-sub">Loops all 4 FR5 operational states (28% FULL → 58% REDUCED → 88% MINIMAL → 72% DEADBAND HOLD) with Phase-1 &amp; Phase-2 metrics</p>
                         </div>
-                        <div style="display: flex; gap: 8px;">
-                            <a href="/assets/architecture.png" target="_blank" class="btn btn-primary">Open Full Resolution (4K)</a>
-                            <a href="https://github.com/Raghunath2604/RIO_PROJECT-SMART_CITY-" target="_blank" class="btn btn-secondary">GitHub Repository</a>
-                        </div>
+                        <span class="status-tag tag-green">ANIMATED PNG · 1280×720</span>
                     </div>
 
-                    <!-- Architecture Diagram Container -->
-                    <div style="margin-top: 16px; border: 1px solid var(--border-dark); border-radius: 4px; overflow: hidden; background: #07080b;">
-                        <img src="/assets/architecture.png" alt="Fog-IDS System Architecture" style="width: 100%; height: auto; display: block; border-radius: 4px;" />
+                    <div style="border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: #0f172a;">
+                        <img src="/assets/architecture.png" width="1280" height="720" alt="Fog-IDS Dynamic Phase-1 and Phase-2 Architecture (APNG)" style="width: 100%; height: auto; display: block;" />
                     </div>
 
-                    <!-- Architecture Key Subsystems Grid -->
-                    <div class="grid-3" style="margin-top: 20px;">
-                        <div class="card">
-                            <div class="card-title text-green">1. Smart City IoT Layer</div>
-                            <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-top: 6px;">
-                                High-velocity packet captures &amp; NetFlow records streamed across municipal zones (Traffic, Water SCADA, Transit, Power). Ingests 46 numeric features according to the CICIoT2023 benchmark standard.
-                            </p>
-                            <div style="margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #a1a1aa;">
-                                &bull; Ingestion Latency: &lt; 1 &micro;s/row<br>
-                                &bull; Feature Matrix: 46 numeric dimensions<br>
-                                &bull; Cleans NaN/Inf dynamically
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-title text-blue">2. FR5 Dynamic Tier Switcher</div>
-                            <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-top: 6px;">
-                                Closed-loop hardware headroom manager. Applies asymmetric deadband hysteresis (&Delta;H = 5%) and minimum dwell-time smoothing (&tau; = 1.0s) to dynamically route traffic across Full, Reduced, and Minimal tiers without flapping.
-                            </p>
-                            <div style="margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #a1a1aa;">
-                                &bull; Normal (&lt; 45% CPU): Full Tier (LightGBM)<br>
-                                &bull; Moderate (45-75%): Reduced Tier (CompactMLP)<br>
-                                &bull; Critical (&gt; 75%): Minimal Tier (LogReg)
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-title text-purple">3. Intelligence &amp; SIEM Audit</div>
-                            <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-top: 6px;">
-                                Dual-layer threat verification: multi-class inference (Binary, 8-Class, 34-Class) with real-time local XAI feature attribution. Appends tamper-resistant, RFC3339-compliant records to <code>logs/alerts.jsonl</code>.
-                            </p>
-                            <div style="margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #a1a1aa;">
-                                &bull; Real-Time XAI Feature Impacts<br>
-                                &bull; Zero-Drop SIEM JSONL Audit Bus<br>
-                                &bull; Firewall Rule Export (iptables / Snort)
-                            </div>
-                        </div>
+                    <div class="table-container" style="margin-top: 14px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Module</th><th>Runtime</th><th>Responsibility</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>api/pure_ml_engine.py</code></td><td>Vercel (stdlib)</td><td>Executes exported LightGBM, CompactMLP &amp; LogReg weights with live XAI and FR5 state</td></tr>
+                                <tr><td><code>api/index.py</code></td><td>Vercel Serverless</td><td>FastAPI routes for inference, batch CSV upload, presets, alerts, metrics &amp; Phase-2 data</td></tr>
+                                <tr><td><code>api.py</code> &amp; <code>cli.py</code></td><td>Local / Docker</td><td>Full native joblib runtime (all 12 models, 34-class, RandomForest, live psutil sim)</td></tr>
+                                <tr><td><code>src/hardware_sim.py</code></td><td>Phase-2</td><td>Single-core CPU/RAM-constrained fog simulation vs. Cloud WAN RTT &amp; energy model</td></tr>
+                                <tr><td><code>src/quantize_prune.py</code></td><td>Phase-2</td><td>Magnitude pruning (30%) and INT8 weight quantization with SHA-256 manifest signing</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </section>
 
-            <!-- Footer (Clean, Zero External Credits) -->
             <footer class="footer">
-                <span>Fog-IDS: Autonomous Intrusion Detection for Smart City Fog Nodes</span>
+                <span>Fog-IDS · RAGHUNATHAREDDY GR (R23EA094) · Guide: Dr. Supreeth S</span>
+                <span>UN SDG 9 &amp; SDG 7 · REVA University · 2026-27</span>
             </footer>
         </div>
     </div>
 
-    <!-- Scripts -->
     <script src="app.js"></script>
 </body>
 </html>

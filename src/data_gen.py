@@ -32,7 +32,7 @@ Design of the synthetic generator:
 from __future__ import annotations
 import numpy as np
 import pandas as pd
-from .schema import FEATURES, BINARY_FEATURES, CONTINUOUS_FEATURES, LABEL_COUNTS, FINE_TO_CATEGORY
+from .schema import FEATURES, BINARY_FEATURES, CONTINUOUS_FEATURES, LABEL_COUNTS
 
 RNG_SEED = 42
 

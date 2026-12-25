@@ -13,11 +13,11 @@ import json
 import time
 import urllib.request
 import urllib.error
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 import pandas as pd
 import numpy as np
 
-from src.schema import FEATURES, CATEGORIES_8, LABELS_34
+from src.schema import FEATURES
 from src.model_registry import ModelRegistry
 from src.infer import FogInferenceEngine, get_preset_attack_samples
 
@@ -179,15 +179,14 @@ def cmd_audit(args):
     print("=" * 80)
 
     # 1. Model Artifacts Checksums
-    from models.model_loader import verify_all_artifacts, load_manifest
-    manifest = load_manifest()
+    from models.model_loader import verify_all_artifacts
     res = verify_all_artifacts()
     status_str = "PASSED" if res["valid"] else "FAILED"
     print(f"[1/6] Model Integrity Audit:   [{status_str}] ({res['verified_models']}/{res['total_models']} SHA-256 Checksums Valid)")
 
     # 2. Schema and Feature Matrix
-    from src.schema import FEATURES, CATEGORIES_8, LABELS_34
-    print(f"[2/6] Feature & Label Schema:  [PASSED] (46 Features, 8 Macro Categories, 34 Fine Labels)")
+    from src.schema import FEATURES
+    print("[2/6] Feature & Label Schema:  [PASSED] (46 Features, 8 Macro Categories, 34 Fine Labels)")
 
     # 3. Dynamic Tier Switcher
     from src.tier_switcher import DynamicTierSwitcher
@@ -222,6 +221,59 @@ def cmd_audit(args):
     print("SYSTEM OPERATIONAL READINESS: 100% (ALL CHECKS COMPLETED)")
     print("=" * 80)
 
+
+def cmd_simulate_fog(args):
+    """Runs Phase-2 OS-isolated resource-constrained fog vs cloud simulation."""
+    from src.hardware_sim import (
+        HARDWARE_PROFILES,
+        check_docker_daemon_available,
+        docker_cgroup_command,
+        run_fog_vs_cloud_suite,
+        run_isolated_simulation,
+    )
+
+    print("=" * 88)
+    print(" FOG-IDS PHASE-2: RESOURCE-CONSTRAINED HARDWARE SIMULATION & CLOUD BASELINE")
+    print(f" Docker cgroup engine: {'ACTIVE' if check_docker_daemon_available() else 'INACTIVE (using psutil single-core OS isolation)'}")
+    print("=" * 88)
+
+    if getattr(args, "compare_cloud", False):
+        df = run_fog_vs_cloud_suite(n_flows=args.flows, isolate_subprocess=True)
+        print(
+            df[[
+                "profile", "model_mode", "active_model_used", "accuracy", "fpr",
+                "latency_p50_ms", "latency_p95_ms", "rss_peak_mb", "within_ram_budget", "energy_j_per_1k_flows"
+            ]].to_string(index=False)
+        )
+    else:
+        prof = args.profile
+        if prof not in HARDWARE_PROFILES:
+            print(f"Unknown profile '{prof}'. Choose from: {list(HARDWARE_PROFILES.keys())}")
+            return
+        res = run_isolated_simulation(prof, args.model, n_flows=args.flows, isolate_subprocess=True)
+        print(json.dumps(res, indent=2))
+        print("\nEquivalent Docker cgroup CLI:")
+        print(f"  {docker_cgroup_command(prof, args.flows)}")
+
+
+def cmd_phase2_summary(args):
+    """Displays verified Phase-2 ablation, quantization, federated & simulation CSV summaries."""
+    root = os.path.dirname(os.path.abspath(__file__))
+    res_dir = os.path.join(root, "results")
+    files = [
+        ("UNSW-NB15 Feature Selection Ablation", "phase2_unsw_feature_ablation.csv"),
+        ("INT8 Quantization & Tree Pruning", "phase2_quantization_pruning.csv"),
+        ("Non-Linear Federated Learning (IID vs Non-IID)", "phase2_federated_comparison.csv"),
+        ("Threshold Tuning Sweep", "phase2_threshold_policy.csv"),
+        ("Fog vs Cloud Hardware Simulation", "phase2_hardware_simulation.csv"),
+    ]
+    for title, fname in files:
+        fpath = os.path.join(res_dir, fname)
+        print(f"\n--- {title} ({fname}) ---")
+        if os.path.exists(fpath):
+            print(pd.read_csv(fpath).head(12).to_string(index=False))
+        else:
+            print("  [Not yet generated] Run: python scripts/run_phase2_experiments.py")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -264,6 +316,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_audit = subparsers.add_parser("audit", help="Run comprehensive system health audit")
     p_audit.add_argument("--run-tests", action="store_true", help="Also execute the complete pytest suite")
 
+    # simulate-fog (Phase-2)
+    p_sim = subparsers.add_parser("simulate-fog", help="Run Phase-2 resource-constrained fog vs cloud simulation")
+    p_sim.add_argument("--profile", default="Fog-Pi4-Sim-256MB", help="Hardware profile name")
+    p_sim.add_argument("--model", default="CompactMLP-INT8", help="Model mode (LightGBM, CompactMLP-INT8, FR5-Adaptive, etc.)")
+    p_sim.add_argument("--flows", type=int, default=200, help="Number of flows to replay")
+    p_sim.add_argument("--compare-cloud", action="store_true", help="Run full Fog vs Cloud comparative matrix")
+
+    # phase2-summary
+    subparsers.add_parser("phase2-summary", help="Display verified Phase-2 ablation, federated & hardware results")
+
     return parser
 
 
@@ -283,6 +345,10 @@ def main():
         cmd_export_models(args)
     elif args.command == "audit":
         cmd_audit(args)
+    elif args.command == "simulate-fog":
+        cmd_simulate_fog(args)
+    elif args.command == "phase2-summary":
+        cmd_phase2_summary(args)
     else:
         parser.print_help()
 

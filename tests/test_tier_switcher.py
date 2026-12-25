@@ -4,7 +4,6 @@ tests/test_tier_switcher.py
 """
 
 import time
-import pytest
 from src.tier_switcher import DynamicTierSwitcher
 
 

@@ -8,7 +8,7 @@ Verifies SHA256 checksums from models/manifest.json and loads joblib weights.
 import os
 import json
 import hashlib
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 import joblib
 import warnings
 try:
@@ -109,3 +109,15 @@ def load_model_bundle(
             )
 
     return joblib.load(file_path)
+
+
+if __name__ == "__main__":
+    import sys
+    report = verify_all_artifacts()
+    print(f"Model Integrity: {report['verified_models']} / {report['total_models']} valid")
+    if not report["valid"]:
+        if report["missing_files"]:
+            print(f"Missing: {report['missing_files']}")
+        if report["failed_models"]:
+            print(f"Checksum mismatch: {report['failed_models']}")
+        sys.exit(1)

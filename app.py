@@ -9,16 +9,12 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
-import plotly.graph_objects as go
 import time
 import os
 import json
-import pickle
 
-from src.schema import FEATURES, CATEGORIES_8, LABELS_34, FINE_TO_CATEGORY
-from src.infer import FogInferenceEngine, get_preset_attack_samples, THREAT_LEVELS
+from src.infer import FogInferenceEngine, get_preset_attack_samples
 from src.tier_switcher import DynamicTierSwitcher
-from src.feature_selection import get_top_feature_importances
 
 # Page config
 st.set_page_config(
@@ -38,78 +34,84 @@ st.markdown("""
     }
     
     .stApp {
-        background-color: #050507;
-        color: #e4e4e7;
+        background-color: #f4f6f9;
+        color: #0f172a;
     }
     
     .main {
-        background-color: #050507;
-        color: #e4e4e7;
+        background-color: #f4f6f9;
+        color: #0f172a;
+    }
+    
+    [data-testid="stSidebar"] {
+        background-color: #0f172a;
+        color: #e2e8f0;
     }
     
     /* Strict Tab Navigation */
     .stTabs [data-baseweb="tab-list"] {
         gap: 6px;
-        background-color: #09090c;
+        background-color: #ffffff;
         padding: 6px 8px;
-        border-radius: 4px;
-        border: 1px solid #202026;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
     }
     
     .stTabs [data-baseweb="tab"] {
-        height: 42px;
+        height: 40px;
         white-space: pre-wrap;
         background-color: transparent;
-        border-radius: 4px;
-        color: #a1a1aa;
+        border-radius: 5px;
+        color: #475569;
         font-weight: 600;
-        font-size: 0.88rem;
-        padding: 0px 16px;
-        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.84rem;
+        padding: 0px 14px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
         border: 1px solid transparent;
         transition: none;
     }
     
     .stTabs [aria-selected="true"] {
-        background-color: #141419 !important;
-        color: #ffffff !important;
-        border: 1px solid #4ade80 !important;
+        background-color: #eff6ff !important;
+        color: #1d4ed8 !important;
+        border: 1px solid #bfdbfe !important;
         box-shadow: none !important;
     }
     
     /* Structured KPI Cards: High-Density, Non-Floating */
     .kpi-card {
-        background: #101014;
-        border: 1px solid #202026;
-        border-radius: 4px;
-        padding: 16px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 15px;
         text-align: left;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         transition: none;
     }
     .kpi-card:hover {
-        border-color: #4ade80;
+        border-color: #1d4ed8;
     }
     
     .kpi-val {
-        font-size: 1.85rem;
-        font-weight: 800;
-        color: #ffffff;
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: #0f172a;
         font-family: 'JetBrains Mono', monospace;
-        line-height: 1.1;
+        line-height: 1.15;
     }
     .kpi-val-green {
-        color: #4ade80 !important;
+        color: #047857 !important;
     }
     .kpi-val-purple {
-        color: #ffffff !important;
+        color: #1d4ed8 !important;
     }
     .kpi-val-orange {
-        color: #f97316 !important;
+        color: #b45309 !important;
     }
     
     .kpi-lbl {
-        color: #a1a1aa;
-        font-size: 0.72rem;
+        color: #64748b;
+        font-size: 0.68rem;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         font-weight: 700;
@@ -136,11 +138,11 @@ st.markdown("""
     
     .code-box {
         font-family: 'JetBrains Mono', monospace;
-        background: #0c0c0f;
+        background: #0f172a;
         padding: 10px 14px;
-        border-radius: 4px;
-        border: 1px solid #202026;
-        color: #4ade80;
+        border-radius: 6px;
+        border: 1px solid #1e293b;
+        color: #38bdf8;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -181,18 +183,18 @@ engine = load_engine()
 bench_df, prof_df, per_class_df, fog_df, leak_df, meta, report_text = load_results_data()
 
 st.markdown("""
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #202026;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0;">
     <div>
-        <h1 style="margin: 0; font-size: 1.85rem; font-weight: 800; color: #ffffff; letter-spacing: -0.02em;">
+        <h1 style="margin: 0; font-size: 1.75rem; font-weight: 700; color: #0f172a; letter-spacing: -0.025em;">
             Fog-IDS Defense Center
         </h1>
-        <p style="margin: 4px 0 0 0; color: #a1a1aa; font-size: 0.88rem;">
-            Resource-Aware Multi-Class Intrusion Detection for Municipal Fog Nodes (CICIoT2023 Real Dataset)
+        <p style="margin: 4px 0 0 0; color: #64748b; font-size: 0.88rem;">
+            Resource-Aware Multi-Class Intrusion Detection for Municipal Fog Nodes (CICIoT2023 + Phase-2 UNSW-NB15)
         </p>
     </div>
     <div style="text-align: right;">
-        <span style="background: #101014; color: #4ade80; border: 1px solid #4ade80; padding: 5px 12px; border-radius: 3px; font-weight: 700; font-size: 0.78rem; font-family: 'JetBrains Mono', monospace;">
-            ● ONLINE: 277,369 FLOWS VERIFIED
+        <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 5px 12px; border-radius: 4px; font-weight: 700; font-size: 0.74rem; font-family: 'JetBrains Mono', monospace;">
+            ONLINE · 277,369 FLOWS VERIFIED
         </span>
     </div>
 </div>
@@ -239,11 +241,12 @@ with col5:
 st.markdown("<br>", unsafe_allow_html=True)
 
 # Tabs
-tab_sim, tab_tier, tab_bench, tab_inspect, tab_ctrl = st.tabs([
+tab_sim, tab_tier, tab_bench, tab_inspect, tab_phase2, tab_ctrl = st.tabs([
     "🛡️ Live Traffic & Fog Stream",
     "⚡ Dynamic Tier Switcher (FR5)",
     "📊 Benchmark & Literature Gaps",
     "🔍 Threat Flow Inspector",
+    "🚀 Phase-2 Simulation & Compression",
     "⚙️ Pipeline & System Report"
 ])
 
@@ -262,14 +265,15 @@ with tab_sim:
         sim_model = st.selectbox("Active Fog Classifier", ["LightGBM", "CompactMLP", "LogReg", "RandomForest"], index=0)
         sim_task = st.selectbox("Granularity", ["8class", "binary", "34class"], index=0)
         
-        sim_running = st.toggle("▶️ Start Live Flow Stream", value=False)
+        if st.button("↻ Sample New Live Flows", width="stretch"):
+            st.rerun()
         
         st.markdown("""
-        <div style="margin-top: 16px; padding: 14px; background: #101014; border-radius: 4px; border: 1px solid #202026;">
-            <div style="font-weight: 700; color: #4ade80; font-family: monospace; margin-bottom: 6px;">Edge Hardware Profile:</div>
-            <div style="font-size: 0.85rem; color: #94a3b8;">• Target Architecture: ARM Cortex-A72 (Pi4-class)</div>
-            <div style="font-size: 0.85rem; color: #94a3b8;">• Latency Scaling Budget: < 1.0 ms / sample</div>
-            <div style="font-size: 0.85rem; color: #94a3b8;">• Model Footprint: < 500 KB</div>
+        <div style="margin-top: 16px; padding: 14px; background: #ffffff; border-radius: 6px; border: 1px solid #e2e8f0;">
+            <div style="font-weight: 700; color: #0f172a; font-family: 'JetBrains Mono', monospace; margin-bottom: 6px;">Edge Hardware Profile:</div>
+            <div style="font-size: 0.84rem; color: #475569;">• Target Architecture: ARM Cortex-A72 (Pi4-class)</div>
+            <div style="font-size: 0.84rem; color: #475569;">• Latency Scaling Budget: &lt; 1.0 ms / sample</div>
+            <div style="font-size: 0.84rem; color: #475569;">• Model Footprint: &lt; 500 KB</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -315,13 +319,13 @@ with tab_sim:
             return "color: #86efac;"
 
         styled_df = df_events.style.map(highlight_threat, subset=["Severity"])
-        log_placeholder.dataframe(styled_df, use_container_width=True, hide_index=True)
+        log_placeholder.dataframe(styled_df, width="stretch", hide_index=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("#### 🏢 Distributed Fog Node Status & Load Distribution")
     
     n1, n2, n3, n4 = st.columns(4)
-    for idx, (col, name) in enumerate(zip([n1, n2, n3, n4], node_names)):
+    for _idx, (col, name) in enumerate(zip([n1, n2, n3, n4], node_names)):
         with col:
             st.markdown(f"""
             <div style="background: #101014; border: 1px solid #202026; border-radius: 4px; padding: 16px;">
@@ -415,9 +419,9 @@ with tab_tier:
             font=dict(color="#a1a1aa", family="JetBrains Mono"),
             height=340
         )
-        st.plotly_chart(fig_tradeoff, use_container_width=True)
+        st.plotly_chart(fig_tradeoff, width="stretch")
         
-        st.dataframe(tier_data, use_container_width=True, hide_index=True)
+        st.dataframe(tier_data, width="stretch", hide_index=True)
 
 # -----------------------------------------------------------------------------
 # TAB 3: Benchmark & Literature Gaps
@@ -456,8 +460,8 @@ with tab_bench:
                 height=380,
                 legend=dict(title="Metric")
             )
-            st.plotly_chart(fig_bar, use_container_width=True)
-            st.dataframe(sub_bench, use_container_width=True, hide_index=True)
+            st.plotly_chart(fig_bar, width="stretch")
+            st.dataframe(sub_bench, width="stretch", hide_index=True)
 
     with b_tab2:
         st.markdown("#### 🎯 Gap 1 Resolved: Rare Minority Attack Recall")
@@ -483,8 +487,8 @@ with tab_bench:
                 font=dict(color="#a1a1aa", family="JetBrains Mono"),
                 height=350
             )
-            st.plotly_chart(fig_per, use_container_width=True)
-            st.dataframe(per_class_df, use_container_width=True, hide_index=True)
+            st.plotly_chart(fig_per, width="stretch")
+            st.dataframe(per_class_df, width="stretch", hide_index=True)
 
     with b_tab3:
         st.markdown("#### ⏱️ Gap 3 Resolved: The Streaming Latency Reality")
@@ -514,8 +518,8 @@ with tab_bench:
                 font=dict(color="#a1a1aa", family="JetBrains Mono"),
                 height=360
             )
-            st.plotly_chart(fig_lat, use_container_width=True)
-            st.dataframe(prof_df, use_container_width=True, hide_index=True)
+            st.plotly_chart(fig_lat, width="stretch")
+            st.dataframe(prof_df, width="stretch", hide_index=True)
 
     with b_tab4:
         st.markdown("#### 🌐 Distributed Fog Partitioning & Federated Averaging (RQ5)")
@@ -523,7 +527,7 @@ with tab_bench:
         Simulated 4-node fog architecture comparing data pooling against local and federated training:
         """)
         if fog_df is not None:
-            st.dataframe(fog_df, use_container_width=True, hide_index=True)
+            st.dataframe(fog_df, width="stretch", hide_index=True)
             
             fig_fog = px.bar(
                 fog_df,
@@ -539,7 +543,7 @@ with tab_bench:
                 font=dict(color="#a1a1aa", family="JetBrains Mono"),
                 height=340
             )
-            st.plotly_chart(fig_fog, use_container_width=True)
+            st.plotly_chart(fig_fog, width="stretch")
 
 # -----------------------------------------------------------------------------
 # TAB 4: Threat Flow Inspector
@@ -625,13 +629,75 @@ with tab_inspect:
             font=dict(color="#a1a1aa", family="JetBrains Mono"),
             height=320
         )
-        st.plotly_chart(fig_prob, use_container_width=True)
+        st.plotly_chart(fig_prob, width="stretch")
 
     with st.expander("📝 View Flow Feature Vector Details (46 Features)"):
         st.json(sample_dict)
 
 # -----------------------------------------------------------------------------
-# TAB 5: Pipeline & System Report
+# TAB 5: Phase-2 Hardware Simulation, Quantization & FedProx
+# -----------------------------------------------------------------------------
+with tab_phase2:
+    st.markdown("### 🚀 Phase-2: Resource-Constrained Fog Simulation, INT8 Compression & FedProx")
+    st.caption("CPU/RAM-throttled fog node emulation vs. WAN Cloud baseline, INT8/pruned compression, Feature Ablation & Non-IID FedProx.")
+
+    p2_sub1, p2_sub2, p2_sub3 = st.tabs([
+        "🖥️ Fog vs Cloud Hardware Simulation",
+        "🗜️ INT8 Quantization & Feature Ablation",
+        "🌐 Non-IID FedProx & Threshold Policies"
+    ])
+
+    with p2_sub1:
+        sim_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "phase2_hardware_simulation.csv")
+        if os.path.exists(sim_csv):
+            df_hw = pd.read_csv(sim_csv)
+            c_hw1, c_hw2 = st.columns(2)
+            with c_hw1:
+                fig_lat = px.bar(
+                    df_hw, x="profile", y="mean_latency_ms", color="model_mode", barmode="group",
+                    log_y=True, title="Cloud WAN vs Throttled Fog Mean Latency (ms, log scale)",
+                    template="plotly_dark"
+                )
+                st.plotly_chart(fig_lat, width="stretch")
+            with c_hw2:
+                fig_eng = px.bar(
+                    df_hw, x="profile", y="energy_j_per_1k_flows", color="model_mode", barmode="group",
+                    log_y=True, title="Estimated Energy per 1,000 Flows (Joules, log scale)",
+                    template="plotly_dark"
+                )
+                st.plotly_chart(fig_eng, width="stretch")
+            st.dataframe(df_hw, width="stretch")
+        else:
+            st.info("Run `python scripts/run_phase2_experiments.py` to populate `results/phase2_hardware_simulation.csv`.")
+
+    with p2_sub2:
+        qp_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "phase2_quantization_pruning.csv")
+        fa_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "phase2_unsw_feature_ablation.csv")
+        if os.path.exists(qp_csv):
+            st.markdown("#### Model INT8 Quantization & Tree Pruning")
+            st.dataframe(pd.read_csv(qp_csv), width="stretch")
+        if os.path.exists(fa_csv):
+            st.markdown("#### Feature-Selection Ablation (Full-42 -> Top-20 / Top-15 / Top-10)")
+            st.dataframe(pd.read_csv(fa_csv), width="stretch")
+
+    with p2_sub3:
+        fed_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "phase2_federated_comparison.csv")
+        pol_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "phase2_threshold_policy.csv")
+        if os.path.exists(fed_csv):
+            st.markdown("#### IID vs Non-IID Federated Fog Learning (Linear FedAvg vs FedProx-MLP & Fed-GBDT)")
+            df_fed = pd.read_csv(fed_csv)
+            fig_fed = px.bar(
+                df_fed, x="strategy", y="macro_f1", color="partition_mode", barmode="group",
+                title="Federated Learning Macro-F1 Across Partition Topologies", template="plotly_dark"
+            )
+            st.plotly_chart(fig_fed, width="stretch")
+            st.dataframe(df_fed, width="stretch")
+        if os.path.exists(pol_csv):
+            st.markdown("#### Threshold Policy Operating Points (Validation-Tuned)")
+            st.dataframe(pd.read_csv(pol_csv), width="stretch")
+
+# -----------------------------------------------------------------------------
+# TAB 6: Pipeline & System Report
 # -----------------------------------------------------------------------------
 with tab_ctrl:
     st.markdown("### ⚙️ Pipeline Execution & Artifacts")

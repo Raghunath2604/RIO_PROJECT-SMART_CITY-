@@ -48,19 +48,17 @@ import warnings
 warnings.filterwarnings("ignore")
 
 sys.path.insert(0, os.path.dirname(__file__))
-import numpy as np
-import pandas as pd
-import matplotlib
+import pandas as pd  # noqa: E402
+import matplotlib  # noqa: E402
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt  # noqa: E402
 
-from src.loader import load_dataset_full
-from src.splits import random_split, session_split
-from src.train_eval import run_experiment, MODEL_FACTORY
-from src.profile_model import profile_all
-from src.fog_emulation import run_fog_comparison
-from src.schema import FEATURES, FINE_TO_CATEGORY
-from src import data_gen
+from src.loader import load_dataset_full  # noqa: E402
+from src.splits import random_split, session_split  # noqa: E402
+from src.train_eval import run_experiment, MODEL_FACTORY  # noqa: E402
+from src.profile_model import profile_all  # noqa: E402
+from src.fog_emulation import run_fog_comparison  # noqa: E402
+from src.schema import FINE_TO_CATEGORY  # noqa: E402
 
 RESULTS_DIR = os.path.join(os.path.dirname(__file__), "results")
 FIG_DIR = os.path.join(RESULTS_DIR, "figures")
@@ -130,7 +128,9 @@ def plot_size_vs_latency(prof_df: pd.DataFrame, path: str):
 
 # ---------------------------------------------------------------- stages
 def stage_load(args):
-    print("=" * 70); print("STAGE: load"); print("=" * 70)
+    print("=" * 70)
+    print("STAGE: load")
+    print("=" * 70)
     t0 = time.time()
     df, source, official_split = load_dataset_full(
         real_data_dir=args.real_data_dir, synthetic_scale=args.scale,
@@ -157,7 +157,9 @@ def stage_load(args):
 
 
 def stage_leakage(args):
-    print("=" * 70); print("STAGE: leakage (RQ2)"); print("=" * 70)
+    print("=" * 70)
+    print("STAGE: leakage (RQ2)")
+    print("=" * 70)
     t0 = time.time()
     meta = _load("meta.pkl")
     source = meta["data_source"]
@@ -195,7 +197,9 @@ def stage_leakage(args):
 
 
 def stage_benchmark(args):
-    print("=" * 70); print(f"STAGE: benchmark  models={args.models}"); print("=" * 70)
+    print("=" * 70)
+    print(f"STAGE: benchmark  models={args.models}")
+    print("=" * 70)
     t0 = time.time()
     df = _load("df.pkl")
     official_split = _load("official_split.pkl")
@@ -234,7 +238,9 @@ def stage_benchmark(args):
 
 
 def stage_profile(args):
-    print("=" * 70); print("STAGE: profile"); print("=" * 70)
+    print("=" * 70)
+    print("STAGE: profile")
+    print("=" * 70)
     t0 = time.time()
     all_results = _load("benchmark_results_raw.pkl")
     prof_df = profile_all(all_results)
@@ -246,7 +252,9 @@ def stage_profile(args):
 
 
 def stage_fog(args):
-    print("=" * 70); print(f"STAGE: fog  nodes={args.nodes} (SIMULATED, no physical device)"); print("=" * 70)
+    print("=" * 70)
+    print(f"STAGE: fog  nodes={args.nodes} (SIMULATED, no physical device)")
+    print("=" * 70)
     t0 = time.time()
     df = _load("df.pkl")
     official_split = _load("official_split.pkl")
@@ -261,7 +269,9 @@ def stage_fog(args):
 
 
 def stage_report(args):
-    print("=" * 70); print("STAGE: report"); print("=" * 70)
+    print("=" * 70)
+    print("STAGE: report")
+    print("=" * 70)
     meta = _load("meta.pkl")
     leak_df = pd.read_csv(os.path.join(RESULTS_DIR, "leakage_effect.csv"))
     bench_df = pd.read_csv(os.path.join(RESULTS_DIR, "benchmark_results.csv"))
@@ -335,7 +345,7 @@ def write_report(meta, leak_df, bench_df, per_class_df, best_model_name, prof_df
                     "Absolute numbers below are therefore illustrative of the PIPELINE, not the real "
                     "dataset's true performance. Re-run with `--real-data-dir` once the CSVs are available.")
     lines = []
-    lines.append(f"# Fog-IDS Pipeline — Results Report\n")
+    lines.append("# Fog-IDS Pipeline — Results Report\n")
     lines.append(f"Data source: {src_note}\n")
     lines.append("**All fog-node results in Section 5 are a software simulation** — the dataset is "
                   "partitioned across N logical nodes inside this one process. No physical fog "
@@ -375,7 +385,7 @@ def write_report(meta, leak_df, bench_df, per_class_df, best_model_name, prof_df
                  .round(4).to_markdown())
     lines.append("\n![leakage](figures/leakage_effect.png)\n")
 
-    lines.append(f"\n## 2. Main benchmark "
+    lines.append("\n## 2. Main benchmark "
                  + ("(dataset provider's official train/test split)" if meta["official_split_used"]
                     else "(session-aware split)") + "\n")
     for task in ["binary", "8class", "34class"]:

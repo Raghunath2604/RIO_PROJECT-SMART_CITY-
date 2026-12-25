@@ -18,8 +18,7 @@ except ImportError:
     pass
 import hashlib
 import time
-from typing import Dict, Any, Optional, List
-import numpy as np
+from typing import Dict, Any, List
 
 MODELS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "models")
 CACHE_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), "results", "_cache", "benchmark_results_raw.pkl")
@@ -99,7 +98,6 @@ class ModelRegistry:
 
     def load_model(self, model_name: str = "LightGBM", task: str = "8class") -> Dict[str, Any]:
         """Loads a model bundle with all required transformers."""
-        key = f"{model_name}:{task}"
         artifact_name = f"{model_name}_{task}.joblib"
         artifact_path = os.path.join(self.models_dir, artifact_name)
 
