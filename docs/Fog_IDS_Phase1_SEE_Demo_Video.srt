@@ -1,0 +1,351 @@
+1
+00:00:00,100 --> 00:00:07,883
+Hello everyone, and welcome to the Phase One Semester-End Examination presentation for Fog-IDS: a Resource-Aware, Multi-Class
+
+2
+00:00:07,883 --> 00:00:12,304
+Intrusion Detection System designed for Smart City fog computing nodes.
+
+3
+00:00:12,254 --> 00:00:21,661
+Presented by Raghunathareddy G R, SRN R23EA094, under the guidance of Dr. Supreeth S at the Center for Emerging Computing
+
+4
+00:00:21,661 --> 00:00:23,993
+Technologies, REVA University.
+
+5
+00:00:23,993 --> 00:00:31,847
+This work directly aligns with United Nations Sustainable Development Goal 9 for resilient infrastructure and Goal 7 for clean,
+
+6
+00:00:31,847 --> 00:00:33,516
+energy-efficient computing.
+
+7
+00:00:33,516 --> 00:00:40,733
+In the next few minutes, I will walk through Phase One completely, demonstrate the live production application, and close with
+
+8
+00:00:40,733 --> 00:00:43,310
+our Phase Two agenda and publication roadmap.
+
+9
+00:00:44,070 --> 00:00:52,400
+Smart cities connect traffic cameras, water and power SCADA controllers, transit V2X hubs, and streetlight sensor meshes right
+
+10
+00:00:52,400 --> 00:00:53,722
+at the network edge.
+
+11
+00:00:53,672 --> 00:01:01,068
+Traditional cloud-only intrusion detection sends every flow across wide-area backhaul links, incurring over one hundred fifty
+
+12
+00:01:01,068 --> 00:01:07,280
+milliseconds of round-trip latency and becoming a single point of failure during volumetric DDoS attacks.
+
+13
+00:01:07,280 --> 00:01:14,884
+Conversely, running heavy machine learning models directly on constrained fog gateways saturates CPU and memory, while standard
+
+14
+00:01:14,884 --> 00:01:19,793
+imbalanced datasets starve rare threats like web injection and brute-force logins.
+
+15
+00:01:19,793 --> 00:01:23,517
+Fog-IDS solves all three bottlenecks locally at the edge.
+
+16
+00:01:24,296 --> 00:01:32,629
+Phase One is built on genuine real-world network captures from the CICIoT2023 dataset: two hundred seventy-seven thousand, three
+
+17
+00:01:32,629 --> 00:01:40,181
+hundred sixty-nine balanced flows across forty-six NetFlow features, covering eight macro categories and thirty-four
+
+18
+00:01:40,181 --> 00:01:41,939
+fine-grained attack labels.
+
+19
+00:01:41,939 --> 00:01:48,922
+To avoid artificial benchmark inflation, we eliminated packet leakage using session-aware burst partitioning: one hundred
+
+20
+00:01:48,922 --> 00:01:55,962
+fifty-two thousand, five hundred twenty-five training flows and one hundred twenty-four thousand, eight hundred forty-four
+
+21
+00:01:55,962 --> 00:01:57,751
+completely held-out test flows.
+
+22
+00:01:57,751 --> 00:02:05,215
+We also applied inverse-frequency cost-sensitive loss weighting so rare web and brute-force attacks are actively detected rather
+
+23
+00:02:05,215 --> 00:02:05,973
+than ignored.
+
+24
+00:02:06,754 --> 00:02:11,458
+Here is the live animated end-to-end architecture across five engineering planes.
+
+25
+00:02:11,408 --> 00:02:20,198
+Incoming IoT telemetry passes through strict NaN and infinity sanitization and StandardScaler alignment, followed by a SHA-256
+
+26
+00:02:20,198 --> 00:02:25,570
+integrity gate covering twelve Phase One models and four Phase Two artifacts.
+
+27
+00:02:25,570 --> 00:02:28,920
+At the center sits our FR5 Hysteresis Controller.
+
+28
+00:02:28,920 --> 00:02:35,853
+Watch how it adapts automatically as CPU load changes: under twenty-eight percent it runs LightGBM in the FULL tier; at
+
+29
+00:02:35,853 --> 00:02:43,134
+fifty-eight percent it shifts to CompactMLP; at eighty-eight percent it sheds load to Logistic Regression; and at seventy-two
+
+30
+00:02:43,134 --> 00:02:47,503
+percent it holds inside the five percent deadband to prevent tier flapping.
+
+31
+00:02:47,503 --> 00:02:55,093
+Downstream planes handle local explainability, policy gating, rotating SIEM logs, and exportable firewall rules.
+
+32
+00:02:55,884 --> 00:03:03,992
+Across our held-out test set, LightGBM achieved ninety-eight point zero three percent binary accuracy, ninety-six point seven
+
+33
+00:03:03,992 --> 00:03:11,840
+four percent eight-class accuracy with zero point eight zero nine nine Macro-F1, and ninety-five point seven nine percent
+
+34
+00:03:11,840 --> 00:03:13,592
+thirty-four-class accuracy.
+
+35
+00:03:13,592 --> 00:03:20,512
+Cost-sensitive weighting lifted rare Web-Based attack recall to eighty-four percent and Brute Force recall to seventy-three
+
+36
+00:03:20,512 --> 00:03:21,581
+point four percent.
+
+37
+00:03:21,581 --> 00:03:25,447
+Equally important is our single-row streaming latency discovery.
+
+38
+00:03:25,447 --> 00:03:33,109
+Random Forest appears fast in large batches, but row-by-row inference takes thirty-three point eight milliseconds, making it
+
+39
+00:03:33,109 --> 00:03:34,468
+unviable at line rate.
+
+40
+00:03:34,468 --> 00:03:42,597
+By contrast, CompactMLP executes in one hundred thirty-two microseconds in just one hundred thirty-five kilobytes, and Logistic
+
+41
+00:03:42,597 --> 00:03:48,102
+Regression runs in seventy-eight point six microseconds in five point three kilobytes.
+
+42
+00:03:48,878 --> 00:03:52,757
+Phase One delivers far more than standalone model notebooks.
+
+43
+00:03:52,707 --> 00:04:01,249
+The FR5 controller enforces asymmetric forty-five and seventy-five percent CPU thresholds with a five percent downward deadband
+
+44
+00:04:01,249 --> 00:04:03,132
+and a one-second dwell lock.
+
+45
+00:04:03,132 --> 00:04:10,581
+Every prediction can include top-five local feature attributions showing whether a signal supports an attack or benign traffic.
+
+46
+00:04:10,581 --> 00:04:20,635
+Production hardening includes SHA-256 verification before deserialization, rotating RFC3339 JSONL audit logs, per-IP rate
+
+47
+00:04:20,635 --> 00:04:31,104
+limiting with HTTP 429 protection, live Prometheus metrics, optional API key authentication, a live software firewall ACL API,
+
+48
+00:04:31,104 --> 00:04:35,258
+and seventy-three passing automated pytest checks.
+
+49
+00:04:36,040 --> 00:04:42,238
+Now let us walk through the live deployed production console at rio-project-smart-city dot vercel dot app.
+
+50
+00:04:42,188 --> 00:04:50,574
+Starting on the Working Flow landing page, clicking Run End-to-End Flow executes six live HTTP calls in sequence: ingesting a
+
+51
+00:04:50,574 --> 00:04:58,825
+real forty-six-feature CICIoT2023 vector, evaluating FR5 hysteresis, running real LightGBM inference with ninety-nine point
+
+52
+00:04:58,825 --> 00:05:07,278
+eight nine percent confidence, computing top local XAI attribution, applying the Phase Two SOC threshold policy, and reporting
+
+53
+00:05:07,278 --> 00:05:12,846
+the measured thirty-seven point five three times speedup over cloud WAN inspection.
+
+54
+00:05:13,626 --> 00:05:22,920
+In the Fleet and MLOps command center, four heterogeneous smart city gateways process real CICIoT2023 flows simultaneously with
+
+55
+00:05:22,920 --> 00:05:31,776
+independent FR5 state machines: Traffic Cameras on LightGBM, Water and Power SCADA on CompactMLP, Transit V2X on Logistic
+
+56
+00:05:31,776 --> 00:05:35,947
+Regression, and Streetlight Mesh holding in minimal mode.
+
+57
+00:05:35,947 --> 00:05:45,121
+Right below, the live burst stress benchmark measures over two thousand two hundred flows per second on pure-Python serverless,
+
+58
+00:05:45,121 --> 00:05:52,416
+while the rolling drift monitor tracks real p50, p95, and p99 tail latencies, entropy, and PSI shift.
+
+59
+00:05:53,204 --> 00:05:56,503
+Next are the three core Phase One operational views.
+
+60
+00:05:56,453 --> 00:06:05,269
+Traffic Monitor replays real held-out CICIoT2023 rows against live models with exact ground-truth verification and active
+
+61
+00:06:05,269 --> 00:06:12,046
+software ACL blocking badges; locally, Start Demo also scans live host OS sockets via psutil.
+
+62
+00:06:12,046 --> 00:06:20,156
+Tier Control runs the full twenty, sixty, ninety, seventy-two, thirty-five percent hysteresis sweep showing zero flapping
+
+63
+00:06:20,156 --> 00:06:22,368
+against the Pareto latency chart.
+
+64
+00:06:22,368 --> 00:06:31,169
+And Flow Inspector supports presets, interactive sliders, or arbitrary pasted JSON and CSV rows with live feature attribution
+
+65
+00:06:31,169 --> 00:06:32,084
+explanations.
+
+66
+00:06:32,854 --> 00:06:41,166
+Finally, CSV Forensics scans full forty-six-column capture files in one click and exports JSON or printable audit reports.
+
+67
+00:06:41,116 --> 00:06:49,570
+Firewall and SIEM synchronizes live CIDR and threat-vector rules directly with the API and exports ready-to-use iptables and
+
+68
+00:06:49,570 --> 00:06:52,843
+Suricata rulesets alongside rotating alert logs.
+
+69
+00:06:52,843 --> 00:06:59,647
+And the Architecture tab combines an interactive five-plane SVG flow tracer with the full animated diagram.
+
+70
+00:07:00,408 --> 00:07:08,008
+Looking ahead to next semester, our Phase Two agenda focuses on cross-dataset generalization, aggressive model compression,
+
+71
+00:07:08,008 --> 00:07:11,838
+federated edge privacy, and hardware-constrained benchmarking.
+
+72
+00:07:11,788 --> 00:07:20,433
+We have already completed early working prototypes to de-risk Phase Two: cross-dataset validation on eighty-two thousand, three
+
+73
+00:07:20,433 --> 00:07:28,942
+hundred thirty-two unseen UNSW-NB15 flows; feature ablation from forty-two down to fifteen features retaining zero point four
+
+74
+00:07:28,942 --> 00:07:37,587
+eight one eight Macro-F1; thirty percent pruning plus INT8 quantization shrinking the MLP from one hundred sixty-four kilobytes
+
+75
+00:07:37,587 --> 00:07:45,551
+down to eleven point one kilobytes; non-IID federated gradient boosting reaching zero point four three seven eight F1
+
+76
+00:07:45,551 --> 00:07:52,941
+versus zero point two two six five for linear FedAvg; and a two-hundred-fifty-six megabyte fog simulation demonstrating
+
+77
+00:07:52,941 --> 00:08:00,641
+thirty-seven point five times faster mean latency and one hundred nineteen point seven times lower energy per thousand flows
+
+78
+00:08:00,641 --> 00:08:02,007
+than a cloud baseline.
+
+79
+00:08:02,007 --> 00:08:09,672
+Remaining Phase Two tasks include physical Raspberry Pi 4 thermal and power validation, live Npcap wire-level feature
+
+80
+00:08:09,672 --> 00:08:13,013
+extraction, and multi-day adversarial soak testing.
+
+81
+00:08:13,802 --> 00:08:21,911
+For our research publication milestone, a complete IEEE-format manuscript draft titled Fog-IDS Phase Two is already compiled and
+
+82
+00:08:21,911 --> 00:08:27,423
+ready for refinement once physical Raspberry Pi 4 measurements are added next semester.
+
+83
+00:08:27,373 --> 00:08:37,230
+Our target submission tracks are peer-reviewed IEEE and Scopus venues such as IEEE INDICON, ICACCS, and IEEE Internet of Things
+
+84
+00:08:37,230 --> 00:08:44,448
+Journal, supported by open reproducible code, SHA-256 signed artifacts, and public live APIs.
+
+85
+00:08:44,448 --> 00:08:52,133
+You can explore the live console right now at rio-project-smart-city dot vercel dot app, or inspect the source repository on
+
+86
+00:08:52,133 --> 00:08:52,566
+GitHub.
+
+87
+00:08:52,566 --> 00:08:54,654
+Thank you for your time and attention.
+
+88
+00:08:54,654 --> 00:08:56,819
+I am happy to answer any questions.
