@@ -27,6 +27,7 @@ let phase2Cache = null;
 
 const TAB_TITLES = {
     flow: "Working Flow",
+    fleet: "Fleet & MLOps",
     stream: "Traffic Monitor",
     tier: "Tier Control (FR5)",
     inspector: "Flow Inspector & XAI",
@@ -229,6 +230,13 @@ function switchTab(tabId) {
     const titleEl = document.getElementById("current-view-title");
     if (titleEl) titleEl.innerText = TAB_TITLES[tabId] || "Fog-IDS";
 
+    if (tabId === "flow" || tabId === "architecture") {
+        // lightweight tabs
+    }
+    if (tabId === "fleet") {
+        loadFleetStatus();
+        refreshOpsDrift();
+    }
     if (tabId === "stream") {
         if (!liveThroughputChart) initLiveThroughputChart();
         if (streamTotal === 0) {
@@ -1492,6 +1500,11 @@ function showPhase2Table(key, btnEl) {
 const ENDPOINT_PAYLOADS = {
     "/health": "",
     "/api/v1/metrics": "",
+    "/api/v1/metrics/prometheus": "",
+    "/api/v1/ops/drift": "",
+    "/api/v1/fleet/status": "",
+    "/api/v1/fleet/tick": () => JSON.stringify({ scenario: "mixed" }, null, 2),
+    "/api/v1/benchmark/stress": () => JSON.stringify({ model_name: "CompactMLP", flows: 40 }, null, 2),
     "/api/v1/system/live": "",
     "/api/v1/system/live-flows": "",
     "/api/v1/firewall/rules": "",
@@ -1543,7 +1556,7 @@ async function sendConsoleApiRequest() {
 
     const t0 = performance.now();
     try {
-        const isPost = endpoint.includes("predict") || endpoint.includes("simulate-cloud-vs-fog");
+        const isPost = endpoint.includes("predict") || endpoint.includes("simulate-cloud-vs-fog") || endpoint.includes("/fleet/tick") || endpoint.includes("/benchmark/stress");
         const opts = isPost
             ? { method: "POST", headers: { "Content-Type": "application/json" }, body: payloadText }
             : { method: "GET" };
@@ -1851,6 +1864,176 @@ async function traceLiveArchFlow() {
     } finally {
         if (btn) btn.disabled = false;
     }
+}
+
+// -----------------------------------------------------------------------------
+// Tab 0B: Smart City 4-Node Fleet, MLOps Drift & Live Stress Benchmark
+// -----------------------------------------------------------------------------
+let fleetAutoTimer = null;
+
+function _renderFleetSnapshot(d) {
+    if (!d || !Array.isArray(d.nodes)) return;
+    const tot = d.totals || {};
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+    setTxt("fleet-kpi-nodes", tot.nodes_online ?? d.nodes.length);
+    setTxt("fleet-kpi-flows", tot.flows_seen ?? 0);
+    setTxt("fleet-kpi-blocked", tot.attacks_blocked ?? 0);
+    setTxt("fleet-kpi-sla", `${Number(tot.sla_compliance_pct ?? 100).toFixed(1)}%`);
+
+    const grid = document.getElementById("fleet-nodes-grid");
+    if (!grid) return;
+    grid.innerHTML = d.nodes.map(n => {
+        const tier = String(n.active_tier || "FULL");
+        const tierCls = tier === "FULL" ? "tag-green" : (tier === "REDUCED" ? "tag-blue" : "tag-orange");
+        const fwAct = String(n.last_firewall_action || "ALLOW");
+        const fwCls = fwAct === "BLOCKED" ? "tag-red" : (fwAct === "MONITOR" ? "tag-orange" : "tag-green");
+        const cpuBarColor = tier === "FULL" ? "#047857" : (tier === "REDUCED" ? "#1d4ed8" : "#b45309");
+        return `
+            <div class="card" style="background: var(--bg-surface); border-left: 3px solid ${cpuBarColor};">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                    <div>
+                        <div class="card-title">${esc(n.name)}</div>
+                        <div style="font-size:0.68rem;color:var(--ink-muted);font-family:var(--font-mono);">${esc(n.node_id)} · ${esc(n.zone)}</div>
+                    </div>
+                    <span class="status-tag ${tierCls}">${esc(tier)} · ${esc(n.model_selected)}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                    <span style="font-size:0.69rem;font-family:var(--font-mono);color:var(--ink-secondary);min-width:66px;">CPU ${Number(n.cpu_pct || 0).toFixed(0)}%</span>
+                    <div style="flex:1;height:7px;background:var(--bg-subtle);border-radius:4px;overflow:hidden;border:1px solid var(--border);">
+                        <div style="height:100%;width:${Math.min(100, Math.max(0, Number(n.cpu_pct || 0)))}%;background:${cpuBarColor};"></div>
+                    </div>
+                    <span style="font-size:0.67rem;font-family:var(--font-mono);color:var(--ink-muted);">SLA ≤${esc(n.sla_ms)} ms</span>
+                </div>
+                <div class="node-stats" style="margin-bottom:8px;">
+                    <div><span>Last Flow </span><b>${esc(n.last_flow_label)}</b></div>
+                    <div><span>Pred / GT </span><b>${esc(n.last_prediction)} / ${esc(n.last_ground_truth)}</b></div>
+                    <div><span>Conf. </span><b>${(Number(n.last_confidence || 0) * 100).toFixed(1)}%</b></div>
+                    <div><span>Latency </span><b>${fmtNum(n.last_latency_us, 0)} µs</b></div>
+                    <div><span>Seen / Blk </span><b>${esc(n.flows_seen)} / ${esc(n.attacks_blocked)}</b></div>
+                    <div><span>SLA Pass </span><b>${Number(n.sla_compliance_pct ?? 100).toFixed(1)}%</b></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:0.68rem;font-family:var(--font-mono);color:var(--ink-muted);">src: ${esc(n.src_ip)}</span>
+                    <span class="status-tag ${fwCls}">${esc(fwAct === "BLOCKED" ? `BLOCKED ${n.last_matched_rule || ""}` : fwAct)}</span>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+async function loadFleetStatus() {
+    try {
+        const res = await fetch(`${API_BASE}/api/v1/fleet/status`);
+        if (res.ok) _renderFleetSnapshot(await res.json());
+    } catch {}
+}
+
+async function runFleetTick() {
+    const scenario = document.getElementById("fleet-scenario-select")?.value || "mixed";
+    const btn = document.getElementById("fleet-tick-btn");
+    if (btn) btn.disabled = true;
+    try {
+        const res = await fetch(`${API_BASE}/api/v1/fleet/tick`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ scenario })
+        });
+        if (res.ok) {
+            _renderFleetSnapshot(await res.json());
+            refreshOpsDrift();
+        }
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+function toggleFleetAuto() {
+    const btn = document.getElementById("fleet-auto-btn");
+    if (fleetAutoTimer) {
+        clearInterval(fleetAutoTimer);
+        fleetAutoTimer = null;
+        if (btn) { btn.innerText = "Start Auto (2.5s)"; btn.className = "btn btn-secondary"; }
+    } else {
+        runFleetTick();
+        fleetAutoTimer = setInterval(runFleetTick, 2500);
+        if (btn) { btn.innerText = "Stop Auto"; btn.className = "btn btn-danger"; }
+    }
+}
+
+async function resetFleetState() {
+    if (fleetAutoTimer) toggleFleetAuto();
+    try {
+        const res = await fetch(`${API_BASE}/api/v1/fleet/reset`, { method: "POST" });
+        if (res.ok) _renderFleetSnapshot(await res.json());
+    } catch {}
+}
+
+async function refreshOpsDrift() {
+    try {
+        const res = await fetch(`${API_BASE}/api/v1/ops/drift`);
+        if (!res.ok) return;
+        const d = await res.json();
+        const tag = document.getElementById("drift-status-tag");
+        if (tag) {
+            tag.innerText = d.status || "WARMING_UP";
+            tag.className = `status-tag ${d.status === "NOMINAL" ? "tag-green" : (d.status === "DRIFT_ALERT" ? "tag-red" : (d.status === "WATCH" ? "tag-orange" : "tag-neutral"))}`;
+        }
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        setTxt("drift-psi", Number(d.psi_drift_score || 0).toFixed(3));
+        setTxt("drift-entropy", `Entropy: ${Number(d.shannon_entropy_bits || 0).toFixed(3)} bits`);
+        setTxt("drift-conf", `${(Number(d.mean_confidence || 0) * 100).toFixed(1)}%`);
+        setTxt("drift-lowconf", `Low-conf (<60%): ${d.low_confidence_count || 0}`);
+        setTxt("drift-lat-p5095", `${fmtNum(d.p50_latency_us, 0)} / ${fmtNum(d.p95_latency_us, 0)} µs`);
+        setTxt("drift-lat-p99", `p99: ${fmtNum(d.p99_latency_us, 0)} µs`);
+        setTxt("drift-samples", d.window_samples || 0);
+        setTxt("drift-reason-box", d.reason || "No drift status reported.");
+    } catch {}
+}
+
+async function runLiveStressBenchmark() {
+    const model = document.getElementById("stress-model-select")?.value || "CompactMLP";
+    const flows = parseInt(document.getElementById("stress-flows-select")?.value || "40", 10);
+    const btn = document.getElementById("stress-run-btn");
+    const note = document.getElementById("stress-note");
+    if (btn) btn.disabled = true;
+    if (note) note.innerText = `Running ${flows}-flow timed burst on ${model}...`;
+    try {
+        const res = await fetch(`${API_BASE}/api/v1/benchmark/stress`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model_name: model, flows })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || `HTTP ${res.status}`);
+        document.getElementById("stress-tput").innerText = `${fmtNum(d.throughput_flows_per_sec, 0)} /s`;
+        document.getElementById("stress-wall").innerText = `Wall time: ${Number(d.wall_time_ms).toFixed(1)} ms`;
+        document.getElementById("stress-acc").innerText = `${Number(d.accuracy_pct).toFixed(1)}%`;
+        document.getElementById("stress-matched").innerText = `Matched: ${d.ground_truth_matched}/${d.flows_executed}`;
+        document.getElementById("stress-mean").innerText = `${fmtNum(d.mean_latency_us, 0)} µs`;
+        document.getElementById("stress-p50").innerText = `p50: ${fmtNum(d.p50_latency_us, 0)} µs`;
+        document.getElementById("stress-p95").innerText = `${fmtNum(d.p95_latency_us, 0)} µs`;
+        document.getElementById("stress-model-lbl").innerText = `Model: ${d.model_used}`;
+        if (note) note.innerText = `Completed ${d.flows_executed} real CICIoT2023 flows on ${d.model_used} (${d.ground_truth_matched}/${d.flows_executed} matched, ${Number(d.throughput_flows_per_sec).toFixed(0)} flows/s).`;
+        refreshOpsDrift();
+    } catch (e) {
+        if (note) note.innerText = `Stress benchmark failed: ${e.message}`;
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+async function exportEvidenceBundle() {
+    const paths = ["/health", "/api/v1/metrics", "/api/v1/ops/drift", "/api/v1/fleet/status", "/api/v1/firewall/rules", "/api/v1/alerts?limit=25"];
+    const bundle = { generated_at: new Date().toISOString(), origin: window.location.origin || "local" };
+    await Promise.all(paths.map(async p => {
+        try {
+            const r = await fetch(`${API_BASE}${p}`);
+            bundle[p] = r.ok ? await r.json() : { error: r.status };
+        } catch (e) {
+            bundle[p] = { error: e.message };
+        }
+    }));
+    _downloadText(JSON.stringify(bundle, null, 2), `fogids_evidence_bundle_${Date.now()}.json`, "application/json");
 }
 
 // -----------------------------------------------------------------------------

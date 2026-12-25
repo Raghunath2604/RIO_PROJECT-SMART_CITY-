@@ -5,7 +5,7 @@ echo ===========================================================================
 echo  FOG-IDS: ONE-CLICK LOCAL DEMO LAUNCHER
 echo  Includes all 12 Phase-1 models (Binary/8-Class/34-Class), RandomForest,
 echo  all 4 Phase-2 models, live psutil socket/fog simulation, enforced ACL API,
-echo  and 9-tab web console (Working Flow + Phase-1 + Phase-2 + APNG).
+echo  and 10-tab web console (Working Flow + Fleet/MLOps + Phase-1/2 + APNG).
 echo ============================================================================
 echo.
 python cli.py audit

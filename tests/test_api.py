@@ -116,7 +116,7 @@ def test_analyze_csv_endpoint():
 def test_health_version_and_live_sockets():
     res = client.get("/health")
     assert res.status_code == 200
-    assert res.json()["version"] == "2.0.1"
+    assert res.json()["version"] == "2.1.0"
 
     sock_res = client.get("/api/v1/system/live-flows?limit=5")
     assert sock_res.status_code == 200

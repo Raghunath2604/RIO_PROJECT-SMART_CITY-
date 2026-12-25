@@ -15,13 +15,16 @@
 - **Author:** Raghunatha Reddy G R (SRN: R23EA094)  
 - **Affiliation:** Center for Emerging Computing Technologies (CECT), REVA University, Bengaluru, India  
 - **Faculty Supervisor:** Dr. Supreeth S  
-- **Live Production Web Console (9-tab Working Flow + Phase-1 + Phase-2):** [https://rio-project-smart-city.vercel.app/](https://rio-project-smart-city.vercel.app/)  
+- **Live Production Web Console (10-tab Working Flow + Fleet/MLOps + Phase-1 + Phase-2):** [https://rio-project-smart-city.vercel.app/](https://rio-project-smart-city.vercel.app/)  
 - **Live OpenAPI Documentation:** [https://rio-project-smart-city.vercel.app/docs](https://rio-project-smart-city.vercel.app/docs)  
+- **Prometheus Scrape Endpoint:** [https://rio-project-smart-city.vercel.app/api/v1/metrics/prometheus](https://rio-project-smart-city.vercel.app/api/v1/metrics/prometheus) (`deploy/prometheus.yml`)
 - **One-Click Full Local Runtime (12 Models + Live `psutil` Sockets + Fog Sim):** run `START_DEMO.bat` (`http://127.0.0.1:8000`)  
 - **Interactive Cloud Demonstration:** [Open in Google Colab](https://colab.research.google.com/github/Raghunath2604/RIO_PROJECT-SMART_CITY-/blob/main/notebooks/Fog_IDS_Walkthrough.ipynb)
 
-### Key Live Capabilities (Phase-1 & Phase-2)
+### Key Live Capabilities (Phase-1, Phase-2 & Production MLOps)
 - **Default `Working Flow` tab:** 6-stage interactive pipeline runner executing real backend calls across ingestion, FR5 hysteresis (with `88% -> 72%` deadband hold priming), ML inference, local XAI, Phase-2 SOC policy thresholds (`tau = 0.35 / 0.70 / 0.80`), and 256 MB Fog-vs-Cloud comparison (`37.53x` faster mean latency, `119.7x` lower energy/1k flows).
+- **`Fleet & MLOps` Command Center:** 4-node Smart City fog gateway fleet (`POST /api/v1/fleet/tick`) with independent FR5 state machines, real CICIoT2023 flows, SLA tracking, live rolling-window drift/entropy/p50-p95-p99 guard (`GET /api/v1/ops/drift`), live timed burst stress benchmark (`POST /api/v1/benchmark/stress`), Prometheus `0.0.4` export, and one-click Evidence Bundle JSON download.
+- **Optional Production API Key Auth:** Set `FOGIDS_API_KEY` env var to enforce constant-time `X-API-Key` authentication on mutating ACL and fleet-reset endpoints (open demo mode when unset).
 - **Live Software Firewall ACL API (`/api/v1/firewall/rules`):** Add/remove/reset IP/CIDR or vector rules enforced directly inside `/api/v1/predict` and `/api/v1/predict/adaptive` (`BLOCKED` / `MONITOR` / `ALLOW` + `matched_rule_id`), plus iptables/Suricata draft export.
 - **Custom Flow Inspector:** Test built-in calibrated presets, tweak sliders, or paste arbitrary JSON objects / 46-value CSV rows with optional `src_ip` ACL checks.
 - **Live Host Socket Scan (`/api/v1/system/live-flows`):** Local `START_DEMO.bat` / `cli.py serve` classifies active OS TCP/UDP sockets via `psutil` without requiring Npcap (wire-level L2 TCP flags/IAT still require Npcap + `scapy`).

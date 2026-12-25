@@ -60,7 +60,7 @@ def test_vercel_health_reports_version_and_models():
     d = res.json()
     assert d["status"] == "HEALTHY"
     assert d["ml_models_loaded"] == 6
-    assert d["version"] == "2.0.1"
+    assert d["version"] == "2.1.0"
     assert d["bundle_version"] == "2.0.0"
 
 

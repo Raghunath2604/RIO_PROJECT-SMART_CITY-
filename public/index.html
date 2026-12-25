@@ -34,6 +34,10 @@
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="2.5"/><circle cx="12" cy="5" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="12" cy="19" r="2.5"/><line x1="7.2" y1="10.2" x2="10.2" y2="7.2"/><line x1="13.8" y1="7.2" x2="16.8" y2="10.2"/><line x1="16.8" y1="13.8" x2="13.8" y2="16.8"/><line x1="10.2" y1="16.8" x2="7.2" y2="13.8"/></svg>
                     <span>Working Flow</span>
                 </button>
+                <button class="nav-item" onclick="switchTab('fleet')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    <span>Fleet &amp; MLOps</span>
+                </button>
 
                 <div class="sidebar-section-title" style="margin-top: 10px;">Phase-1 · Real-Time IDS</div>
                 <button class="nav-item" onclick="switchTab('stream')">
@@ -280,6 +284,103 @@
   "status": "ready",
   "instruction": "Choose a scenario above and click 'Run End-to-End Flow' to execute real Phase-1 and Phase-2 API calls."
 }</pre>
+                </div>
+            </section>
+
+            <!-- TAB 0B: FLEET & MLOPS COMMAND CENTER -->
+            <section id="tab-fleet" class="tab-panel">
+                <div class="panel" style="margin-bottom: 14px;">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Smart City 4-Node Fog Gateway Fleet</h2>
+                            <p class="panel-sub">Dispatches real CICIoT2023 flows across 4 heterogeneous nodes with independent FR5 hysteresis, live ML inference, and enforced ACL checks</p>
+                        </div>
+                        <div class="panel-actions">
+                            <select id="fleet-scenario-select" class="form-input" style="width: auto; min-width: 175px;">
+                                <option value="mixed">Mixed Urban Load (26/58/88/72%)</option>
+                                <option value="ddos_surge">DDoS Surge (All ≥82% CPU)</option>
+                                <option value="recovery_hold">Recovery Hold (88→72% Deadband)</option>
+                                <option value="nominal">Nominal Load (All &lt;35% CPU)</option>
+                            </select>
+                            <button id="fleet-tick-btn" class="btn btn-primary" onclick="runFleetTick()">Run Fleet Tick</button>
+                            <button id="fleet-auto-btn" class="btn btn-secondary" onclick="toggleFleetAuto()">Start Auto (2.5s)</button>
+                            <button class="btn btn-outline" onclick="resetFleetState()">Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid kpi-grid-4" style="margin-bottom: 12px;">
+                        <div class="kpi-card"><div class="kpi-title">Nodes Online</div><div class="kpi-val text-green" id="fleet-kpi-nodes">4</div><div class="kpi-sub">Independent FR5 state</div></div>
+                        <div class="kpi-card"><div class="kpi-title">Fleet Flows Seen</div><div class="kpi-val" id="fleet-kpi-flows">0</div><div class="kpi-sub">Real CICIoT2023 rows</div></div>
+                        <div class="kpi-card"><div class="kpi-title">Attacks Blocked</div><div class="kpi-val text-red" id="fleet-kpi-blocked">0</div><div class="kpi-sub">Live software ACL</div></div>
+                        <div class="kpi-card"><div class="kpi-title">SLA Compliance</div><div class="kpi-val text-blue" id="fleet-kpi-sla">100.0%</div><div class="kpi-sub">Within node ms budget</div></div>
+                    </div>
+
+                    <div class="grid-2" id="fleet-nodes-grid">
+                        <div class="card"><div class="card-title">Loading 4-node Smart City fog fleet...</div></div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Live MLOps Drift &amp; Calibration Guard</h2>
+                                <p class="panel-sub">Rolling window (last 200 live inferences) · PSI drift, Shannon entropy &amp; tail latency</p>
+                            </div>
+                            <span class="status-tag tag-neutral" id="drift-status-tag">WARMING_UP</span>
+                        </div>
+                        <div class="kpi-grid kpi-grid-2" style="margin-bottom: 10px;">
+                            <div class="kpi-card"><div class="kpi-title">PSI Drift Score</div><div class="kpi-val" id="drift-psi">0.000</div><div class="kpi-sub" id="drift-entropy">Entropy: 0.000 bits</div></div>
+                            <div class="kpi-card"><div class="kpi-title">Mean Confidence</div><div class="kpi-val text-green" id="drift-conf">0.0%</div><div class="kpi-sub" id="drift-lowconf">Low-conf (&lt;60%): 0</div></div>
+                            <div class="kpi-card"><div class="kpi-title">Latency p50 / p95</div><div class="kpi-val" id="drift-lat-p5095" style="font-size: 1.02rem;">0 / 0 µs</div><div class="kpi-sub" id="drift-lat-p99">p99: 0 µs</div></div>
+                            <div class="kpi-card"><div class="kpi-title">Window Samples</div><div class="kpi-val" id="drift-samples">0</div><div class="kpi-sub">Target ≥ 16 for verdict</div></div>
+                        </div>
+                        <div class="inline-note" id="drift-reason-box" style="display: block; background: var(--bg-subtle); border-color: var(--border); color: var(--ink-secondary); margin-bottom: 12px;">
+                            Run traffic or click <b>Run Fleet Tick</b> to populate live drift and latency percentiles.
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-sm btn-secondary" onclick="refreshOpsDrift()">Refresh Drift</button>
+                            <a href="/api/v1/metrics/prometheus" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary">Prometheus /metrics</a>
+                            <button class="btn btn-sm btn-primary" onclick="exportEvidenceBundle()">Export Evidence Bundle (JSON)</button>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Live Burst Stress Benchmark</h2>
+                                <p class="panel-sub">Executes a real timed burst against stratified CICIoT2023 test rows on this runtime</p>
+                            </div>
+                        </div>
+                        <div class="controls-grid" style="grid-template-columns: 1fr 0.7fr auto; gap: 8px; align-items: end; margin-bottom: 12px;">
+                            <div class="control-group">
+                                <label for="stress-model-select">Model</label>
+                                <select id="stress-model-select" class="form-input">
+                                    <option value="CompactMLP">CompactMLP (Reduced)</option>
+                                    <option value="LightGBM">LightGBM (Full)</option>
+                                    <option value="LogReg">LogReg (Minimal)</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label for="stress-flows-select">Burst Size</label>
+                                <select id="stress-flows-select" class="form-input">
+                                    <option value="20">20 flows</option>
+                                    <option value="40" selected>40 flows</option>
+                                    <option value="80">80 flows</option>
+                                </select>
+                            </div>
+                            <button id="stress-run-btn" class="btn btn-primary" onclick="runLiveStressBenchmark()">Run Burst</button>
+                        </div>
+                        <div class="kpi-grid kpi-grid-2" style="margin-bottom: 10px;">
+                            <div class="kpi-card"><div class="kpi-title">Throughput</div><div class="kpi-val text-blue" id="stress-tput">—</div><div class="kpi-sub" id="stress-wall">Wall time: —</div></div>
+                            <div class="kpi-card"><div class="kpi-title">Accuracy vs GT</div><div class="kpi-val text-green" id="stress-acc">—</div><div class="kpi-sub" id="stress-matched">Matched: —</div></div>
+                            <div class="kpi-card"><div class="kpi-title">Mean Latency</div><div class="kpi-val" id="stress-mean">—</div><div class="kpi-sub" id="stress-p50">p50: —</div></div>
+                            <div class="kpi-card"><div class="kpi-title">Tail p95</div><div class="kpi-val" id="stress-p95">—</div><div class="kpi-sub" id="stress-model-lbl">Model: —</div></div>
+                        </div>
+                        <div class="inline-note" id="stress-note" style="display: block; background: var(--bg-subtle); border-color: var(--border); color: var(--ink-secondary);">
+                            Measures real inference wall-time, throughput, and ground-truth accuracy live on the active backend.
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -921,6 +1022,11 @@
                                 <select id="api-test-endpoint" class="form-input" onchange="updateApiConsolePayload(this.value)">
                                     <option value="/health">GET /health</option>
                                     <option value="/api/v1/metrics">GET /api/v1/metrics</option>
+                                    <option value="/api/v1/metrics/prometheus">GET /api/v1/metrics/prometheus</option>
+                                    <option value="/api/v1/ops/drift">GET /api/v1/ops/drift</option>
+                                    <option value="/api/v1/fleet/status">GET /api/v1/fleet/status</option>
+                                    <option value="/api/v1/fleet/tick">POST /api/v1/fleet/tick</option>
+                                    <option value="/api/v1/benchmark/stress">POST /api/v1/benchmark/stress</option>
                                     <option value="/api/v1/system/live">GET /api/v1/system/live</option>
                                     <option value="/api/v1/system/live-flows">GET /api/v1/system/live-flows</option>
                                     <option value="/api/v1/firewall/rules">GET /api/v1/firewall/rules</option>

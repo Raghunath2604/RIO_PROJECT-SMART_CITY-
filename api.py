@@ -22,7 +22,8 @@ from typing import Dict, Any, List, Optional, Tuple, Union
 from pydantic import BaseModel, Field
 from fastapi import FastAPI, HTTPException, UploadFile, File, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+import sys
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.schema import FEATURES, CATEGORIES_8, LABELS_34, FINE_TO_CATEGORY
@@ -32,10 +33,21 @@ from src.tier_switcher import DynamicTierSwitcher
 from src.explain import explain_prediction
 from src.security_logger import SecurityEventLogger
 
+_ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+_API_SUBDIR = os.path.join(_ROOT_DIR, "api")
+if _API_SUBDIR not in sys.path:
+    sys.path.insert(0, _API_SUBDIR)
+from ops_runtime import (  # noqa: E402
+    DriftMonitor,
+    FleetState,
+    format_prometheus_metrics,
+    verify_optional_api_key,
+)
+
 app = FastAPI(
     title="Fog-IDS Production API",
     description="High-Throughput Lightweight Intrusion Detection API for Fog Nodes & Smart Cities",
-    version="2.0.1",
+    version="2.1.0",
     docs_url="/docs",
     redoc_url="/redoc"
 )
@@ -46,7 +58,7 @@ app.add_middleware(
     allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "Accept", "X-Request-ID"],
+    allow_headers=["Content-Type", "Accept", "X-Request-ID", "X-API-Key"],
     expose_headers=["X-Request-ID", "X-Process-Time-Ms"],
 )
 
@@ -77,6 +89,32 @@ _DEFAULT_FW_RULES = [
 _FW_LOCK = threading.Lock()
 _FW_RULES: List[Dict[str, Any]] = [dict(r) for r in _DEFAULT_FW_RULES]
 _FW_SEQ = 2001
+_DRIFT = DriftMonitor(window_size=200)
+_FLEET = FleetState()
+_SAMPLE_CACHE_LOCK = threading.Lock()
+_SAMPLE_FLOWS_CACHE: List[Dict[str, Any]] = []
+
+
+def _load_sample_flows_cached() -> List[Dict[str, Any]]:
+    with _SAMPLE_CACHE_LOCK:
+        if _SAMPLE_FLOWS_CACHE:
+            return _SAMPLE_FLOWS_CACHE
+        sp = os.path.join(_ROOT_DIR, "datasets", "sample_test.csv")
+        if not os.path.exists(sp):
+            return []
+        df = pd.read_csv(sp, nrows=200)
+        for idx, row in df.iterrows():
+            _SAMPLE_FLOWS_CACHE.append({
+                "index": int(idx) + 1,
+                "ground_truth_8": str(row.get("label_8", "")),
+                "features": {f: float(row[f]) if pd.notna(row.get(f)) else 0.0 for f in FEATURES},
+            })
+        return _SAMPLE_FLOWS_CACHE
+
+
+def _require_optional_key(request: Request) -> None:
+    if not verify_optional_api_key(request.headers.get("x-api-key")):
+        raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key header.")
 
 
 def _match_firewall_rule(src_ip: Optional[str], category: str) -> Tuple[str, Optional[str]]:
@@ -620,9 +658,10 @@ def list_firewall_rules():
 
 
 @app.post("/api/v1/firewall/rules", tags=["Firewall"])
-def add_firewall_rule(req: FirewallRuleRequest):
+def add_firewall_rule(req: FirewallRuleRequest, request: Request):
     """Adds a validated software ACL rule enforced immediately on /predict and /predict/adaptive."""
     global _FW_SEQ
+    _require_optional_key(request)
     cidr = _validate_cidr(req.ip)
     action = str(req.action).upper()
     if action not in _VALID_FW_ACTIONS:
@@ -644,8 +683,9 @@ def add_firewall_rule(req: FirewallRuleRequest):
 
 
 @app.delete("/api/v1/firewall/rules/{rule_id}", tags=["Firewall"])
-def delete_firewall_rule(rule_id: str):
+def delete_firewall_rule(rule_id: str, request: Request):
     """Removes a software ACL rule by ID."""
+    _require_optional_key(request)
     with _FW_LOCK:
         before = len(_FW_RULES)
         _FW_RULES[:] = [r for r in _FW_RULES if r.get("id") != rule_id]
@@ -655,11 +695,111 @@ def delete_firewall_rule(rule_id: str):
 
 
 @app.post("/api/v1/firewall/rules/reset", tags=["Firewall"])
-def reset_firewall_rules():
+def reset_firewall_rules(request: Request):
     """Restores baseline software ACL policy templates."""
+    _require_optional_key(request)
     with _FW_LOCK:
         _FW_RULES[:] = [dict(r) for r in _DEFAULT_FW_RULES]
     return {"success": True, "count": len(_FW_RULES), "rules": [dict(r) for r in _FW_RULES]}
+
+
+@app.get("/api/v1/metrics/prometheus", tags=["Observability"], response_class=PlainTextResponse)
+def get_prometheus_metrics():
+    """Exports standard Prometheus 0.0.4 scrape metrics."""
+    with _METRICS_LOCK:
+        snap = dict(_METRICS)
+    text = format_prometheus_metrics(
+        metrics_snap=snap,
+        active_tier=tier_switcher.current_tier,
+        models_loaded=len(registry.list_available_models()),
+        uptime_s=time.time() - _START_TIME,
+        drift_snap=_DRIFT.snapshot(),
+        fleet_snap=_FLEET.snapshot(),
+    )
+    return PlainTextResponse(text, media_type="text/plain; version=0.0.4")
+
+
+@app.get("/api/v1/ops/drift", tags=["Observability"])
+def get_drift_status():
+    """Returns rolling-window latency percentiles, confidence calibration, entropy, and PSI drift status."""
+    return {"success": True, **_DRIFT.snapshot()}
+
+
+@app.get("/api/v1/fleet/status", tags=["Fleet"])
+def get_fleet_status():
+    """Returns current 4-node Smart City fog gateway fleet state."""
+    return _FLEET.snapshot()
+
+
+@app.post("/api/v1/fleet/tick", tags=["Fleet"])
+def tick_fleet(req: Optional[Dict[str, Any]] = None):
+    """Dispatches 4 real CICIoT2023 flows across the 4-node fleet with independent FR5 + live ML + ACL."""
+    scenario = str((req or {}).get("scenario", "mixed"))
+    if scenario not in ("mixed", "ddos_surge", "recovery_hold", "nominal"):
+        raise HTTPException(status_code=400, detail="Invalid scenario. Choose: mixed, ddos_surge, recovery_hold, nominal.")
+    samples = _load_sample_flows_cached()
+    if not samples:
+        raise HTTPException(status_code=404, detail="sample_test.csv not available.")
+
+    def _pred(feat: Dict[str, Any], model_name: str) -> Dict[str, Any]:
+        r = inference_engine.predict_sample(feat, model_name=model_name, task="8class")
+        _record_prediction(r["category"])
+        return r
+
+    return _FLEET.tick(
+        sample_flows=samples,
+        predict_fn=_pred,
+        acl_fn=_match_firewall_rule,
+        scenario=scenario,
+        on_event=_DRIFT.record,
+    )
+
+
+@app.post("/api/v1/fleet/reset", tags=["Fleet"])
+def reset_fleet(request: Request):
+    """Resets fleet counters and re-primes FR5 node states."""
+    _require_optional_key(request)
+    _FLEET.reset()
+    return _FLEET.snapshot()
+
+
+@app.post("/api/v1/benchmark/stress", tags=["Observability"])
+def run_stress_benchmark(req: Optional[Dict[str, Any]] = None):
+    """Executes a real timed burst against stratified CICIoT2023 test flows."""
+    model_name = str((req or {}).get("model_name", "CompactMLP"))
+    _validate_model_task(model_name, "8class")
+    n_flows = max(5, min(100, int((req or {}).get("flows", 40))))
+    samples = _load_sample_flows_cached()
+    if not samples:
+        raise HTTPException(status_code=404, detail="sample_test.csv not available.")
+
+    lats: List[float] = []
+    matched = 0
+    t_wall0 = time.perf_counter()
+    for i in range(n_flows):
+        row = samples[i % len(samples)]
+        r = inference_engine.predict_sample(row["features"], model_name=model_name, task="8class")
+        lats.append(float(r["latency_us"]))
+        _record_prediction(r["category"])
+        _DRIFT.record(r["category"], float(r["confidence"]), float(r["latency_us"]))
+        if str(r["category"]).lower() == str(row["ground_truth_8"]).lower():
+            matched += 1
+    wall_ms = (time.perf_counter() - t_wall0) * 1000.0
+    sl = sorted(lats)
+    p50 = sl[int((len(sl) - 1) * 0.50)]
+    p95 = sl[int((len(sl) - 1) * 0.95)]
+    return {
+        "success": True,
+        "model_used": model_name,
+        "flows_executed": n_flows,
+        "ground_truth_matched": matched,
+        "accuracy_pct": round(100.0 * matched / n_flows, 2),
+        "wall_time_ms": round(wall_ms, 2),
+        "throughput_flows_per_sec": round(n_flows / max(0.001, wall_ms / 1000.0), 1),
+        "mean_latency_us": round(sum(sl) / n_flows, 1),
+        "p50_latency_us": round(p50, 1),
+        "p95_latency_us": round(p95, 1),
+    }
 
 
 @app.get("/api/v1/metrics", tags=["System"])
@@ -697,6 +837,7 @@ def predict_single_flow(req: FlowFeatures):
             feat_dict = {f: float(req.features[i]) if i < len(req.features) else 0.0 for i, f in enumerate(FEATURES)}
         res = inference_engine.predict_sample(feat_dict, model_name=req.model_name, task=req.task)
         _record_prediction(res["category"])
+        _DRIFT.record(res["category"], float(res["confidence"]), float(res["latency_us"]))
         fw_action, matched_rule_id = _match_firewall_rule(req.src_ip, res["category"])
 
         explanation = None
@@ -779,6 +920,7 @@ def predict_adaptive_flow(req: AdaptiveFlowRequest):
                 probs_map = {str(c): round(float(p), 4) for c, p in zip(b["label_encoder"].classes_, row_p)}
             except Exception:
                 probs_map = None
+        _DRIFT.record(pred_label, conf, float(res["latency_us"]))
 
         explanation = None
         if req.include_explanation:
