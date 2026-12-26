@@ -1,15 +1,13 @@
 # Fog-IDS: Resource-Aware Multi-Class Intrusion Detection for Fog Computing Nodes in Smart City IoT
 
 [![CI/CD Pipeline](https://github.com/Raghunath2604/RIO_PROJECT-SMART_CITY-/actions/workflows/ci.yml/badge.svg)](https://github.com/Raghunath2604/RIO_PROJECT-SMART_CITY-/actions)
-[![Vercel Production](https://img.shields.io/badge/Vercel-Live%20Production-22c55e.svg)](https://rio-project-smart-city.vercel.app/)
+[![Vercel Production](https://img.shields.io/badge/Vercel-Live%20Production-166534.svg?style=flat)](https://rio-project-smart-city.vercel.app/)
+[![Walkthrough Video](https://img.shields.io/badge/Walkthrough%20Video-11%3A51%20HD%20Captioned-0047b3.svg?style=flat)](docs/Fog_IDS_Complete_Project_Video.mp4)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Raghunath2604/RIO_PROJECT-SMART_CITY-/blob/main/notebooks/Fog_IDS_Walkthrough.ipynb)
-[![Python Version](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-22c55e.svg)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Production%20Microservice-22c55e.svg)](https://fastapi.tiangolo.com)
-[![Streamlit](https://img.shields.io/badge/Streamlit-SOC%20Console-22c55e.svg)](https://streamlit.io)
-[![Test Suite](https://img.shields.io/badge/Tests-80%2F80%20Passing-22c55e.svg)](tests/)
-[![Dataset](https://img.shields.io/badge/Dataset-CICIoT2023%20(Real)-ffffff.svg)](https://www.unb.ca/cic/datasets/iot-dataset-2023.html)
-[![Code Style](https://img.shields.io/badge/Code%20Style-Black-050507.svg)](https://github.com/psf/black)
-[![License](https://img.shields.io/badge/License-MIT-ffffff.svg)](LICENSE)
+[![Python Version](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-0047b3.svg?style=flat)](https://python.org)
+[![Test Suite](https://img.shields.io/badge/Tests-80%2F80%20Passing-166534.svg?style=flat)](tests/)
+[![Datasets](https://img.shields.io/badge/Datasets-CICIoT2023%20%2B%20UNSW--NB15-3a404a.svg?style=flat)](results/PHASE2_REPORT.md)
+[![License](https://img.shields.io/badge/License-MIT-3a404a.svg?style=flat)](LICENSE)
 
 **Academic Research & Production Appliance**  
 - **Author:** Raghunatha Reddy G R (SRN: R23EA094)  
@@ -29,7 +27,38 @@
 - **Custom Flow Inspector:** Test built-in calibrated presets, tweak sliders, or paste arbitrary JSON objects / 46-value CSV rows with optional `src_ip` ACL checks.
 - **Live Host Socket Scan (`/api/v1/system/live-flows`):** Local `START_DEMO.bat` / `cli.py serve` classifies active OS TCP/UDP sockets via `psutil` without requiring Npcap (wire-level L2 TCP flags/IAT still require Npcap + `scapy`).
 - **Advanced Phase-2 Suite (`results/PHASE2_REPORT.md`):** 11 live empirical tables across UNSW-NB15 & CICIoT2023 including DP-FedAvg + pairwise Secure Aggregation (`<= 2.00e-15` reconstruction error), L-infinity continuous-feature adversarial robustness, hardware-cost weighted Top-12 feature selection (`-39.9%` cost at `alpha=0.50`), 5-seed 95% CIs, 10,000-flow FR5 soak endurance (`+0.05 MB` steady-state RSS delta, 3 switches), and zero-dependency C99 TinyML header export (`models/phase2/ciciot_mlp_int8.h`, `5,664 B` raw params, `SHA-256` verified).
-- **Dynamic Animated Architecture (`assets/architecture.png`):** 20-frame `1280x720` APNG (727 KB) looping all 4 FR5 operational states across Phase-1 & Phase-2, paired with an interactive SVG node tracer on the `Architecture` tab.
+- **Dynamic Animated Architecture (`assets/architecture.png`):** 20-frame `1280x720` APNG (`770 KB`) looping all 4 FR5 operational states across Phase-1 & Phase-2, paired with an interactive SVG node tracer on the `Architecture` tab.
+
+---
+
+## Complete Walkthrough Video (Phase-1 & Phase-2 · 11:51 HD)
+
+[![Watch Complete Fog-IDS Walkthrough Video (11:51, 720p H.264, Captioned)](assets/complete_video_poster.png)](docs/Fog_IDS_Complete_Project_Video.mp4)
+
+> **Format:** `1280×720` H.264 (`24 fps`), `48 kHz` stereo AAC (`192 kbps`, `en-US-AndrewNeural` narration), burned-in 2-line captions, `23.2 MB`  
+> **Direct Links:** [Watch / View MP4](docs/Fog_IDS_Complete_Project_Video.mp4) · [Raw Download](https://github.com/Raghunath2604/RIO_PROJECT-SMART_CITY-/raw/main/docs/Fog_IDS_Complete_Project_Video.mp4) · [Subtitles (`.srt`, 113 cues)](docs/Fog_IDS_Complete_Project_Video.srt) · [Video Generator Script](scripts/build_complete_project_video.py)
+
+<details>
+<summary><b>Video Chapters (14 Scenes · 00:00 – 11:51)</b></summary>
+
+| Timestamp | Scene | Topic Covered |
+| :---: | :--- | :--- |
+| `00:00` | Overview | Title, author, SDG 9 & SDG 7 alignment, verified `80/80` pytest & `28/28` live audit |
+| `00:43` | Problem Statement | Cloud WAN latency (`>150 ms`), fog RAM/CPU exhaustion, rare-class starvation |
+| `01:20` | Datasets & Pipeline | `CICIoT2023` (`277,369` flows) + `UNSW-NB15` (`82,332` test flows), anti-leakage splits |
+| `02:10` | Dynamic Architecture | Live 20-frame APNG playback cycling `28% FULL → 58% REDUCED → 88% MINIMAL → 72% HOLD` |
+| `02:55` | Phase-1 Benchmarks | Binary/8/34-class results, rare recall recovery, `N=1` latency (`RF 33.8 ms` vs `MLP 132.1 µs`) |
+| `03:47` | FR5 & Hardening | Hysteresis policy, local Top-5 XAI, SHA-256 manifest gate, ACLs, Prometheus, dual runtime |
+| `04:32` | Live Demo (1/3) | `Working Flow` 6-stage execution & `Fleet & MLOps` 4-gateway command center |
+| `05:28` | Live Demo (2/3) | `Traffic Monitor`, `Tier Control (FR5)` sweep & `Flow Inspector` with XAI |
+| `06:10` | Live Demo (3/3) | `CSV Forensics` multipart scan, `Firewall & SIEM` exports & interactive SVG `Architecture` |
+| `06:41` | Phase-2 Core | Fog vs. Cloud (`37.53×` / `119.7×`), `42→15` ablation, INT8+30% pruning (`11.1 KB`), Fed-GBDT |
+| `07:42` | Privacy & Robustness | DP-FedAvg + SecAgg (`≤2.00e-15` err), `L∞` continuous evasion & feature-squeezing findings |
+| `08:55` | Endurance & Stability | `10,000`-flow soak (`+0.05 MB` RSS delta), HW-cost Top-12 (`-39.9%` cost), 5-seed 95% CIs |
+| `10:04` | TinyML & Scope | `ciciot_mlp_int8.h` (`5,664 B` raw params, SHA-256 parity) & physical-hardware follow-ups |
+| `11:00` | Verification & Closing | `80/80` tests, `28/28` live checks, IEEE manuscript draft, GitHub & Vercel links |
+
+</details>
 
 ---
 
@@ -187,9 +216,11 @@ Complete technical specifications, production runbooks, and research analyses ar
 ```
 RIO_PROJECT-SMART_CITY-/
 ├── .github/workflows/ci.yml       # Continuous Integration & Automated Test Suite
-├── api.py                         # Production FastAPI REST microservice
-├── app.py                         # Streamlit SOC command center dashboard
-├── cli.py                         # Production CLI (serve, dashboard, predict, stream, audit)
+├── .gitattributes                 # Pins LF line endings for ciciot_mlp_int8.h binary SHA-256
+├── START_DEMO.bat                 # One-click Windows local demo launcher (12 models + psutil)
+├── api.py                         # Production FastAPI REST microservice (full local runtime)
+├── app.py                         # Streamlit SOC command center dashboard (13 tabs)
+├── cli.py                         # Production CLI (serve, dashboard, predict, stream, audit, simulate-fog)
 ├── run_pipeline.py                # Multi-stage ML pipeline orchestrator
 ├── run_production_demo.py         # Automated 6-step end-to-end verification demo
 ├── verify_all_live.py             # Full-stack sanity & health audit suite
@@ -208,17 +239,22 @@ RIO_PROJECT-SMART_CITY-/
 │   ├── index.py                   # Edge entrypoint with fallback resilience
 │   └── requirements.txt           # Serverless edge dependencies
 │
-├── assets/                        # Presentation & Architectural Assets
-│   └── architecture.png           # Publication-quality system architecture visual (4K)
+├── assets/                        # Presentation, Video & Architectural Assets
+│   ├── architecture.png           # Animated 20-frame APNG architecture diagram (1280×720, 770 KB)
+│   ├── complete_video_poster.png  # Complete walkthrough video poster thumbnail (1280×720)
+│   ├── sdg9_and_sdg7.png          # UN SDG 9 & SDG 7 alignment badge
+│   └── images/                    # 6 real-world smart-city field deployment photos (JPEG)
 │
 ├── datasets/                      # Evaluation Datasets
 │   └── sample_test.csv            # Real CICIoT2023 sample test flows (46 features)
 │
-├── docs/                          # Comprehensive Documentation Hub (9 Docs)
+├── docs/                          # Documentation Hub & Complete Video
+│   ├── Fog_IDS_Complete_Project_Video.mp4 # Complete Phase-1 & Phase-2 walkthrough (11:51, 720p)
+│   ├── Fog_IDS_Complete_Project_Video.srt # Sentence-synced subtitles (113 cues)
 │   ├── PRD.md                     # Product Requirements Document
 │   ├── TRD.md                     # Technical Requirements Document
 │   ├── RUNBOOK.md                 # Operations & Incident Runbook
-│   ├── UIUX_FLOW.md               # Cyber Theme & Design System Spec
+│   ├── UIUX_FLOW.md               # Design System Specification
 │   ├── APP_FLOW.md                # Telemetry & Flow Routing Guide
 │   ├── COMPLETE_PROJECT_GUIDE.md  # Comprehensive Engineering Guide
 │   ├── PRESENTATION_GUIDE.md      # Stakeholder Presentation Script
@@ -228,20 +264,20 @@ RIO_PROJECT-SMART_CITY-/
 ├── notebooks/                     # Interactive Jupyter & Colab Walkthroughs
 │   └── Fog_IDS_Walkthrough.ipynb  # Zero-setup interactive cloud demonstration
 │
-├── models/                        # Versioned Model Artifacts (12 Models)
+├── models/                        # Versioned Model Artifacts (12 Phase-1 + Phase-2 + TinyML)
 │   ├── CompactMLP_*.joblib        # Reduced-tier neural estimators
 │   ├── LightGBM_*.joblib          # Full-tier gradient boosted trees
 │   ├── LogReg_*.joblib            # Minimal-tier linear classifiers
 │   ├── RandomForest_*.joblib      # Reference baseline models
 │   ├── manifest.json              # SHA-256 checksums & model parameters
-│   └── model_loader.py            # Checksum verification & model loader
+│   ├── model_loader.py            # Checksum verification & model loader
+│   └── phase2/                    # Compressed Phase-2 bundles, firewall_policy.json & ciciot_mlp_int8.h
 │
 ├── public/                        # Static Web Console (Pure HTML/CSS/JS)
-│   ├── index.html                 # 8-tab SOC operational interface & architecture viewer
-│   ├── style.css                  # Light neutral-slate engineering console styles (projector-safe)
+│   ├── index.html                 # 10-tab SOC operational interface & architecture viewer
+│   ├── style.css                  # Editorial institutional styles (Source Serif 4 / Libre Franklin / Inconsolata)
 │   ├── app.js                     # Real-time telemetry engine & API client
-│   └── assets/                    # Static Web Assets
-│       └── architecture.png       # Web-accessible architecture diagram
+│   └── assets/                    # Static web APNG, photos & 6 Phase-2 empirical figures
 │
 ├── results/                       # Reproducible Benchmark Artifacts
 │   ├── REPORT.md                  # Complete empirical benchmark report
@@ -267,12 +303,16 @@ RIO_PROJECT-SMART_CITY-/
 │   ├── train_eval.py              # Cost-sensitive training & evaluation
 │   └── profile_model.py           # Streaming single-row latency profiler
 │
-└── tests/                         # Automated Test Suites (66/66 Passing)
+└── tests/                         # Automated Test Suites (80/80 Passing)
     ├── conftest.py                # Path resolution fixtures
     ├── test_api.py                # FastAPI REST microservice integration tests
     ├── test_cli_stream.py         # Streaming packet generator & CLI tests
+    ├── test_fleet_mlops.py        # 4-node fleet, PSI drift, stress & Prometheus tests
     ├── test_fr5_hysteresis.py     # FR5 hysteresis & dwell-time unit tests
     ├── test_model_loader.py       # SHA-256 artifact integrity unit tests
+    ├── test_phase2.py             # Quantization, federated, threshold & fog sim tests
+    ├── test_phase2_advanced.py    # DP-SecAgg, adversarial, C99 header parity & 11-table tests
+    ├── test_production_hardening.py # Rate limiting, headers, CSV guards & ACL auth tests
     ├── test_schema.py             # Feature matrix sanitization unit tests
     └── test_tier_switcher.py      # Tier transition state-machine tests
 ```
@@ -288,7 +328,7 @@ For streamlined execution on Linux, macOS, and Windows (with Make installed), us
 | Make Target | Command | Operational Description |
 | :--- | :--- | :--- |
 | `make setup` | `pip install -r requirements.txt` | Install production and testing runtime dependencies |
-| `make test` | `pytest tests/ -v` | Execute full automated test suite (**66/66 tests passing**) |
+| `make test` | `pytest tests/ -v` | Execute full automated test suite (**80/80 tests passing**) |
 | `make audit` | `python cli.py audit` | Run unified 6-point system health and integrity audit |
 | `make serve` | `python cli.py serve` | Launch production FastAPI microservice (Port 8000) |
 | `make dashboard` | `python cli.py dashboard` | Launch Streamlit SOC command center (Port 8501) |
@@ -400,8 +440,22 @@ Phase-2 extends the Phase-1 CICIoT2023 pipeline with cross-dataset generalizatio
 | **Non-IID Federated Learning** (`src/federated_phase2.py`) | `Fed-GBDT Ensemble` recovers Non-IID Macro-F1 to **0.4378** (vs. `0.2265` linear FedAvg; `0.4914` centralized upper bound) | `GET /api/v1/phase2/summary` |
 | **SOC Threshold Policies** (`src/threshold_tuner.py`) | Validation-tuned operating profiles: `zero_miss_edge` (`τ = 0.35`, `99.69%` attack recall), `balanced_default` (`τ = 0.70`, `0.5067` F1), `low_fpr_soc` (`τ = 0.80`, `20.18%` FPR) | `POST /api/v1/phase2/predict-policy` |
 | **Feature Selection Ablation** (`src/feature_selection.py`) | `UNSW-NB15` `Full-42` → `Top-20` → `Top-15` ablation + `CICIoT2023` 46-feature ranking (`results/phase2_unsw_feature_ablation.csv`) | `GET /api/v1/phase2/summary` |
+| **DP-FedAvg + Secure Aggregation** (`src/phase2_dp_and_secagg.py`) | 6-round Non-IID 4-zone `UNSW-NB15`: Bonawitz pairwise masking exact (`≤ 2.00e-15` error); `ε = 10.0` retains `98.6%` accuracy (`0.5616` vs `0.5698`) | `results/phase2_dp_fed_tradeoff.csv` |
+| **Adversarial Evasion Robustness** (`src/phase2_adversarial.py`) | Continuous-only `L∞` jitter (binary flags intact): at `ε = 0.20`, `LightGBM` drops `0.9600 → 0.3850` (evasion-to-Benign `≤ 0.57%`) vs `CompactMLP` `0.7200 → 0.7000`; `0.25`-step squeezing harms clean trees | `results/phase2_adversarial_robustness.csv` |
+| **HW-Cost Weighted Top-12 Features** (`scripts/run_phase2_advanced.py`) | At `α = 0.50`, packet extraction cost drops **`39.9%`** (`27.6 → 16.6` units, `+53.7%` F1/cost); `α = 0.75` keeps pure L3/L4 header fields (`12.0` units) | `results/phase2_hw_cost_features.csv` |
+| **5-Seed Statistical Stability** (`scripts/run_phase2_advanced.py`) | `CompactMLP`: `0.7242 ± 0.0143` acc (`95% CI`), `0.3935 ± 0.0160` F1; `LogReg`: deterministic `0.6843 ± 0.0000` | `results/phase2_multiseed_stats.csv` |
+| **10,000-Flow Soak Endurance** (`scripts/run_phase2_advanced.py`) | 10 windows × 1,000 real `CICIoT2023` flows (`72%`/`71%` deadband HOLD): steady-state RSS drift **`+0.05 MB`**, exactly **3** FR5 switches | `results/phase2_soak_endurance.csv` |
+| **Zero-Dependency C99 TinyML Export** (`src/phase2_tinyml_export.py`) | `models/phase2/ciciot_mlp_int8.h` (`46→64→32→8`, `30.01%` sparse, `5,664 B` raw INT8+FP32 params, `26,763 B` source, LF-pinned binary SHA-256 `df13ad2cb9fee92f…`) | `models/phase2/ciciot_mlp_int8.h` |
 
-*Docker cgroup commands are printed by `cli.py simulate-fog`; when Docker is inactive, the simulator automatically uses `psutil` single-core OS isolation.*
+### Phase-2 Empirical Figures
+
+| Fog Hardware Sim vs. Cloud WAN | INT8 Quantization & Pruning Pareto |
+| :---: | :---: |
+| ![Fog vs Cloud Simulation](results/figures/phase2_cloud_vs_fog.png) | ![INT8 Quantization Pareto](results/figures/phase2_quantization_pareto.png) |
+| **DP-FedAvg/SecAgg & Adversarial Robustness** | **10k-Flow Soak & HW-Cost Feature Selection** |
+| ![DP-FedAvg and Adversarial Robustness](results/figures/phase2_dp_adversarial.png) | ![10k-Flow Soak and HW-Cost Features](results/figures/phase2_soak_hwcost.png) |
+
+> **Real vs. Simulated Scope (Full Scientific Transparency):** All datasets (`CICIoT2023`, `UNSW-NB15`), trained ML models, INT8/pruned artifacts, FastAPI/Vercel inference, ACL enforcement, CSV scans, DP/SecAgg, adversarial sweeps, 5-seed CIs, 10k-flow soak test, and C99 header parity checks are **real executed implementations**. Only the Raspberry Pi 4 CPU/RAM/wattmeter envelope, WAN cloud RTT (`~186 ms`), 4-node multi-gateway topology, Npcap L2 wire-level capture, and on-target `arm-none-eabi-gcc` cycle timing are **simulated/pending physical bench hardware**. See [`results/PHASE2_REPORT.md`](results/PHASE2_REPORT.md) (Sections 1–11).
 
 ---
 
@@ -457,5 +511,5 @@ If you use Fog-IDS in academic research or engineering evaluations, please cite 
 This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for complete terms.
 
 ### Acknowledgments
-- **Dataset Attribution:** The evaluation dataset is derived from the **CICIoT2023** benchmark provided by the Canadian Institute for Cybersecurity (CIC), University of New Brunswick (UNB).
-- **Institutional Support:** Developed within the School of Computing Science and Engineering, **REVA University**, Bengaluru, India.
+- **Dataset Attribution:** Evaluation benchmarks are derived from **CICIoT2023** (Canadian Institute for Cybersecurity, University of New Brunswick) and **UNSW-NB15** (Moustafa & Slay, UNSW Canberra / Cyber Range Lab).
+- **Institutional Support:** Developed at the **Center for Emerging Computing Technologies (CECT), REVA University**, Bengaluru, India, aligned with UN SDG 9 and SDG 7.
