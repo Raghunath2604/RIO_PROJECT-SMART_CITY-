@@ -85,21 +85,21 @@ const ARCH_NODE_INFO = {
 };
 
 const CHART_PALETTE = [
-    "#0052cc", "#166534", "#92400e", "#991b1b",
-    "#3f4652", "#656d78", "#18181b", "#9ca3af"
+    "#0a6c52", "#1d5a96", "#c97a1d", "#b83232",
+    "#0f8a8a", "#5b5f97", "#6f8a3c", "#475569"
 ];
 
 const CATEGORY_COLORS = {
-    "Benign": "#166534",
-    "BenignTraffic": "#166534",
-    "DDoS": "#991b1b",
-    "Mirai": "#7f1d1d",
-    "DoS": "#92400e",
-    "Brute Force": "#b45309",
-    "Web-Based": "#7c2d12",
-    "Spoofing": "#0052cc",
-    "Recon": "#656d78",
-    "Attack": "#991b1b"
+    "Benign": "#117049",
+    "BenignTraffic": "#117049",
+    "DDoS": "#b83232",
+    "Mirai": "#6d285c",
+    "DoS": "#c97a1d",
+    "Brute Force": "#0f8a8a",
+    "Web-Based": "#8f4f12",
+    "Spoofing": "#1d5a96",
+    "Recon": "#5b5f97",
+    "Attack": "#b83232"
 };
 
 const BASE_SLIDER_BOUNDS = {
@@ -293,8 +293,8 @@ function initLiveThroughputChart() {
             datasets: [{
                 label: "Measured API Latency (µs)",
                 data: [],
-                borderColor: "#0052cc",
-                backgroundColor: "rgba(0, 82, 204, 0.06)",
+                borderColor: "#0a6c52",
+                backgroundColor: "rgba(29, 90, 150, 0.06)",
                 borderWidth: 1.75,
                 tension: 0.2,
                 fill: true,
@@ -316,16 +316,16 @@ function initLiveThroughputChart() {
                         color: "#667085",
                         padding: 6,
                         maxTicksLimit: 5,
-                        font: { family: "Inconsolata", size: 10 }
+                        font: { family: "IBM Plex Mono", size: 10 }
                     }
                 }
             },
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    backgroundColor: "#17191c",
-                    titleFont: { family: "Inconsolata", size: 11 },
-                    bodyFont: { family: "Inconsolata", size: 11 }
+                    backgroundColor: "#101815",
+                    titleFont: { family: "IBM Plex Mono", size: 11 },
+                    bodyFont: { family: "IBM Plex Mono", size: 11 }
                 }
             }
         }
@@ -613,9 +613,9 @@ function applyTierCardUI(tier, modelName, cpuNum, obsLat) {
     if (!card || !titleEl) return;
 
     const specs = {
-        FULL: { color: "#166534", model: "LightGBM (150 trees)", desc: "Nominal load — 0.8099 Macro-F1 (1.88 ms benchmark)." },
-        REDUCED: { color: "#0052cc", model: "CompactMLP (64, 32)", desc: "Moderate pressure — 132.1 µs streaming, 135.4 KB footprint." },
-        MINIMAL: { color: "#92400e", model: "LogReg (L2)", desc: "High pressure — 78.6 µs emergency tier, 5.3 KB footprint." }
+        FULL: { color: "#117049", model: "LightGBM (150 trees)", desc: "Nominal load — 0.8099 Macro-F1 (1.88 ms benchmark)." },
+        REDUCED: { color: "#1d5a96", model: "CompactMLP (64, 32)", desc: "Moderate pressure — 132.1 µs streaming, 135.4 KB footprint." },
+        MINIMAL: { color: "#9f520c", model: "LogReg (L2)", desc: "High pressure — 78.6 µs emergency tier, 5.3 KB footprint." }
     };
     const sp = specs[tier] || specs.FULL;
     titleEl.innerText = `${tier} TIER`;
@@ -712,9 +712,9 @@ function initTierBubbleChart() {
         type: "bubble",
         data: {
             datasets: [
-                { label: "LogReg (Minimal · 5.3 KB)", data: [{ x: 78.6, y: 0.5480, r: 7 }], backgroundColor: "rgba(146, 64, 14, 0.72)", borderColor: "#92400e", borderWidth: 1.2 },
-                { label: "CompactMLP (Reduced · 135.4 KB)", data: [{ x: 132.1, y: 0.6432, r: 13 }], backgroundColor: "rgba(0, 82, 204, 0.72)", borderColor: "#0052cc", borderWidth: 1.2 },
-                { label: "LightGBM (Full · 4.1 MB)", data: [{ x: 1876.0, y: 0.8099, r: 22 }], backgroundColor: "rgba(22, 101, 52, 0.72)", borderColor: "#166534", borderWidth: 1.2 }
+                { label: "LogReg (Minimal · 5.3 KB)", data: [{ x: 78.6, y: 0.5480, r: 7 }], backgroundColor: "rgba(146, 64, 14, 0.72)", borderColor: "#9f520c", borderWidth: 1.2 },
+                { label: "CompactMLP (Reduced · 135.4 KB)", data: [{ x: 132.1, y: 0.6432, r: 13 }], backgroundColor: "rgba(29, 90, 150, 0.72)", borderColor: "#0a6c52", borderWidth: 1.2 },
+                { label: "LightGBM (Full · 4.1 MB)", data: [{ x: 1876.0, y: 0.8099, r: 22 }], backgroundColor: "rgba(22, 101, 52, 0.72)", borderColor: "#117049", borderWidth: 1.2 }
             ]
         },
         options: {
@@ -727,21 +727,21 @@ function initTierBubbleChart() {
                     type: "logarithmic",
                     min: 40,
                     max: 5000,
-                    title: { display: true, text: "Single-Row Streaming Latency (µs, log scale)", color: "#3a404a", font: { family: "Inconsolata", size: 10 } },
+                    title: { display: true, text: "Single-Row Streaming Latency (µs, log scale)", color: "#3a404a", font: { family: "IBM Plex Mono", size: 10 } },
                     grid: { color: "#e5e7eb" },
-                    ticks: { color: "#606772", font: { family: "Inconsolata", size: 10 } }
+                    ticks: { color: "#606772", font: { family: "IBM Plex Mono", size: 10 } }
                 },
                 y: {
-                    title: { display: true, text: "Macro-F1 (8-Class)", color: "#3a404a", font: { family: "Inconsolata", size: 10 } },
+                    title: { display: true, text: "Macro-F1 (8-Class)", color: "#3a404a", font: { family: "IBM Plex Mono", size: 10 } },
                     min: 0.5,
                     max: 0.88,
                     grid: { color: "#e5e7eb" },
-                    ticks: { color: "#606772", font: { family: "Inconsolata", size: 10 } }
+                    ticks: { color: "#606772", font: { family: "IBM Plex Mono", size: 10 } }
                 }
             },
             plugins: {
-                legend: { labels: { color: "#17191c", font: { family: "Libre Franklin", size: 11 } } },
-                tooltip: { backgroundColor: "#17191c", titleFont: { family: "Inconsolata" }, bodyFont: { family: "Inconsolata" } }
+                legend: { labels: { color: "#101815", font: { family: "Manrope", size: 11 } } },
+                tooltip: { backgroundColor: "#101815", titleFont: { family: "IBM Plex Mono" }, bodyFont: { family: "IBM Plex Mono" } }
             }
         }
     });
@@ -792,7 +792,7 @@ function initInspProbabilityChart() {
             datasets: [{
                 label: "Probability",
                 data: [0, 0, 0, 0, 0, 0, 0, 0],
-                backgroundColor: "#1d4ed8",
+                backgroundColor: "#0a6c52",
                 borderRadius: 2
             }]
         },
@@ -802,12 +802,12 @@ function initInspProbabilityChart() {
             maintainAspectRatio: false,
             animation: false,
             scales: {
-                x: { min: 0, max: 1, grid: { color: "#e5e7eb" }, ticks: { color: "#606772", font: { family: "Inconsolata", size: 10 } } },
-                y: { grid: { display: false }, ticks: { color: "#17191c", font: { family: "Inconsolata", size: 10 } } }
+                x: { min: 0, max: 1, grid: { color: "#e5e7eb" }, ticks: { color: "#606772", font: { family: "IBM Plex Mono", size: 10 } } },
+                y: { grid: { display: false }, ticks: { color: "#101815", font: { family: "IBM Plex Mono", size: 10 } } }
             },
             plugins: {
                 legend: { display: false },
-                tooltip: { backgroundColor: "#17191c", titleFont: { family: "Inconsolata" }, bodyFont: { family: "Inconsolata" } }
+                tooltip: { backgroundColor: "#101815", titleFont: { family: "IBM Plex Mono" }, bodyFont: { family: "IBM Plex Mono" } }
             }
         }
     });
@@ -899,7 +899,7 @@ async function executeInspection() {
             const entries = Object.entries(data.probabilities).sort((a, b) => b[1] - a[1]);
             inspProbabilityChart.data.labels = entries.map(e => e[0]);
             inspProbabilityChart.data.datasets[0].data = entries.map(e => e[1]);
-            inspProbabilityChart.data.datasets[0].backgroundColor = entries.map((_, i) => i === 0 ? "#1d4ed8" : "#cbd5e1");
+            inspProbabilityChart.data.datasets[0].backgroundColor = entries.map((_, i) => i === 0 ? "#0a6c52" : "#cbd5cf");
             inspProbabilityChart.update();
         }
     } catch (e) {
@@ -972,7 +972,7 @@ async function classifyCustomFlow() {
                 const entries = Object.entries(data.probabilities).sort((a, b) => b[1] - a[1]);
                 inspProbabilityChart.data.labels = entries.map(e => e[0]);
                 inspProbabilityChart.data.datasets[0].data = entries.map(e => e[1]);
-                inspProbabilityChart.data.datasets[0].backgroundColor = entries.map((_, i) => i === 0 ? "#1d4ed8" : "#cbd5e1");
+                inspProbabilityChart.data.datasets[0].backgroundColor = entries.map((_, i) => i === 0 ? "#0a6c52" : "#cbd5cf");
                 inspProbabilityChart.update();
             }
             if (noteEl) { noteEl.style.display = "block"; noteEl.innerText = `Classified ${parsed.length}-value custom CSV flow via ${data.model_used} (${data.firewall_action || "ALLOW"}).`; }
@@ -1170,7 +1170,7 @@ function printSocAuditReport() {
         return;
     }
     w.document.write(`<!DOCTYPE html><html><head><title>Fog-IDS Audit Report</title><style>
-        body{font-family:'Libre Franklin',Arial,sans-serif;color:#17191c;margin:32px;font-size:13px}
+        body{font-family:'Manrope',Arial,sans-serif;color:#101815;margin:32px;font-size:13px}
         h1{font-size:18px;margin-bottom:4px} .sub{color:#667085;margin-bottom:20px}
         table{width:100%;border-collapse:collapse;margin:12px 0 24px}
         th,td{border:1px solid #e2e6ec;padding:7px 10px;text-align:left} th{background:#f0f2f5;font-size:11px;text-transform:uppercase}
@@ -1200,7 +1200,7 @@ let currentBatchMeta = null;
 function handleCsvDragOver(e) {
     e.preventDefault();
     const dz = document.getElementById("csv-drop-zone");
-    if (dz) { dz.style.borderColor = "#0052cc"; dz.style.background = "#f0f5ff"; }
+    if (dz) { dz.style.borderColor = "#0a6c52"; dz.style.background = "#eaf4f0"; }
 }
 
 function handleCsvDragLeave(e) {
@@ -1325,8 +1325,8 @@ function renderBatchResults(data) {
                 animation: false,
                 cutout: "62%",
                 plugins: {
-                    legend: { position: window.innerWidth < 600 ? "bottom" : "right", labels: { color: "#17191c", font: { family: "Inconsolata", size: 10 } } },
-                    tooltip: { backgroundColor: "#17191c", titleFont: { family: "Inconsolata" }, bodyFont: { family: "Inconsolata" } }
+                    legend: { position: window.innerWidth < 600 ? "bottom" : "right", labels: { color: "#101815", font: { family: "IBM Plex Mono", size: 10 } } },
+                    tooltip: { backgroundColor: "#101815", titleFont: { family: "IBM Plex Mono" }, bodyFont: { family: "IBM Plex Mono" } }
                 }
             }
         });
@@ -1425,7 +1425,7 @@ async function runPhase2CloudCompare() {
                 data: {
                     labels: ["Mean Latency (ms)", "Energy / 1k Flows (J)"],
                     datasets: [
-                        { label: `${profile} (${mode})`, data: [fogLat, Number(fog.energy_j_per_1k_flows || 0)], backgroundColor: "#0052cc", borderRadius: 2 },
+                        { label: `${profile} (${mode})`, data: [fogLat, Number(fog.energy_j_per_1k_flows || 0)], backgroundColor: "#0a6c52", borderRadius: 2 },
                         { label: "Cloud-Baseline-WAN", data: [cldLat, Number(cld.energy_j_per_1k_flows || 0)], backgroundColor: "#9ca3af", borderRadius: 2 }
                     ]
                 },
@@ -1434,16 +1434,16 @@ async function runPhase2CloudCompare() {
                     maintainAspectRatio: false,
                     animation: false,
                     scales: {
-                        x: { grid: { display: false }, ticks: { color: "#17191c", font: { family: "Libre Franklin", size: 10 } } },
+                        x: { grid: { display: false }, ticks: { color: "#101815", font: { family: "Manrope", size: 10 } } },
                         y: {
                             type: "logarithmic",
                             afterFit(axis) { axis.width = Math.max(axis.width, 50); },
                             grid: { color: "#e5e7eb" },
-                            ticks: { color: "#606772", font: { family: "Inconsolata", size: 10 } }
+                            ticks: { color: "#606772", font: { family: "IBM Plex Mono", size: 10 } }
                         }
                     },
                     plugins: {
-                        legend: { position: "bottom", labels: { color: "#17191c", font: { family: "Libre Franklin", size: 10 }, boxWidth: 12 } }
+                        legend: { position: "bottom", labels: { color: "#101815", font: { family: "Manrope", size: 10 }, boxWidth: 12 } }
                     }
                 }
             });
@@ -1642,7 +1642,7 @@ function selectArchNode(nodeKey) {
     const info = ARCH_NODE_INFO[nodeKey];
     const box = document.getElementById("arch-node-inspector");
     if (!info || !box) return;
-    box.style.background = "#f0f5ff";
+    box.style.background = "#eaf4f0";
     box.style.borderColor = "#b3cdef";
     box.style.color = "#18181b";
     box.innerHTML = `<b>${esc(info.title)}</b> · <code>${esc(info.module)}</code> <span class="status-tag tag-blue" style="margin-left:6px;">${esc(info.runtime)}</span><div style="margin-top:4px;font-size:0.75rem;color:#3f4652;">${esc(info.detail)}</div>`;
@@ -1662,8 +1662,8 @@ function highlightArchitecturePath(tier, details) {
         el.setAttribute("stroke-width", "2");
         el.setAttribute("marker-end", "url(#arr-slate)");
     });
-    const tierColors = { FULL: "#166534", REDUCED: "#0052cc", MINIMAL: "#92400e" };
-    const color = tierColors[tierKey] || "#0052cc";
+    const tierColors = { FULL: "#117049", REDUCED: "#1d5a96", MINIMAL: "#9f520c" };
+    const color = tierColors[tierKey] || "#0a6c52";
     const activeWires = ["wire-iot-fr5", "wire-p2-ops"];
     if (tierKey === "FULL") activeWires.push("wire-fr5-full", "wire-full-p2");
     else if (tierKey === "REDUCED") activeWires.push("wire-fr5-reduced", "wire-reduced-p2");
@@ -1687,7 +1687,7 @@ function highlightArchitecturePath(tier, details) {
     const activeNodeId = tierKey === "FULL" ? "node-tier-full" : (tierKey === "REDUCED" ? "node-tier-reduced" : "node-tier-minimal");
     const activeRect = document.querySelector(`#${activeNodeId} rect.node-box`);
     if (activeRect) {
-        activeRect.setAttribute("fill", tierKey === "FULL" ? "#f6fbf7" : (tierKey === "REDUCED" ? "#f0f5ff" : "#fdfaf3"));
+        activeRect.setAttribute("fill", tierKey === "FULL" ? "#f6fbf7" : (tierKey === "REDUCED" ? "#eaf4f0" : "#fdfaf3"));
         activeRect.setAttribute("stroke-width", "1.8");
     }
 
@@ -1936,37 +1936,42 @@ function _renderFleetSnapshot(d) {
         const tierCls = tier === "FULL" ? "tag-green" : (tier === "REDUCED" ? "tag-blue" : "tag-orange");
         const fwAct = String(n.last_firewall_action || "ALLOW");
         const fwCls = fwAct === "BLOCKED" ? "tag-red" : (fwAct === "MONITOR" ? "tag-orange" : "tag-green");
-        const cpuBarColor = tier === "FULL" ? "#166534" : (tier === "REDUCED" ? "#0047b3" : "#8a4208");
+        const cpuBarColor = tier === "FULL" ? "#117049" : (tier === "REDUCED" ? "#1d5a96" : "#9f520c");
         const imgMeta = FLEET_NODE_IMAGES[n.node_id];
-        const imgTag = imgMeta ? `<img class="fleet-thumb" src="${imgMeta.src}" width="960" height="540" loading="lazy" alt="${esc(imgMeta.alt)}">` : "";
+        const imgHeader = imgMeta
+            ? `<div class="fleet-media">
+                   <img src="${imgMeta.src}" width="960" height="540" loading="lazy" alt="${esc(imgMeta.alt)}">
+                   <div class="fleet-media-scrim"></div>
+                   <span class="status-tag ${tierCls} fleet-float-badge">${esc(tier)} · ${esc(n.model_selected)}</span>
+                   <div class="fleet-media-title">
+                       <div class="card-title">${esc(n.name)}</div>
+                       <span>${esc(n.node_id)} · ${esc(n.zone)}</span>
+                   </div>
+               </div>`
+            : "";
         return `
-            <div class="card" style="background: var(--bg-surface);">
-                ${imgTag}
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                    <div>
-                        <div class="card-title">${esc(n.name)}</div>
-                        <div style="font-size:0.68rem;color:var(--ink-muted);font-family:var(--font-mono);">${esc(n.node_id)} · ${esc(n.zone)}</div>
+            <div class="fleet-zone-card">
+                ${imgHeader}
+                <div class="fleet-body">
+                    <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px;">
+                        <span style="font-size:0.69rem;font-family:var(--font-mono);color:var(--ink-secondary);min-width:62px;">CPU ${Number(n.cpu_pct || 0).toFixed(0)}%</span>
+                        <div style="flex:1;height:7px;background:var(--bg-subtle);border-radius:999px;overflow:hidden;border:1px solid var(--border);">
+                            <div style="height:100%;border-radius:999px;width:${Math.min(100, Math.max(0, Number(n.cpu_pct || 0)))}%;background:${cpuBarColor};transition:width 260ms ease;"></div>
+                        </div>
+                        <span style="font-size:0.66rem;font-family:var(--font-mono);color:var(--ink-muted);">SLA ≤${esc(n.sla_ms)} ms</span>
                     </div>
-                    <span class="status-tag ${tierCls}">${esc(tier)} · ${esc(n.model_selected)}</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                    <span style="font-size:0.69rem;font-family:var(--font-mono);color:var(--ink-secondary);min-width:66px;">CPU ${Number(n.cpu_pct || 0).toFixed(0)}%</span>
-                    <div style="flex:1;height:7px;background:var(--bg-subtle);border-radius:4px;overflow:hidden;border:1px solid var(--border);">
-                        <div style="height:100%;width:${Math.min(100, Math.max(0, Number(n.cpu_pct || 0)))}%;background:${cpuBarColor};"></div>
+                    <div class="node-stats" style="margin-bottom:10px;">
+                        <div><span>Last Flow </span><b>${esc(n.last_flow_label)}</b></div>
+                        <div><span>Pred / GT </span><b>${esc(n.last_prediction)} / ${esc(n.last_ground_truth)}</b></div>
+                        <div><span>Conf. </span><b>${(Number(n.last_confidence || 0) * 100).toFixed(1)}%</b></div>
+                        <div><span>Latency </span><b>${fmtNum(n.last_latency_us, 0)} µs</b></div>
+                        <div><span>Seen / Blk </span><b>${esc(n.flows_seen)} / ${esc(n.attacks_blocked)}</b></div>
+                        <div><span>SLA Pass </span><b>${Number(n.sla_compliance_pct ?? 100).toFixed(1)}%</b></div>
                     </div>
-                    <span style="font-size:0.67rem;font-family:var(--font-mono);color:var(--ink-muted);">SLA ≤${esc(n.sla_ms)} ms</span>
-                </div>
-                <div class="node-stats" style="margin-bottom:8px;">
-                    <div><span>Last Flow </span><b>${esc(n.last_flow_label)}</b></div>
-                    <div><span>Pred / GT </span><b>${esc(n.last_prediction)} / ${esc(n.last_ground_truth)}</b></div>
-                    <div><span>Conf. </span><b>${(Number(n.last_confidence || 0) * 100).toFixed(1)}%</b></div>
-                    <div><span>Latency </span><b>${fmtNum(n.last_latency_us, 0)} µs</b></div>
-                    <div><span>Seen / Blk </span><b>${esc(n.flows_seen)} / ${esc(n.attacks_blocked)}</b></div>
-                    <div><span>SLA Pass </span><b>${Number(n.sla_compliance_pct ?? 100).toFixed(1)}%</b></div>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-size:0.68rem;font-family:var(--font-mono);color:var(--ink-muted);">src: ${esc(n.src_ip)}</span>
-                    <span class="status-tag ${fwCls}">${esc(fwAct === "BLOCKED" ? `BLOCKED ${n.last_matched_rule || ""}` : fwAct)}</span>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border);">
+                        <span style="font-size:0.68rem;font-family:var(--font-mono);color:var(--ink-muted);">src: ${esc(n.src_ip)}</span>
+                        <span class="status-tag ${fwCls}">${esc(fwAct === "BLOCKED" ? `BLOCKED ${n.last_matched_rule || ""}` : fwAct)}</span>
+                    </div>
                 </div>
             </div>
         `;
