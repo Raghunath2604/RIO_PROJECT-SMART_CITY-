@@ -99,3 +99,30 @@ Thumbs.db
 .vercel
 .env*
 scratch/
+
+# ==============================================================================
+# Generated Audit Dumps, Previews, Temp Crops & Superseded Artifacts
+# ==============================================================================
+docs/audit_final/
+docs/audit_slides/
+docs/presentation_slides/
+docs/archive/
+docs/friend_*/
+docs/friend_*
+docs/cover_*
+docs/visual_check/
+docs/see_extract/
+docs/slice*.png
+docs/slide1_pic*.png
+docs/test_layout*.png
+docs/top_500_debug.png
+docs/right_logos_check.png
+docs/reva_top_center_banner*.png
+docs/sdg*.png
+docs/*_slide1_corner_preview.png
+docs/Fog_IDS_Phase1_SEE_Demo_Video.mp4
+docs/Fog_IDS_Phase1_SEE_Demo_Video.srt
+assets/sdg_logo/IMG-*.jpg
+assets/sdg7.png
+scripts/build_phase1_see_video.py
+scripts/build_presentation.py
