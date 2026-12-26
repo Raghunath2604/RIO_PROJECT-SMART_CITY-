@@ -1819,7 +1819,7 @@ async function runEndToEndPipelineFlow() {
             5,
             "done",
             `${pol.prediction} (τ=${Number(pol.attack_threshold_tau).toFixed(2)})`,
-            `P(atk)=${(Number(pol.attack_probability || 0) * 100).toFixed(1)}% · ${policyProfile}`
+            `P(atk)=${(Number(pol.attack_probability || 0) * 100).toFixed(1)}% · ${policyProfile.replace("_default", "").replace("_edge", "").replace("_soc", "")}`
         );
         await _pause(140);
 
@@ -1841,7 +1841,7 @@ async function runEndToEndPipelineFlow() {
             6,
             "done",
             `${speedup.toFixed(2)}× faster`,
-            `${energyX.toFixed(1)}× less energy · ${al.count ?? 0} SIEM logs`
+            `${energyX.toFixed(1)}× energy · ${al.count ?? 0} SIEM`
         );
 
         highlightArchitecturePath(tier, `${targetCpu}% CPU`);
