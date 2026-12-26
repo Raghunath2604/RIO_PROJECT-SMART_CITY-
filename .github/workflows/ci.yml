@@ -38,6 +38,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install -r requirements-dev.txt
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
           pip install ruff==0.17.8
 
       - name: Lint Python & Check Frontend JS Syntax
