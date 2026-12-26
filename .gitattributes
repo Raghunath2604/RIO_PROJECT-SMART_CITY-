@@ -1,0 +1,2 @@
+# Preserve exact LF bytes so raw binary SHA-256 matches models/phase2/manifest.json on all OSes
+models/phase2/ciciot_mlp_int8.h text eol=lf
