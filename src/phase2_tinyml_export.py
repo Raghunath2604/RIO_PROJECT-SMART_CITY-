@@ -136,7 +136,7 @@ def export_mlp_int8_c_header(
 
     os.makedirs(os.path.dirname(out_header_path), exist_ok=True)
     header_text = "\n".join(parts)
-    with open(out_header_path, "w", encoding="utf-8") as fp:
+    with open(out_header_path, "w", encoding="utf-8", newline="\n") as fp:
         fp.write(header_text)
 
     sha = hashlib.sha256(header_text.encode("utf-8")).hexdigest()

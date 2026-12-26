@@ -110,13 +110,15 @@ def test_tinyml_c99_header_manifest_and_parity():
     assert os.path.isfile(hdr_path)
     assert os.path.isfile(mf_path)
 
-    with open(hdr_path, "r", encoding="utf-8") as fp:
-        hdr_text = fp.read()
+    with open(hdr_path, "rb") as bfp:
+        raw_bytes = bfp.read()
+    hdr_text = raw_bytes.decode("utf-8")
     with open(mf_path, "r", encoding="utf-8") as fp:
         mf = json.load(fp)
 
     art = mf["artifacts"]["ciciot_mlp_int8.h"]
-    digest = hashlib.sha256(hdr_text.encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(raw_bytes).hexdigest()
+    assert len(raw_bytes) == art["size_bytes"]
     assert digest == art["sha256"]
     assert "fogids_predict_int8" in hdr_text
 

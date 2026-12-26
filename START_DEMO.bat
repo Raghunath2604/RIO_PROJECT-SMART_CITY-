@@ -16,7 +16,7 @@ if errorlevel 1 (
     exit /b 1
 )
 echo.
-echo Starting FastAPI + 8-tab Web Console at http://127.0.0.1:8000 ...
+echo Starting FastAPI + 10-tab Web Console at http://127.0.0.1:8000 ...
 echo Swagger OpenAPI Docs: http://127.0.0.1:8000/docs
 echo Cloud Production URL: https://rio-project-smart-city.vercel.app
 echo Press Ctrl+C in this window to stop the server.
