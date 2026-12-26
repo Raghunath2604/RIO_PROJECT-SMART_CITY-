@@ -12,13 +12,14 @@ import subprocess
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, '..', '..'))
 
 def run_step(script_name, description):
     print(f"\n{'='*70}")
     print(f"STEP: {description} ({script_name})")
     print(f"{'='*70}")
-    script_path = os.path.join(ROOT_DIR, script_name)
+    script_path = os.path.join(SCRIPT_DIR, script_name)
     if not os.path.exists(script_path):
         print(f"Error: {script_path} not found!")
         return False

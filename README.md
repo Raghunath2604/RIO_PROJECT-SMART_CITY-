@@ -248,7 +248,7 @@ RIO_PROJECT-SMART_CITY-/
 ├── datasets/                      # Evaluation Datasets
 │   └── sample_test.csv            # Real CICIoT2023 sample test flows (46 features)
 │
-├── docs/                          # Documentation Hub & Complete Video
+├── docs/                          # Documentation Hub, Video & Academic Deliverables
 │   ├── Fog_IDS_Complete_Project_Video.mp4 # Complete Phase-1 & Phase-2 walkthrough (11:51, 720p)
 │   ├── Fog_IDS_Complete_Project_Video.srt # Sentence-synced subtitles (113 cues)
 │   ├── PRD.md                     # Product Requirements Document
@@ -259,7 +259,8 @@ RIO_PROJECT-SMART_CITY-/
 │   ├── COMPLETE_PROJECT_GUIDE.md  # Comprehensive Engineering Guide
 │   ├── PRESENTATION_GUIDE.md      # Stakeholder Presentation Script
 │   ├── IMPLEMENTATION_PLAN.md     # Milestone Checklist & Verification
-│   └── PROJECT_PLAN.md            # Literature Review & RQ Mappings
+│   ├── PROJECT_PLAN.md            # Literature Review & RQ Mappings
+│   └── academic/                  # Final PDF/PPTX reports, pitch scripts & UML/DFD diagrams
 │
 ├── notebooks/                     # Interactive Jupyter & Colab Walkthroughs
 │   └── Fog_IDS_Walkthrough.ipynb  # Zero-setup interactive cloud demonstration
@@ -288,8 +289,14 @@ RIO_PROJECT-SMART_CITY-/
 │   ├── leakage_effect.csv         # Session split vs random split ablation
 │   └── figures/                   # High-resolution benchmark figures
 │
-├── scripts/                       # Auxiliary Tooling & Generators
-│   └── generate_architecture_diagram.py # Publication architecture generator (4K)
+├── scripts/                       # Active Pipeline, Video & Diagram Generators
+│   ├── build_complete_project_video.py    # 14-scene narrated explainer video builder
+│   ├── export_vercel_models.py            # Pure-Python serverless model bundle exporter
+│   ├── generate_architecture_diagram.py   # Static architecture generator
+│   ├── generate_dynamic_architecture.py   # 20-frame animated APNG generator
+│   ├── run_phase2_experiments.py          # Core Phase-2 suite (UNSW, INT8, Fed, Fog Sim)
+│   ├── run_phase2_advanced.py             # DP-FedAvg/SecAgg, adversarial, soak & TinyML
+│   └── academic/                          # Report/PPTX/DOCX deliverable builders
 │
 ├── src/                           # Core ML & Fog Computing Modules
 │   ├── schema.py                  # 46 network features & taxonomy labels
