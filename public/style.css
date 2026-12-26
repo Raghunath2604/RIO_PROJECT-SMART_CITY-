@@ -571,9 +571,10 @@ code, pre, .mono {
 }
 
 @media (max-width: 1360px) and (min-width: 1021px) {
-    .hero-actions { gap: 7px; }
-    .hero-select { font-size: 0.74rem; min-width: 190px; padding: 7px 11px; }
-    .btn-hero-primary, .btn-hero-glass { font-size: 0.74rem; padding: 8px 13px; }
+    .hero-grid-inner { grid-template-columns: minmax(0, 1.72fr) minmax(240px, 0.78fr); gap: 20px; padding: 28px 28px; }
+    .hero-actions { gap: 6px; }
+    .hero-select { font-size: 0.73rem; min-width: 170px; max-width: 218px; padding: 7px 10px; }
+    .btn-hero-primary, .btn-hero-glass { font-size: 0.73rem; padding: 8px 12px; }
 }
 
 .btn-hero-primary {
