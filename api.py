@@ -1285,6 +1285,52 @@ def get_phase2_summary():
     }
 
 
+@app.get("/api/v1/audit/snapshot", tags=["System"])
+def get_audit_snapshot(alert_limit: int = Query(30, ge=1, le=100)):
+    """Returns a single-instance consistent snapshot for the Threat & Policy Audit Report."""
+    with _METRICS_LOCK:
+        msnap = dict(_METRICS)
+    with _FW_LOCK:
+        rules_snap = [dict(r) for r in _FW_RULES]
+    alerts_rec = security_logger.get_recent_alerts(limit=alert_limit)
+    total_alerts = len(alerts_rec)
+    try:
+        if os.path.exists(security_logger.log_file):
+            with open(security_logger.log_file, "r", encoding="utf-8", errors="ignore") as f:
+                total_alerts = sum(1 for ln in f if ln.strip())
+    except Exception:
+        pass
+    avg_ms = msnap["total_latency_ms"] / max(1, msnap["requests_total"])
+    p2 = get_phase2_summary()
+    return {
+        "success": True,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "health": {
+            "status": "HEALTHY",
+            "mode": "Full Native Local Runtime (12 joblib models)",
+            "version": app.version,
+            "instance_id": "local-host",
+            "available_models_count": len(registry.list_available_models()),
+            "active_fr5_tier": tier_switcher.current_tier,
+        },
+        "metrics": {
+            "uptime_s": round(time.time() - _START_TIME, 1),
+            "requests_total": msnap["requests_total"],
+            "errors_4xx": msnap["errors_4xx"],
+            "errors_5xx": msnap["errors_5xx"],
+            "predictions_total": msnap["predictions_total"],
+            "attacks_detected_total": msnap["attacks_detected_total"],
+            "blocked_by_firewall_total": msnap["blocked_by_firewall_total"],
+            "avg_latency_ms": round(avg_ms, 2),
+        },
+        "drift": _DRIFT.snapshot(),
+        "fleet": _FLEET.snapshot(),
+        "rules": {"count": len(rules_snap), "rules": rules_snap},
+        "alerts": {"count": len(alerts_rec), "total_count": total_alerts, "alerts": list(reversed(alerts_rec))},
+        "phase2": p2,
+    }
+
+
 @app.post("/api/v1/phase2/simulate-cloud-vs-fog", tags=["Phase-2"])
 def simulate_cloud_vs_fog(req: Phase2SimRequest):
     """Runs live CPU/RAM-constrained fog hardware simulation paired against WAN Cloud baseline."""

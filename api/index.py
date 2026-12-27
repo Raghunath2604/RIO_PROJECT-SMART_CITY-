@@ -901,6 +901,49 @@ def get_phase2_summary():
     return PHASE2_DATA
 
 
+@app.get("/api/v1/audit/snapshot", tags=["System"])
+def get_audit_snapshot(alert_limit: int = Query(30, ge=1, le=100)):
+    """Returns a single-instance consistent snapshot for the Threat & Policy Audit Report."""
+    with _STATE_LOCK:
+        tier = ENGINE.fr5.current_tier
+        total_alerts = len(SESSION_ALERTS)
+        alerts_snap = list(SESSION_ALERTS[:alert_limit])
+    with _METRICS_LOCK:
+        msnap = dict(_METRICS)
+    with _FW_LOCK:
+        rules_snap = [dict(r) for r in _FW_RULES]
+    avg_ms = msnap["total_latency_ms"] / max(1, msnap["requests_total"])
+    return {
+        "success": True,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "health": {
+            "status": "HEALTHY",
+            "mode": "Real ML Edge Runtime (Verified Pure-Python Weights)",
+            "version": app.version,
+            "bundle_version": ENGINE.version,
+            "instance_id": _INSTANCE_ID,
+            "ml_models_loaded": len(ENGINE.models),
+            "available_models_count": len(ENGINE.catalog),
+            "active_fr5_tier": tier,
+        },
+        "metrics": {
+            "uptime_s": round(time.time() - _START_TIME, 1),
+            "requests_total": msnap["requests_total"],
+            "errors_4xx": msnap["errors_4xx"],
+            "errors_5xx": msnap["errors_5xx"],
+            "predictions_total": msnap["predictions_total"],
+            "attacks_detected_total": msnap["attacks_detected_total"],
+            "blocked_by_firewall_total": msnap["blocked_by_firewall_total"],
+            "avg_latency_ms": round(avg_ms, 2),
+        },
+        "drift": _DRIFT.snapshot(),
+        "fleet": _FLEET.snapshot(),
+        "rules": {"count": len(rules_snap), "rules": rules_snap},
+        "alerts": {"count": len(alerts_snap), "total_count": total_alerts, "alerts": alerts_snap},
+        "phase2": PHASE2_DATA,
+    }
+
+
 @app.post("/api/v1/phase2/predict-policy", tags=["Phase-2"])
 def predict_with_soc_policy(req: Dict[str, Any]):
     raw_feat = _validate_features(req)

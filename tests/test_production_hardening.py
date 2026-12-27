@@ -438,3 +438,10 @@ def test_vercel_live_telemetry_and_sim_live_probe():
     assert rs.status_code == 200
     assert "live_probe" in rs.json()
     assert rs.json()["live_probe"]["latency_us"] > 0
+
+    for c in (vercel_client, local_client):
+        snap = c.get("/api/v1/audit/snapshot?alert_limit=10")
+        assert snap.status_code == 200
+        sd = snap.json()
+        for k in ("health", "metrics", "drift", "fleet", "rules", "alerts", "phase2"):
+            assert k in sd

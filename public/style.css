@@ -1793,11 +1793,17 @@ code, pre, .mono {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 12px;
+    gap: 16px;
     border-bottom: 2px solid var(--accent);
     padding-bottom: 10px;
     margin-bottom: 14px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+}
+.report-head > div:first-child { flex: 1 1 auto; min-width: 0; }
+.report-head > div:last-child { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 680px) {
+    .report-head { flex-wrap: wrap; }
+    .report-head > div:last-child { text-align: left !important; }
 }
 .report-head h1 {
     font-family: var(--font-serif);

@@ -1432,29 +1432,36 @@ function closeAuditReportModal() {
 async function refreshAuditReportData() {
     const statusEl = document.getElementById("audit-modal-status");
     const contentEl = document.getElementById("audit-report-content");
-    if (statusEl) statusEl.innerText = "Fetching live telemetry, ACLs, SIEM alerts, fleet & Phase-2 data...";
-    const bundle = {};
-    const specs = [
-        ["health", "/health"],
-        ["metrics", "/api/v1/metrics"],
-        ["drift", "/api/v1/ops/drift"],
-        ["fleet", "/api/v1/fleet/status"],
-        ["rules", "/api/v1/firewall/rules"],
-        ["alerts", "/api/v1/alerts?limit=30"],
-        ["phase2", "/api/v1/phase2/summary"],
-    ];
-    await Promise.all(specs.map(async ([k, p]) => {
-        try {
-            const r = await fetch(`${API_BASE}${p}`);
-            bundle[k] = r.ok ? await r.json() : null;
-        } catch {
-            bundle[k] = null;
-        }
-    }));
+    if (statusEl) statusEl.innerText = "Fetching live single-instance audit snapshot...";
+    let bundle = null;
+    try {
+        const sr = await fetch(`${API_BASE}/api/v1/audit/snapshot?alert_limit=30`);
+        if (sr.ok) bundle = await sr.json();
+    } catch {}
+    if (!bundle) {
+        bundle = {};
+        const specs = [
+            ["health", "/health"],
+            ["metrics", "/api/v1/metrics"],
+            ["drift", "/api/v1/ops/drift"],
+            ["fleet", "/api/v1/fleet/status"],
+            ["rules", "/api/v1/firewall/rules"],
+            ["alerts", "/api/v1/alerts?limit=30"],
+            ["phase2", "/api/v1/phase2/summary"],
+        ];
+        await Promise.all(specs.map(async ([k, p]) => {
+            try {
+                const r = await fetch(`${API_BASE}${p}`);
+                bundle[k] = r.ok ? await r.json() : null;
+            } catch {
+                bundle[k] = null;
+            }
+        }));
+    }
     const html = _buildAuditReportInnerHtml(bundle);
     lastAuditReportHtml = html;
     if (contentEl) contentEl.innerHTML = html;
-    if (statusEl) statusEl.innerText = `Live snapshot · ${new Date().toISOString().split("T")[1].slice(0, 8)} UTC`;
+    if (statusEl) statusEl.innerText = `Live snapshot · ${new Date().toISOString().split("T")[1].slice(0, 8)} UTC · instance ${bundle.health?.instance_id || "local"}`;
 }
 
 function printAuditReportNow() {
