@@ -1842,6 +1842,7 @@ code, pre, .mono {
 }
 .report-kpi span { display: block; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); font-weight: 600; }
 .report-kpi b { display: block; font-family: var(--font-mono); font-size: 0.96rem; color: var(--ink); margin-top: 2px; }
+.report-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .report-table { width: 100%; border-collapse: collapse; font-size: 0.71rem; }
 .report-table th, .report-table td {
     border: 1px solid #d5dcd5;
@@ -1885,4 +1886,5 @@ code, pre, .mono {
         overflow: visible !important;
         padding: 0 !important;
     }
+    body.printing-audit-report .report-table-wrap { overflow: visible !important; }
 }

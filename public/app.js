@@ -1322,10 +1322,10 @@ function _buildAuditReportInnerHtml(bundle) {
             <div class="report-section">
                 <h3>5. Latest CSV Forensics Batch Scan (Live Session)</h3>
                 <p style="margin-bottom:6px;font-size:0.72rem;color:#3d4a44;">File: <b>${esc(currentBatchMeta.filename)}</b> · Flows: <b>${esc(currentBatchMeta.total_records_processed)}</b> · Model: <b>${esc(currentBatchMeta.model_used)}</b> · Processing time: <b>${(Number(currentBatchMeta.processing_time_s || 0) * 1000).toFixed(1)} ms</b> · Attacks: <b>${Number(currentBatchMeta.attack_percentage || 0).toFixed(1)}%</b></p>
-                <table class="report-table">
+                <div class="report-table-wrap"><table class="report-table">
                     <thead><tr><th>Category</th><th>Count</th><th>Share</th><th>Severity</th></tr></thead>
                     <tbody>${bRows}</tbody>
-                </table>
+                </table></div>
             </div>`;
     } else {
         batchSection = `
@@ -1370,40 +1370,40 @@ function _buildAuditReportInnerHtml(bundle) {
 
         <div class="report-section">
             <h3>2. Active Enforced Firewall ACL Rules (${rules.length})</h3>
-            <table class="report-table">
+            <div class="report-table-wrap"><table class="report-table">
                 <thead><tr><th>Rule ID</th><th>Target CIDR</th><th>Vector</th><th>Severity</th><th>Action</th><th>Origin</th><th>Time</th></tr></thead>
                 <tbody>${rulesRows}</tbody>
-            </table>
+            </table></div>
         </div>
 
         <div class="report-section">
             <h3>3. Recent Live SIEM Event Log (showing ${Math.min(25, alerts.length)} of ${totalAlerts})</h3>
-            <table class="report-table">
+            <div class="report-table-wrap"><table class="report-table">
                 <thead><tr><th>Timestamp (UTC)</th><th>Node</th><th>Source</th><th>Threat</th><th>Severity</th><th>Conf.</th><th>Model</th><th>Latency</th></tr></thead>
                 <tbody>${alertRows}</tbody>
-            </table>
+            </table></div>
         </div>
 
         <div class="report-section">
             <h3>4. Smart City 4-Node Gateway Fleet State (Live)</h3>
-            <table class="report-table">
+            <div class="report-table-wrap"><table class="report-table">
                 <thead><tr><th>Gateway Node</th><th>Zone</th><th>CPU</th><th>FR5 Tier</th><th>Active Model</th><th>Seen / Blk</th><th>SLA Pass</th></tr></thead>
                 <tbody>${fleetRows}</tbody>
-            </table>
+            </table></div>
         </div>
 
         ${batchSection}
 
         <div class="report-section">
             <h3>6. Verified FR5 Tier Profile &amp; Phase-2 Summary (Held-Out Benchmark)</h3>
-            <table class="report-table">
+            <div class="report-table-wrap"><table class="report-table">
                 <thead><tr><th>Tier</th><th>Model</th><th>CPU Rule</th><th>Macro-F1</th><th>Streaming (N=1)</th><th>Artifact Size</th></tr></thead>
                 <tbody>
                     <tr><td><b>FULL</b></td><td>LightGBM (150 trees)</td><td class="mono">&lt; 45%</td><td class="mono">0.8099</td><td class="mono">1.88 ms</td><td class="mono">4.1 MB</td></tr>
                     <tr><td><b>REDUCED</b></td><td>CompactMLP (64, 32)</td><td class="mono">45% – 75%</td><td class="mono">0.6432</td><td class="mono">132.1 µs</td><td class="mono">135.4 KB</td></tr>
                     <tr><td><b>MINIMAL</b></td><td>LogReg (L2)</td><td class="mono">≥ 75%</td><td class="mono">0.5480</td><td class="mono">78.6 µs</td><td class="mono">5.3 KB</td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <p style="margin-top:6px;font-size:0.71rem;color:#3d4a44;">
                 <b>Phase-2 Cloud Comparison:</b> ${esc(speedupTxt)}<br>
                 <b>TinyML C99 Export:</b> <code>models/phase2/ciciot_mlp_int8.h</code>${tm ? ` (${Number(tm.file_bytes || 0).toLocaleString()} B · SHA-256 <code>${esc(String(tm.sha256 || "").slice(0, 16))}…</code>)` : ""}
@@ -1484,6 +1484,7 @@ function downloadAuditReportHtml() {
         .report-kpi{border:1px solid #d5dcd5;border-radius:6px;padding:7px 9px;background:#f6f8f5}
         .report-kpi span{display:block;font-size:9px;text-transform:uppercase;color:#64726b;font-weight:600}
         .report-kpi b{display:block;font-family:Consolas,monospace;font-size:13px;margin-top:2px}
+        .report-table-wrap{width:100%;overflow-x:auto}
         table{width:100%;border-collapse:collapse;font-size:10.5px}
         th,td{border:1px solid #d5dcd5;padding:5px 7px;text-align:left;vertical-align:top}
         th{background:#f2f5f2;font-size:9.5px;text-transform:uppercase}
