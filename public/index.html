@@ -109,7 +109,7 @@
                         <span class="pill-title">UTC</span>
                         <span class="pill-value" id="header-utc-clock">00:00:00</span>
                     </div>
-                    <button class="btn btn-sm btn-secondary" onclick="checkApiHealth()">Refresh</button>
+                    <button class="btn btn-sm btn-secondary" onclick="refreshAllLivePanels()">Refresh</button>
                 </div>
             </header>
 
@@ -117,32 +117,32 @@
                 <div class="kpi-card">
                     <div class="kpi-title">8-Class Accuracy</div>
                     <div class="kpi-val">96.74%</div>
-                    <div class="kpi-sub">LightGBM · 0.8099 Macro-F1</div>
+                    <div class="kpi-sub">Benchmark · 0.8099 Macro-F1</div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-title">Reduced Streaming</div>
                     <div class="kpi-val">132.1 µs</div>
-                    <div class="kpi-sub">CompactMLP · 135.4 KB</div>
+                    <div class="kpi-sub">Benchmark · 135.4 KB MLP</div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-title">Web Attack Recall</div>
                     <div class="kpi-val">84.0%</div>
-                    <div class="kpi-sub">Brute Force: 73.4%</div>
+                    <div class="kpi-sub">Benchmark · Brute Force 73.4%</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-title">Minimal Streaming</div>
-                    <div class="kpi-val">78.6 µs</div>
-                    <div class="kpi-sub">LogReg · 5.3 KB</div>
+                    <div class="kpi-title">Live Predictions</div>
+                    <div class="kpi-val text-blue" id="kpi-live-preds">0</div>
+                    <div class="kpi-sub" id="kpi-live-preds-sub">Live runtime counter</div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-title">Signed Artifacts</div>
-                    <div class="kpi-val">12 / 12</div>
-                    <div class="kpi-sub">SHA-256 verified</div>
+                    <div class="kpi-val" id="kpi-models-val">12 / 12</div>
+                    <div class="kpi-sub" id="kpi-models-sub">SHA-256 verified</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-title">Blocked Events</div>
+                    <div class="kpi-title">Blocked / Alerts</div>
                     <div class="kpi-val text-red" id="kpi-blocked-total">0</div>
-                    <div class="kpi-sub">Live session counter</div>
+                    <div class="kpi-sub" id="kpi-blocked-sub">Live session &amp; ACL counter</div>
                 </div>
             </section>
 
@@ -463,7 +463,8 @@
                             </div>
                             <div class="panel-actions">
                                 <button id="stream-toggle-btn" class="btn btn-primary" onclick="toggleStream()">Start Stream</button>
-                                <button class="btn btn-secondary" onclick="scanLiveHostSockets()">Scan Live Host Sockets</button>
+                                <button class="btn btn-secondary" onclick="runRealSampleBurst(10)">Run 10 Real Flows</button>
+                                <button id="live-sockets-btn" class="btn btn-secondary" onclick="scanLiveHostSockets()">Scan Live Host Sockets</button>
                                 <button class="btn btn-secondary" onclick="clearStreamTable()">Clear</button>
                                 <div class="rate-selector">
                                     <span>Rate</span>
@@ -652,27 +653,27 @@
                     <div class="sliders-row">
                         <div class="slider-card">
                             <div class="slider-head"><span>Rate</span><b id="feat-rate-val">0</b></div>
-                            <input type="range" id="feat-rate" class="flat-slider" min="0" max="1500" value="980" oninput="document.getElementById('feat-rate-val').innerText=this.value">
+                            <input type="range" id="feat-rate" class="flat-slider" min="0" max="1500" value="980" oninput="document.getElementById('feat-rate-val').innerText=this.value" onchange="executeInspection()">
                         </div>
                         <div class="slider-card">
                             <div class="slider-head"><span>SYN Count</span><b id="feat-syn-val">0</b></div>
-                            <input type="range" id="feat-syn" class="flat-slider" min="0" max="50" value="18" oninput="document.getElementById('feat-syn-val').innerText=this.value">
+                            <input type="range" id="feat-syn" class="flat-slider" min="0" max="50" value="18" oninput="document.getElementById('feat-syn-val').innerText=this.value" onchange="executeInspection()">
                         </div>
                         <div class="slider-card">
                             <div class="slider-head"><span>ACK Count</span><b id="feat-ack-val">0</b></div>
-                            <input type="range" id="feat-ack" class="flat-slider" min="0" max="50" value="12" oninput="document.getElementById('feat-ack-val').innerText=this.value">
+                            <input type="range" id="feat-ack" class="flat-slider" min="0" max="50" value="12" oninput="document.getElementById('feat-ack-val').innerText=this.value" onchange="executeInspection()">
                         </div>
                         <div class="slider-card">
                             <div class="slider-head"><span>Tot size</span><b id="feat-size-val">0</b></div>
-                            <input type="range" id="feat-size" class="flat-slider" min="10" max="1500" value="90" oninput="document.getElementById('feat-size-val').innerText=this.value">
+                            <input type="range" id="feat-size" class="flat-slider" min="10" max="1500" value="90" oninput="document.getElementById('feat-size-val').innerText=this.value" onchange="executeInspection()">
                         </div>
                         <div class="slider-card">
                             <div class="slider-head"><span>IAT</span><b id="feat-iat-val">0</b></div>
-                            <input type="range" id="feat-iat" class="flat-slider" min="0" max="500" step="0.5" value="1.2" oninput="document.getElementById('feat-iat-val').innerText=this.value">
+                            <input type="range" id="feat-iat" class="flat-slider" min="0" max="500" step="0.5" value="1.2" oninput="document.getElementById('feat-iat-val').innerText=this.value" onchange="executeInspection()">
                         </div>
                         <div class="slider-card">
                             <div class="slider-head"><span>Header Length</span><b id="feat-hdr-val">0</b></div>
-                            <input type="range" id="feat-hdr" class="flat-slider" min="20" max="65535" step="100" value="65535" oninput="document.getElementById('feat-hdr-val').innerText=this.value">
+                            <input type="range" id="feat-hdr" class="flat-slider" min="20" max="65535" step="100" value="65535" oninput="document.getElementById('feat-hdr-val').innerText=this.value" onchange="executeInspection()">
                         </div>
                     </div>
 
@@ -752,6 +753,7 @@
                             <p class="panel-sub">Draft iptables and Suricata policy rules synced with inspected detections</p>
                         </div>
                         <div class="panel-actions">
+                            <button class="btn btn-sm btn-primary" onclick="openAuditReportModal()">Audit Report</button>
                             <button class="btn btn-sm btn-secondary" onclick="exportIptablesRules()">Export iptables (.sh)</button>
                             <button class="btn btn-sm btn-secondary" onclick="exportSnortRules()">Export Suricata (.rules)</button>
                             <button class="btn btn-sm btn-outline" onclick="resetFirewallRules()">Reset Rules</button>
@@ -879,7 +881,7 @@
                     <div style="margin-top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                         <button class="btn btn-primary" onclick="generateDemoDataset()">Load Real CICIoT2023 Sample (200 Flows)</button>
                         <button class="btn btn-secondary" onclick="exportBatchReportJson()">Export JSON</button>
-                        <button class="btn btn-secondary" onclick="printSocAuditReport()">Printable Report</button>
+                        <button class="btn btn-secondary" onclick="openAuditReportModal()">Audit Report (Printable)</button>
                         <span id="batch-file-status" class="mono" style="font-size: 0.76rem; color: var(--ink-muted);">No capture scanned yet</span>
                     </div>
 
@@ -989,6 +991,9 @@
                             </div>
                             <div class="chart-box" style="height: 170px;">
                                 <canvas id="phase2CompareChart"></canvas>
+                            </div>
+                            <div class="inline-note" id="p2-sim-note" style="display: block; margin-top: 8px; background: var(--bg-surface); border-color: var(--border); color: var(--ink-secondary);">
+                                Click <b>Compare vs. Cloud WAN</b> to load measured 256 MB benchmark stats plus a live runtime inference probe.
                             </div>
                         </div>
 
@@ -1130,6 +1135,7 @@
                                     <option value="/api/v1/alerts">GET /api/v1/alerts</option>
                                     <option value="/api/v1/predict">POST /api/v1/predict</option>
                                     <option value="/api/v1/predict/adaptive">POST /api/v1/predict/adaptive</option>
+                                    <option value="/api/v1/fr5/sweep">POST /api/v1/fr5/sweep</option>
                                     <option value="/api/v1/predict/batch">POST /api/v1/predict/batch</option>
                                     <option value="/api/v1/phase2/summary">GET /api/v1/phase2/summary</option>
                                     <option value="/api/v1/phase2/predict-policy">POST /api/v1/phase2/predict-policy</option>
@@ -1316,6 +1322,27 @@
                 <span>Fog-IDS · RAGHUNATHAREDDY GR (R23EA094) · Guide: Dr. Supreeth S</span>
                 <span>UN SDG 9 &amp; SDG 7 · REVA University · 2026-27</span>
             </footer>
+        </div>
+    </div>
+
+    <!-- In-Page Printable Threat & Policy Audit Report Modal (No popup blockers!) -->
+    <div id="audit-report-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="audit-modal-title" onclick="if(event.target===this) closeAuditReportModal()">
+        <div class="modal-dialog">
+            <div class="modal-toolbar no-print">
+                <div>
+                    <h2 id="audit-modal-title">Fog-IDS Threat &amp; Policy Audit Report</h2>
+                    <span id="audit-modal-status" class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">Ready</span>
+                </div>
+                <div class="panel-actions">
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="refreshAuditReportData()">Refresh Live Data</button>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="downloadAuditReportHtml()">Download (.html)</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="printAuditReportNow()">Print / Save PDF</button>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="closeAuditReportModal()">Close</button>
+                </div>
+            </div>
+            <div class="modal-body" id="audit-report-content">
+                <p style="color: var(--ink-muted);">Fetching live telemetry, ACL rules, SIEM alerts, fleet state, and Phase-2 summary...</p>
+            </div>
         </div>
     </div>
 

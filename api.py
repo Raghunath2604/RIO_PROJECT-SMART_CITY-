@@ -57,7 +57,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Accept", "X-Request-ID", "X-API-Key"],
     expose_headers=["X-Request-ID", "X-Process-Time-Ms"],
 )
@@ -386,8 +386,15 @@ class AdaptiveFlowRequest(BaseModel):
     task: Optional[str] = "8class"
     cpu_pct: Optional[float] = Field(None, description="Optional simulated CPU percentage for live FR5 hysteresis testing")
     force_step: Optional[bool] = Field(True, description="Bypass dwell lock for deliberate API tier-step tests")
+    prev_tier: Optional[str] = Field(None, description="Optional previous FR5 tier (FULL/REDUCED/MINIMAL) for deterministic stateless calls")
     include_explanation: Optional[bool] = Field(False, description="Include local feature attributions")
     src_ip: Optional[str] = Field(None, description="Optional source IP to check against active software ACL rules")
+
+
+class FR5SweepRequest(BaseModel):
+    cpu_sequence: List[float] = Field(default=[20, 60, 90, 72, 35], description="2 to 12 CPU load percentages")
+    features: Optional[Union[Dict[str, float], List[float]]] = None
+    task: Optional[str] = "8class"
 
 
 class FirewallRuleRequest(BaseModel):
@@ -889,6 +896,11 @@ def predict_adaptive_flow(req: AdaptiveFlowRequest):
             feat_dict = {f: float(req.features[i]) if i < len(req.features) else 0.0 for i, f in enumerate(FEATURES)}
         vec = np.array([feat_dict.get(f, 0.0) for f in FEATURES], dtype=np.float64).reshape(1, -1)
         with _TIER_LOCK:
+            if req.prev_tier is not None:
+                pt = str(req.prev_tier).upper()
+                if pt not in ("FULL", "REDUCED", "MINIMAL"):
+                    raise HTTPException(status_code=400, detail=f"Invalid prev_tier '{pt}'. Valid: ['FULL', 'MINIMAL', 'REDUCED']")
+                tier_switcher.current_tier = pt
             if req.cpu_pct is not None:
                 if not math.isfinite(float(req.cpu_pct)):
                     raise HTTPException(status_code=400, detail="'cpu_pct' must be a finite number between 0 and 100.")
@@ -968,6 +980,70 @@ def predict_adaptive_flow(req: AdaptiveFlowRequest):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
+
+
+@app.post("/api/v1/fr5/sweep", tags=["Inference"])
+def run_fr5_atomic_sweep(req: Optional[FR5SweepRequest] = None):
+    """Runs an atomic FR5 hysteresis sweep with real local ML inference at each step."""
+    body = req or FR5SweepRequest()
+    if not (2 <= len(body.cpu_sequence) <= 12):
+        raise HTTPException(status_code=400, detail="'cpu_sequence' must contain 2 to 12 values.")
+    cpu_seq = [max(0.0, min(100.0, float(v))) for v in body.cpu_sequence]
+    from src.infer import get_preset_attack_samples
+    default_feat = next((v for k, v in get_preset_attack_samples().items() if "DDoS-SYN_Flood" in k), None) or {f: 0.0 for f in FEATURES}
+    raw_feat = body.features if body.features is not None else default_feat
+    if isinstance(raw_feat, (list, tuple)):
+        feat_dict = {f: float(raw_feat[i]) if i < len(raw_feat) else 0.0 for i, f in enumerate(FEATURES)}
+    else:
+        feat_dict = dict(raw_feat)
+    tier_map = {"FULL": "LightGBM", "REDUCED": "CompactMLP", "MINIMAL": "LogReg"}
+    cur = "FULL"
+    steps = []
+    for idx, cpu_val in enumerate(cpu_seq):
+        prev = cur
+        if cur == "FULL":
+            if cpu_val >= 75.0:
+                cur = "MINIMAL"
+            elif cpu_val >= 45.0:
+                cur = "REDUCED"
+        elif cur == "REDUCED":
+            if cpu_val >= 75.0:
+                cur = "MINIMAL"
+            elif cpu_val <= 40.0:
+                cur = "FULL"
+        elif cur == "MINIMAL":
+            if cpu_val <= 40.0:
+                cur = "FULL"
+            elif cpu_val <= 70.0:
+                cur = "REDUCED"
+        model_sel = tier_map[cur]
+        res = inference_engine.predict_sample(feat_dict, model_name=model_sel, task=body.task or "8class")
+        _record_prediction(res["category"])
+        _DRIFT.record(res["category"], float(res["confidence"]), float(res["latency_us"]))
+        if idx == 0:
+            behavior = "Initial state"
+        elif cur == prev:
+            behavior = "HOLD — prevented flapping" if (68.0 <= cpu_val <= 74.9 and cur == "MINIMAL") or (40.1 <= cpu_val <= 44.9 and cur == "REDUCED") else "HOLD (5% deadband)"
+        elif cpu_val > cpu_seq[idx - 1]:
+            behavior = "Escalate up"
+        else:
+            behavior = "Recover down"
+        steps.append({
+            "step": idx + 1,
+            "cpu_pct": cpu_val,
+            "active_tier": cur,
+            "model_selected": model_sel,
+            "prediction": res["category"],
+            "confidence": round(float(res["confidence"]), 4),
+            "latency_us": round(float(res["latency_us"]), 2),
+            "behavior": behavior,
+        })
+    return {
+        "success": True,
+        "hysteresis_buffer_pct": tier_switcher.hysteresis,
+        "dwell_seconds": tier_switcher.dwell_time,
+        "steps": steps,
+    }
 
 
 @app.post("/api/v1/predict/batch", tags=["Inference"])
@@ -1072,6 +1148,14 @@ async def analyze_csv_file(
 
         df["predicted_label"] = pred_labels
         summary_counts = df["predicted_label"].value_counts().to_dict()
+        for lab, cnt in summary_counts.items():
+            with _METRICS_LOCK:
+                _METRICS["predictions_total"] += int(cnt)
+                if str(lab) not in ("Benign", "BenignTraffic", "0"):
+                    _METRICS["attacks_detected_total"] += int(cnt)
+        per_us = (elapsed_s / max(1, len(df))) * 1e6
+        for lab in list(pred_labels[:50]):
+            _DRIFT.record(str(lab), 1.0, per_us)
         threat_breakdown = {}
         for lab, cnt in summary_counts.items():
             cat = FINE_TO_CATEGORY.get(lab, lab) if task == "34class" else lab
@@ -1100,12 +1184,20 @@ async def analyze_csv_file(
 
 @app.get("/api/v1/alerts", tags=["SIEM"])
 def get_recent_alerts(limit: int = Query(50, ge=1, le=500)):
-    """Returns recent structured SIEM alerts from logs/alerts.jsonl."""
+    """Returns recent structured SIEM alerts from logs/alerts.jsonl (newest first)."""
     records = security_logger.get_recent_alerts(limit=limit)
+    total_cnt = len(records)
+    try:
+        if os.path.exists(security_logger.log_file):
+            with open(security_logger.log_file, "r", encoding="utf-8", errors="ignore") as f:
+                total_cnt = sum(1 for ln in f if ln.strip())
+    except Exception:
+        pass
     return {
         "success": True,
         "count": len(records),
-        "alerts": records
+        "total_count": total_cnt,
+        "alerts": list(reversed(records)),
     }
 
 

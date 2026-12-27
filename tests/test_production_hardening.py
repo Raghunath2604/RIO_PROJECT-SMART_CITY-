@@ -387,6 +387,54 @@ def test_security_logger_thread_safety(tmp_path):
     for t in threads:
         t.join()
 
+    # Log entries preserve JSON validity
     lines = [ln for ln in open(log_file, encoding="utf-8").read().splitlines() if ln.strip()]
     assert len(lines) == 25
     assert all(isinstance(json.loads(ln), dict) for ln in lines)
+
+
+@pytest.mark.parametrize("client", [vercel_client, local_client])
+def test_cors_allows_delete_and_fr5_atomic_sweep(client):
+    pre = client.options(
+        "/api/v1/firewall/rules/FW-9999",
+        headers={"Origin": "https://example.com", "Access-Control-Request-Method": "DELETE"},
+    )
+    assert pre.status_code == 200
+    assert "DELETE" in pre.headers.get("access-control-allow-methods", "")
+
+    sw = client.post("/api/v1/fr5/sweep", json={"cpu_sequence": [20, 60, 90, 72, 35], "task": "8class"})
+    assert sw.status_code == 200
+    tiers = [s["active_tier"] for s in sw.json()["steps"]]
+    assert tiers == ["FULL", "REDUCED", "MINIMAL", "MINIMAL", "FULL"]
+    assert "HOLD" in sw.json()["steps"][3]["behavior"]
+
+    # Stateless prev_tier honors MINIMAL deadband hold at 72% CPU
+    hold = client.post(
+        "/api/v1/predict/adaptive",
+        json={"features": {"Rate": 100.0}, "cpu_pct": 72, "prev_tier": "MINIMAL"},
+    )
+    assert hold.status_code == 200
+    assert hold.json()["active_tier"] == "MINIMAL"
+
+    al = client.get("/api/v1/alerts?limit=5")
+    assert al.status_code == 200
+    assert "total_count" in al.json()
+
+
+def test_vercel_live_telemetry_and_sim_live_probe():
+    rt = vercel_client.get("/api/v1/system/live")
+    assert rt.status_code == 200
+    d = rt.json()
+    assert d["mode"] == "serverless_runtime"
+    assert d["cpu_pct"] is None
+    assert d["raw_packet_sniffing"] is False
+    assert d["instance_id"] and isinstance(d["cpu_time_s"], (int, float))
+    assert "requests_total" in d and "predictions_total" in d and "drift_status" in d
+
+    rs = vercel_client.post(
+        "/api/v1/phase2/simulate-cloud-vs-fog",
+        json={"profile_name": "Fog-Pi4-Sim-256MB", "model_mode": "CompactMLP-INT8"},
+    )
+    assert rs.status_code == 200
+    assert "live_probe" in rs.json()
+    assert rs.json()["live_probe"]["latency_us"] > 0

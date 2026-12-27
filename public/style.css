@@ -1732,3 +1732,151 @@ code, pre, .mono {
     .hero-stat { padding: 10px 11px; }
     .hero-stat b { font-size: 1.08rem; }
 }
+
+/* ==========================================================================
+   In-Page Printable Threat & Policy Audit Report Modal
+   ========================================================================== */
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(16, 24, 21, 0.54);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    padding: 20px;
+    overflow-y: auto;
+    align-items: flex-start;
+    justify-content: center;
+}
+.modal-backdrop.open { display: flex; }
+
+.modal-dialog {
+    width: 100%;
+    max-width: 980px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 28px 64px -20px rgba(10, 22, 18, 0.45);
+    overflow: hidden;
+    margin: auto 0;
+}
+
+.modal-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-toolbar h2 {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    color: var(--ink);
+    line-height: 1.15;
+}
+
+.modal-body {
+    padding: 22px 26px;
+    max-height: calc(100vh - 130px);
+    overflow-y: auto;
+    color: var(--ink);
+    font-size: 0.80rem;
+    line-height: 1.48;
+}
+
+.report-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+.report-head h1 {
+    font-family: var(--font-serif);
+    font-size: 1.38rem;
+    color: var(--ink);
+    margin: 0 0 3px 0;
+}
+.report-meta { font-size: 0.72rem; color: var(--ink-muted); font-family: var(--font-mono); }
+.report-section { margin-top: 16px; page-break-inside: avoid; }
+.report-section h3 {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+}
+.report-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+}
+@media (max-width: 720px) {
+    .report-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .modal-backdrop { padding: 8px; }
+    .modal-body { padding: 14px; }
+}
+.report-kpi {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: var(--bg-subtle);
+}
+.report-kpi span { display: block; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); font-weight: 600; }
+.report-kpi b { display: block; font-family: var(--font-mono); font-size: 0.96rem; color: var(--ink); margin-top: 2px; }
+.report-table { width: 100%; border-collapse: collapse; font-size: 0.71rem; }
+.report-table th, .report-table td {
+    border: 1px solid #d5dcd5;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+}
+.report-table th { background: #f2f5f2; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.03em; color: #2b3530; }
+.report-table tr { page-break-inside: avoid; }
+.report-note {
+    margin-top: 8px;
+    padding: 8px 11px;
+    border: 1px solid var(--warn-border);
+    background: var(--warn-bg);
+    border-radius: 6px;
+    font-size: 0.71rem;
+    color: var(--warn);
+}
+
+@media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    html, body { background: #ffffff !important; height: auto !important; overflow: visible !important; }
+    body.printing-audit-report .layout-wrapper { display: none !important; }
+    body.printing-audit-report #audit-report-modal {
+        display: block !important;
+        position: static !important;
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+    body.printing-audit-report .modal-dialog {
+        max-width: 100% !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+    body.printing-audit-report .no-print { display: none !important; }
+    body.printing-audit-report .modal-body {
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+}

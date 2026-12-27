@@ -16,6 +16,7 @@ import ipaddress
 import json
 import math
 import os
+import platform
 import re
 import sys
 import threading
@@ -61,7 +62,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Accept", "X-Request-ID", "X-API-Key"],
     expose_headers=["X-Request-ID", "X-Process-Time-Ms"],
 )
@@ -259,6 +260,26 @@ async def add_security_and_telemetry_headers(request: Request, call_next):
 ENGINE = PureMLEngine(BUNDLE_PATH)
 _STATE_LOCK = threading.Lock()
 _START_TIME = time.time()
+_INSTANCE_ID = uuid.uuid4().hex[:8]
+_VALID_TIERS = {"FULL", "REDUCED", "MINIMAL"}
+
+
+def _read_process_rss_mb() -> Optional[float]:
+    try:
+        if os.path.exists("/proc/self/status"):
+            with open("/proc/self/status", "r", encoding="utf-8", errors="ignore") as f:
+                for ln in f:
+                    if ln.startswith("VmRSS:"):
+                        kb = float(ln.split()[1])
+                        return round(kb / 1024.0, 2)
+    except Exception:
+        pass
+    try:
+        import resource
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return round((rss / (1024.0 * 1024.0)) if sys.platform == "darwin" else (rss / 1024.0), 2)
+    except Exception:
+        return None
 
 with open(PHASE2_PATH, "r", encoding="utf-8") as _pf:
     PHASE2_DATA: Dict[str, Any] = json.load(_pf)
@@ -348,6 +369,7 @@ def health_check():
         "mode": "Real ML Edge Runtime (Verified Pure-Python Weights)",
         "version": app.version,
         "bundle_version": ENGINE.version,
+        "instance_id": _INSTANCE_ID,
         "timestamp": time.time(),
         "ml_models_loaded": len(ENGINE.models),
         "available_models_count": len(ENGINE.catalog),
@@ -418,21 +440,39 @@ def get_sample_flows(limit: int = Query(200, ge=1, le=200)):
 
 @app.get("/api/v1/system/live", tags=["System"])
 def get_live_system_telemetry():
-    """Honest runtime telemetry for Vercel serverless (never fabricates host CPU/RAM or fake socket IPs)."""
+    """Live Vercel serverless runtime telemetry (real process/API/drift counters; never fabricates host NIC/socket access)."""
     with _STATE_LOCK:
         tier = ENGINE.fr5.current_tier
         alert_cnt = len(SESSION_ALERTS)
+    with _METRICS_LOCK:
+        snap = dict(_METRICS)
+    avg_ms = snap["total_latency_ms"] / max(1, snap["requests_total"])
+    drift = _DRIFT.snapshot()
     return {
         "success": True,
         "mode": "serverless_runtime",
+        "instance_id": _INSTANCE_ID,
+        "region": os.getenv("VERCEL_REGION") or "local-serverless",
+        "python_version": platform.python_version(),
         "ml_models_loaded": len(ENGINE.models),
         "active_fr5_tier": tier,
         "session_alerts_count": alert_cnt,
         "uptime_s": round(time.time() - _START_TIME, 1),
+        "process_rss_mb": _read_process_rss_mb(),
+        "cpu_time_s": round(time.process_time(), 3),
+        "requests_total": snap["requests_total"],
+        "predictions_total": snap["predictions_total"],
+        "attacks_detected_total": snap["attacks_detected_total"],
+        "blocked_by_firewall_total": snap["blocked_by_firewall_total"],
+        "avg_latency_ms": round(avg_ms, 2),
+        "drift_status": drift["status"],
+        "drift_psi": drift["psi_drift_score"],
+        "p50_latency_us": drift["p50_latency_us"],
+        "p95_latency_us": drift["p95_latency_us"],
         "cpu_pct": None,
         "ram_pct": None,
         "raw_packet_sniffing": False,
-        "note": "Vercel serverless containers expose no host NIC/socket access. Run 'python cli.py serve' locally for real psutil CPU, RAM, NIC rates, and active TCP/UDP sockets.",
+        "note": "Vercel serverless containers expose no host NIC/socket access. Runtime counters, RSS, CPU time, ML predictions, and drift metrics above are live. Run 'START_DEMO.bat' locally for psutil host NIC/sockets.",
     }
 
 
@@ -656,6 +696,10 @@ def predict_adaptive_flow(req: Dict[str, Any]):
     include_xai = bool(req.get("include_explanation", False))
     cpu_parsed = _parse_cpu_pct(req.get("cpu_pct", None))
     force_step = bool(req.get("force_step", True))
+    prev_tier_raw = req.get("prev_tier", None)
+    prev_tier = str(prev_tier_raw).upper() if prev_tier_raw is not None else None
+    if prev_tier is not None and prev_tier not in _VALID_TIERS:
+        raise HTTPException(status_code=400, detail=f"Invalid prev_tier '{prev_tier}'. Valid: {sorted(_VALID_TIERS)}")
 
     if cpu_parsed is None:
         vec, _ = ENGINE.normalize_features(raw_feat)
@@ -670,6 +714,8 @@ def predict_adaptive_flow(req: Dict[str, Any]):
         cpu_obs = cpu_parsed
 
     with _STATE_LOCK:
+        if prev_tier is not None:
+            ENGINE.fr5.current_tier = prev_tier
         tier, model_selected, dwell_locked = ENGINE.fr5.evaluate(cpu_obs, force_step=force_step)
 
     res = ENGINE.predict_dict(raw_feat, model_name=model_selected, task=task, include_explanation=include_xai)
@@ -695,6 +741,55 @@ def predict_adaptive_flow(req: Dict[str, Any]):
         "dwell_seconds": ENGINE.fr5.dwell_s,
         "dwell_locked": dwell_locked,
         "feature_attributions": res["feature_attributions"],
+    }
+
+
+@app.post("/api/v1/fr5/sweep", tags=["Inference"])
+def run_fr5_atomic_sweep(req: Optional[Dict[str, Any]] = None):
+    """Runs an atomic FR5 hysteresis sweep on one instance with real ML inference per step."""
+    from pure_ml_engine import FR5HysteresisState
+
+    body = req or {}
+    seq_raw = body.get("cpu_sequence", [20, 60, 90, 72, 35])
+    if not isinstance(seq_raw, list) or not (2 <= len(seq_raw) <= 12):
+        raise HTTPException(status_code=400, detail="'cpu_sequence' must be a list of 2 to 12 numbers.")
+    cpu_seq = [_parse_cpu_pct(v) for v in seq_raw]
+    raw_feat = body.get("features") or ENGINE.presets.get("DDoS-SYN_Flood", {}).get("features") or {"Rate": 1000.0}
+    task = str(body.get("task", "8class"))
+
+    ctrl = FR5HysteresisState()
+    steps = []
+    prev_tier = None
+    for idx, cpu_val in enumerate(cpu_seq):
+        tier, model_sel, _ = ctrl.evaluate(cpu_val, force_step=True)
+        res = ENGINE.predict_dict(raw_feat, model_name=model_sel, task=task, include_explanation=False)
+        _record_prediction(res["category"])
+        _DRIFT.record(res["category"], float(res["confidence"]), float(res["latency_us"]))
+        if idx == 0:
+            behavior = "Initial state"
+        elif tier == prev_tier:
+            behavior = "HOLD — prevented flapping" if (68.0 <= cpu_val <= 74.9 and tier == "MINIMAL") or (40.1 <= cpu_val <= 44.9 and tier == "REDUCED") else "HOLD (5% deadband)"
+        elif cpu_val > cpu_seq[idx - 1]:
+            behavior = "Escalate up"
+        else:
+            behavior = "Recover down"
+        prev_tier = tier
+        steps.append({
+            "step": idx + 1,
+            "cpu_pct": cpu_val,
+            "active_tier": tier,
+            "model_selected": model_sel,
+            "prediction": res["category"],
+            "confidence": res["confidence"],
+            "latency_us": res["latency_us"],
+            "behavior": behavior,
+        })
+    return {
+        "success": True,
+        "instance_id": _INSTANCE_ID,
+        "hysteresis_buffer_pct": ctrl.hysteresis,
+        "dwell_seconds": ctrl.dwell_s,
+        "steps": steps,
     }
 
 
@@ -755,6 +850,11 @@ async def analyze_csv_file(
 
     counts = Counter(p["category"] for p in batch_res["predictions"])
     n_tot = len(batch_res["predictions"])
+    for p in batch_res["predictions"]:
+        _record_prediction(p["category"])
+    sample_lat_us = float(batch_res.get("per_flow_latency_us", 0.0))
+    for p in batch_res["predictions"][:50]:
+        _DRIFT.record(p["category"], float(p.get("confidence", 0.0)), sample_lat_us)
     breakdown = {}
     for lab, cnt in counts.most_common():
         sev, _ = THREAT_LEVELS.get(lab, ("High", "orange"))
@@ -786,10 +886,12 @@ async def analyze_csv_file(
 @app.get("/api/v1/alerts", tags=["SIEM"])
 def get_recent_alerts(limit: int = Query(50, ge=1, le=200)):
     with _STATE_LOCK:
+        total_cnt = len(SESSION_ALERTS)
         snap = list(SESSION_ALERTS[:limit])
     return {
         "success": True,
         "count": len(snap),
+        "total_count": total_cnt,
         "alerts": snap,
     }
 
@@ -851,6 +953,10 @@ def simulate_cloud_vs_fog_measured(req: Dict[str, Any]):
     cld_p50 = float(cloud.get("latency_p50_ms") or cld_mean) if cloud else fog_p50
     fog_e = float(fog.get("energy_j_per_1k_flows") or 1.0)
     cld_e = float(cloud.get("energy_j_per_1k_flows") or 1.0) if cloud else fog_e
+    # Also execute one real-time live inference call on the active serverless runtime
+    live_model = "LogReg" if "LogReg" in model_mode else ("CompactMLP" if "MLP" in model_mode else "LightGBM")
+    sample_feat = ENGINE.presets.get("DDoS-SYN_Flood", {}).get("features") or {"Rate": 1000.0}
+    live_res = ENGINE.predict_dict(sample_feat, model_name=live_model, task="8class", include_explanation=False)
     return {
         "success": True,
         "execution_mode": "measured_phase2_benchmark",
@@ -859,6 +965,12 @@ def simulate_cloud_vs_fog_measured(req: Dict[str, Any]):
         "speedup_vs_cloud": round(cld_mean / max(1e-6, fog_mean), 2),
         "p50_speedup_vs_cloud": round(cld_p50 / max(1e-6, fog_p50), 2),
         "energy_reduction_vs_cloud": round(cld_e / max(1e-6, fog_e), 2),
+        "live_probe": {
+            "model_used": live_res["model_used"],
+            "prediction": live_res["category"],
+            "latency_us": live_res["latency_us"],
+            "instance_id": _INSTANCE_ID,
+        },
     }
 
 

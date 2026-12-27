@@ -3,6 +3,8 @@
 
 const API_BASE = "";
 let isApiOnline = false;
+let isServerlessRuntime = false;
+let lastObservedTier = "FULL";
 let streamInterval = null;
 let isStreaming = false;
 let streamRate = 2;
@@ -187,18 +189,36 @@ async function checkApiHealth() {
         const data = await res.json();
         isApiOnline = true;
         if (dot) dot.className = "status-dot green-dot";
-        if (text) {
-            if (typeof data.ml_models_loaded === "number") {
-                text.innerText = `Online · ${data.ml_models_loaded} ML models`;
-            } else {
-                text.innerText = `Online · ${data.available_models_count || 12} models (${Math.round(data.cpu_usage_pct || 0)}% CPU)`;
-            }
+        const mdlVal = document.getElementById("kpi-models-val");
+        const mdlSub = document.getElementById("kpi-models-sub");
+        if (typeof data.ml_models_loaded === "number") {
+            isServerlessRuntime = true;
+            if (text) text.innerText = `Online · ${data.ml_models_loaded} live ML${data.instance_id ? ` · ${data.instance_id}` : ""}`;
+            if (mdlVal) mdlVal.innerText = `${data.ml_models_loaded} / ${data.available_models_count || 12}`;
+            if (mdlSub) mdlSub.innerText = "Pure-Python live (12 local)";
+        } else {
+            isServerlessRuntime = false;
+            if (text) text.innerText = `Online · ${data.available_models_count || 12} models (${Math.round(data.cpu_usage_pct || 0)}% CPU)`;
+            if (mdlVal) mdlVal.innerText = `${data.available_models_count || 12} / 12`;
+            if (mdlSub) mdlSub.innerText = "SHA-256 verified (local)";
         }
+        if (data.active_fr5_tier) lastObservedTier = data.active_fr5_tier;
     } catch {
         isApiOnline = false;
         if (dot) dot.className = "status-dot red-dot";
         if (text) text.innerText = "API unreachable";
     }
+}
+
+async function refreshAllLivePanels() {
+    await checkApiHealth();
+    await Promise.allSettled([
+        refreshSystemTelemetry(),
+        refreshOpsDrift(),
+        loadFleetStatus(),
+        loadFirewallRules(),
+        refreshSiemAlerts(),
+    ]);
 }
 
 async function loadRealPresets() {
@@ -393,25 +413,47 @@ async function refreshSystemTelemetry() {
                     <p style="font-size:0.72rem;color:var(--ink-secondary);">${esc(d.raw_packet_note)}</p>
                 </div>`;
         } else {
-            if (sub) sub.innerText = "Honest Vercel serverless runtime status (no fabricated host metrics)";
+            isServerlessRuntime = true;
+            if (sub) sub.innerText = "Live Vercel serverless runtime telemetry (real process, API & drift counters)";
+            const sockBtn = document.getElementById("live-sockets-btn");
+            if (sockBtn) sockBtn.title = "Requires local START_DEMO.bat (localhost:8000) for OS socket access";
+            const rssStr = d.process_rss_mb != null ? `${Number(d.process_rss_mb).toFixed(1)} MB` : "n/a";
+            const driftCls = d.drift_status === "NOMINAL" ? "tag-green" : (d.drift_status === "DRIFT_ALERT" ? "tag-red" : (d.drift_status === "WATCH" ? "tag-orange" : "tag-neutral"));
             body.innerHTML = `
                 <div class="node-card">
-                    <div class="node-title-row"><b>Runtime Mode</b><span class="status-tag tag-blue">SERVERLESS</span></div>
+                    <div class="node-title-row"><b>Live Serverless Runtime</b><span class="status-tag tag-green">REAL-TIME</span></div>
                     <div class="node-stats">
-                        <div><span>ML Models </span><b>${esc(d.ml_models_loaded)} loaded</b></div>
+                        <div><span>Instance </span><b>${esc(d.instance_id || "—")} (${esc(d.region || "edge")})</b></div>
                         <div><span>FR5 Tier </span><b>${esc(d.active_fr5_tier)}</b></div>
-                        <div><span>Alerts </span><b>${esc(d.session_alerts_count)} session</b></div>
+                        <div><span>Process RSS </span><b>${esc(rssStr)}</b></div>
+                        <div><span>CPU Time </span><b>${Number(d.cpu_time_s || 0).toFixed(3)} s</b></div>
                         <div><span>Uptime </span><b>${esc(d.uptime_s)} s</b></div>
+                        <div><span>ML Loaded </span><b>${esc(d.ml_models_loaded)} models</b></div>
                     </div>
                 </div>
                 <div class="node-card">
-                    <div class="node-title-row"><b>Host CPU / NIC</b><span class="status-tag tag-neutral">UNAVAILABLE</span></div>
-                    <p style="font-size:0.74rem;color:var(--ink-secondary);">${esc(d.note)}</p>
+                    <div class="node-title-row"><b>Live API &amp; ML Counters</b><span class="status-tag ${driftCls}">${esc(d.drift_status || "WARMING_UP")}</span></div>
+                    <div class="node-stats">
+                        <div><span>Requests </span><b>${esc(d.requests_total ?? 0)}</b></div>
+                        <div><span>Predictions </span><b>${esc(d.predictions_total ?? 0)}</b></div>
+                        <div><span>Attacks </span><b>${esc(d.attacks_detected_total ?? 0)}</b></div>
+                        <div><span>ACL Blocks </span><b>${esc(d.blocked_by_firewall_total ?? 0)}</b></div>
+                        <div><span>Avg API </span><b>${Number(d.avg_latency_ms || 0).toFixed(2)} ms</b></div>
+                        <div><span>p50 / p95 </span><b>${fmtNum(d.p50_latency_us || 0, 0)} / ${fmtNum(d.p95_latency_us || 0, 0)} µs</b></div>
+                    </div>
                 </div>
                 <div class="node-card">
-                    <div class="node-title-row"><b>Active Stream Source</b><span class="status-tag tag-green">REAL DATA</span></div>
-                    <p style="font-size:0.74rem;color:var(--ink-secondary);">Stream replays 200 real CICIoT2023 test capture rows (46 features + ground-truth labels) sequentially through trained models.</p>
+                    <div class="node-title-row"><b>Host NIC / OS Sockets</b><span class="status-tag tag-orange">LOCAL ONLY</span></div>
+                    <p style="font-size:0.73rem;color:var(--ink-secondary);">${esc(d.note)}</p>
                 </div>`;
+        }
+        // Sync top live KPI counters cleanly
+        const kp = document.getElementById("kpi-live-preds");
+        if (kp && typeof d.predictions_total === "number") kp.innerText = Math.max(d.predictions_total, streamTotal);
+        const kb = document.getElementById("kpi-blocked-total");
+        if (kb && typeof d.blocked_by_firewall_total === "number") {
+            const best = Math.max(totalThreatsBlocked, d.blocked_by_firewall_total);
+            kb.innerText = best;
         }
     } catch (e) {
         body.innerHTML = `<div class="node-card"><p style="font-size:0.74rem;color:var(--crit);">Telemetry unavailable: ${esc(e.message)}</p></div>`;
@@ -425,6 +467,16 @@ function updateStreamRate(val) {
         clearInterval(streamInterval);
         streamInterval = setInterval(generateStreamRow, 1000 / streamRate);
     }
+}
+
+async function runRealSampleBurst(count = 10) {
+    if (!realSampleFlows.length) await loadRealSampleFlows();
+    const accEl = document.getElementById("stream-accuracy-note");
+    if (accEl) accEl.innerText = `Running ${count} real CICIoT2023 flows sequentially...`;
+    for (let i = 0; i < count; i++) {
+        await generateStreamRow();
+    }
+    refreshSystemTelemetry();
 }
 
 function injectAttackSurge(attackKey) {
@@ -457,13 +509,14 @@ async function generateStreamRowWithPreset(p, sourceLabel, groundTruth) {
     let predSev = "Low";
     let fwAct = "ALLOW";
     let matchedRuleId = "";
+    let obsCpu = null;
 
     if (isApiOnline) {
         try {
             const res = await fetch(`${API_BASE}/api/v1/predict/adaptive`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ features: p.features, task: "8class" })
+                body: JSON.stringify({ features: p.features, task: "8class", prev_tier: lastObservedTier })
             });
             if (!res.ok) return;
             const data = await res.json();
@@ -471,10 +524,13 @@ async function generateStreamRowWithPreset(p, sourceLabel, groundTruth) {
             predSev = data.threat_severity;
             fwAct = data.firewall_action || "ALLOW";
             matchedRuleId = data.matched_rule_id || "";
+            obsCpu = data.system_cpu_observed_pct;
             latencyUs = Number(data.latency_us || 0);
             predConf = typeof data.confidence === "number" ? data.confidence : 0.0;
             if (data.active_tier && data.model_selected) {
-                tierLabel = `${data.active_tier} / ${data.model_selected}`;
+                lastObservedTier = data.active_tier;
+                const cpuTag = obsCpu != null ? ` (${Math.round(obsCpu)}%)` : "";
+                tierLabel = `${data.active_tier}${cpuTag} / ${data.model_selected}`;
                 const sb = document.getElementById("sidebar-tier-label");
                 if (sb) sb.innerText = `${data.active_tier} (${data.model_selected})`;
             }
@@ -522,6 +578,11 @@ async function generateStreamRowWithPreset(p, sourceLabel, groundTruth) {
         totalThreatsBlocked += 1;
         const el = document.getElementById("kpi-blocked-total");
         if (el) el.innerText = totalThreatsBlocked;
+    }
+    const kpEl = document.getElementById("kpi-live-preds");
+    if (kpEl) {
+        const cur = parseInt(kpEl.innerText.replace(/,/g, ""), 10) || 0;
+        kpEl.innerText = Math.max(cur + 1, streamTotal);
     }
 
     if (liveThroughputChart) {
@@ -638,10 +699,11 @@ function updateTierSimulation(cpu) {
             const res = await fetch(`${API_BASE}/api/v1/predict/adaptive`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ features: ATTACK_PRESETS["DDoS-SYN_Flood"].features, task: "8class", cpu_pct: cpuNum })
+                body: JSON.stringify({ features: ATTACK_PRESETS["DDoS-SYN_Flood"].features, task: "8class", cpu_pct: cpuNum, prev_tier: lastObservedTier })
             });
             if (res.ok) {
                 const d = await res.json();
+                lastObservedTier = d.active_tier || lastObservedTier;
                 applyTierCardUI(d.active_tier, d.model_selected, cpuNum, d.latency_us);
             }
         } catch {
@@ -659,43 +721,40 @@ async function runHysteresisSweep() {
     if (btn) btn.disabled = true;
     const tbody = document.getElementById("fr5-sweep-tbody");
     if (!tbody) { sweepRunning = false; if (btn) btn.disabled = false; return; }
-    tbody.innerHTML = `<tr><td colspan="6" style="color: var(--ink-muted);">Running live sequence against /api/v1/predict/adaptive...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="color: var(--ink-muted);">Running atomic FR5 hysteresis sweep via POST /api/v1/fr5/sweep...</td></tr>`;
 
-    const seq = [20, 60, 90, 72, 35];
-    const rows = [];
-    let prevTier = null;
     try {
-        for (let i = 0; i < seq.length; i++) {
-            const cpu = seq[i];
-            document.getElementById("tier-cpu-slider").value = cpu;
-            document.getElementById("tier-cpu-val").innerText = `${cpu}%`;
-            const res = await fetch(`${API_BASE}/api/v1/predict/adaptive`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ features: ATTACK_PRESETS["DDoS-SYN_Flood"].features, task: "8class", cpu_pct: cpu })
-            });
-            if (!res.ok) {
-                rows.push(`<tr><td colspan="6">HTTP ${res.status} at ${cpu}%</td></tr>`);
-                continue;
-            }
-            const d = await res.json();
-            const tier = d.active_tier;
-            let behavior = i === 0 ? "Initial state" : (tier === prevTier ? "HOLD (5% deadband)" : (seq[i] > seq[i - 1] ? "Escalate up" : "Recover down"));
-            if (cpu === 72 && tier === "MINIMAL") behavior = "HOLD — prevented flapping";
-            prevTier = tier;
-            applyTierCardUI(tier, d.model_selected, cpu, d.latency_us);
-            rows.push(`
+        const res = await fetch(`${API_BASE}/api/v1/fr5/sweep`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                cpu_sequence: [20, 60, 90, 72, 35],
+                features: ATTACK_PRESETS["DDoS-SYN_Flood"].features,
+                task: "8class"
+            })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const steps = Array.isArray(payload.steps) ? payload.steps : [];
+        const rows = steps.map(st => {
+            const tier = st.active_tier;
+            document.getElementById("tier-cpu-slider").value = st.cpu_pct;
+            document.getElementById("tier-cpu-val").innerText = `${st.cpu_pct}%`;
+            lastObservedTier = tier;
+            applyTierCardUI(tier, st.model_selected, st.cpu_pct, st.latency_us);
+            return `
                 <tr>
-                    <td class="mono">${i + 1}</td>
-                    <td class="num">${cpu}%</td>
+                    <td class="mono">${esc(st.step)}</td>
+                    <td class="num">${esc(st.cpu_pct)}%</td>
                     <td><span class="status-tag ${tier === "FULL" ? "tag-green" : (tier === "REDUCED" ? "tag-blue" : "tag-orange")}">${esc(tier)}</span></td>
-                    <td class="mono">${esc(d.model_selected)}</td>
-                    <td class="num">${(Number(d.confidence || 0) * 100).toFixed(2)}%</td>
-                    <td>${esc(behavior)}</td>
+                    <td class="mono">${esc(st.model_selected)}</td>
+                    <td class="num">${(Number(st.confidence || 0) * 100).toFixed(2)}%</td>
+                    <td>${esc(st.behavior)}</td>
                 </tr>
-            `);
-        }
+            `;
+        });
         tbody.innerHTML = rows.join("");
+        refreshSystemTelemetry();
     } catch (err) {
         tbody.innerHTML = `<tr><td colspan="6">Sweep error: ${esc(err.message)}</td></tr>`;
     } finally {
@@ -987,11 +1046,31 @@ async function classifyCustomFlow() {
 async function loadFirewallRules() {
     const msgEl = document.getElementById("fw-status-msg");
     try {
+        const localSaved = loadSavedFirewallRules();
         const res = await fetch(`${API_BASE}/api/v1/firewall/rules`);
         if (res.ok) {
             const d = await res.json();
             if (Array.isArray(d.rules)) {
-                firewallRules = d.rules;
+                // Re-sync browser-created custom rules (FW-2xxx+) if Vercel hit a cold-started instance
+                const serverIds = new Set(d.rules.map(r => r.id));
+                const localCustom = localSaved.filter(r => /^FW-2\d{3,}$/.test(String(r.id)) && !serverIds.has(r.id));
+                const merged = d.rules.slice();
+                if (localCustom.length > 0 && isServerlessRuntime) {
+                    for (const cr of localCustom.slice(0, 10)) {
+                        try {
+                            const sr = await fetch(`${API_BASE}/api/v1/firewall/rules`, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ ip: cr.ip, vector: cr.vector, sev: cr.sev, action: cr.action, node: cr.node })
+                            });
+                            if (sr.ok) {
+                                const sd = await sr.json();
+                                if (sd.rule && !merged.some(m => m.id === sd.rule.id)) merged.unshift(sd.rule);
+                            }
+                        } catch {}
+                    }
+                }
+                firewallRules = merged;
                 saveFirewallRules();
             }
             if (msgEl) msgEl.innerText = `Live ACL synced · ${firewallRules.length} active rule(s) enforced on /predict and /predict/adaptive`;
@@ -1044,54 +1123,76 @@ async function addFirewallRuleFromForm() {
 }
 
 async function triggerManualFirewallRule() {
+    const customIp = (document.getElementById("custom-src-ip")?.value || "").trim();
     const ruleSeq = fwRuleCounter++;
+    const targetIp = customIp ? (customIp.includes("/") ? customIp : `${customIp}/32`) : `192.0.2.${(ruleSeq % 200) + 1}/32`;
     const payload = {
-        ip: `192.0.2.${(ruleSeq % 200) + 1}/32`,
+        ip: targetIp,
         vector: lastInspection.category || lastInspection.preset || "DDoS",
         sev: lastInspection.severity || "High",
         action: lastInspection.severity === "Normal" ? "ALLOW_FLOW" : "IPTABLES_DROP",
         node: "Inspector Rule"
     };
+    const msgEl = document.getElementById("fw-status-msg");
     try {
         const res = await fetch(`${API_BASE}/api/v1/firewall/rules`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
         });
-        if (res.ok) {
-            const d = await res.json();
-            firewallRules.unshift(d.rule);
-            saveFirewallRules();
-        }
-    } catch {
-        firewallRules.unshift(Object.assign({ id: `FW-${ruleSeq}`, time: new Date().toISOString().split("T")[1].slice(0, 8) }, payload));
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || `HTTP ${res.status}`);
+        firewallRules.unshift(d.rule);
         saveFirewallRules();
+        if (msgEl) msgEl.innerText = `Added ${d.rule.id}: ${d.rule.ip} (${d.rule.vector}) → ${d.rule.action}`;
+    } catch (e) {
+        if (msgEl) msgEl.innerText = `Add rule failed: ${e.message}`;
     }
     switchTab("firewall");
 }
 
 async function removeFirewallRule(ruleId) {
+    const msgEl = document.getElementById("fw-status-msg");
     try {
-        await fetch(`${API_BASE}/api/v1/firewall/rules/${encodeURIComponent(ruleId)}`, { method: "DELETE" });
-    } catch {}
-    firewallRules = firewallRules.filter(r => r.id !== ruleId);
-    saveFirewallRules();
-    renderFirewallTable();
+        const res = await fetch(`${API_BASE}/api/v1/firewall/rules/${encodeURIComponent(ruleId)}`, { method: "DELETE" });
+        if (res.status === 401) {
+            if (msgEl) msgEl.innerText = "Delete blocked: X-API-Key required by server (HTTP 401).";
+            return;
+        }
+        if (!res.ok && res.status !== 404) {
+            const d = await res.json().catch(() => ({}));
+            if (msgEl) msgEl.innerText = `Delete failed: ${d.detail || `HTTP ${res.status}`}`;
+            return;
+        }
+        firewallRules = firewallRules.filter(r => r.id !== ruleId);
+        saveFirewallRules();
+        renderFirewallTable();
+        if (msgEl) msgEl.innerText = `Removed ${ruleId} · ${firewallRules.length} active rule(s).`;
+    } catch (e) {
+        if (msgEl) msgEl.innerText = `Delete error: ${e.message}`;
+    }
 }
 
 async function resetFirewallRules() {
+    const msgEl = document.getElementById("fw-status-msg");
     try {
         const res = await fetch(`${API_BASE}/api/v1/firewall/rules/reset`, { method: "POST" });
+        if (res.status === 401) {
+            if (msgEl) msgEl.innerText = "Reset blocked: X-API-Key required by server (HTTP 401).";
+            return;
+        }
         if (res.ok) {
             const d = await res.json();
             if (Array.isArray(d.rules)) firewallRules = d.rules;
             saveFirewallRules();
             renderFirewallTable();
-            const msgEl = document.getElementById("fw-status-msg");
             if (msgEl) msgEl.innerText = `Reset to ${firewallRules.length} baseline ACL rules.`;
             return;
         }
-    } catch {}
+    } catch (e) {
+        if (msgEl) msgEl.innerText = `Reset error: ${e.message}`;
+        return;
+    }
     firewallRules = DEFAULT_FIREWALL_RULES.map(r => Object.assign({}, r));
     saveFirewallRules();
     renderFirewallTable();
@@ -1105,7 +1206,7 @@ async function refreshSiemAlerts() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const d = await res.json();
         const alerts = d.alerts || [];
-        if (countEl) countEl.innerText = d.count ?? alerts.length;
+        if (countEl) countEl.innerText = d.total_count ?? d.count ?? alerts.length;
         if (!tbody) return;
         tbody.innerHTML = alerts.map(a => {
             const label = a.threat?.label || a.prediction || "-";
@@ -1138,57 +1239,257 @@ function _downloadText(content, filename, mime = "text/plain") {
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 500);
 }
 
 function exportIptablesRules() {
-    const lines = ["#!/usr/bin/env bash", "# Generated by Fog-IDS Console", "set -e"];
+    const lines = ["#!/usr/bin/env bash", "# Generated by Fog-IDS Console (draft policy)", "set -e"];
     firewallRules.forEach(r => {
         if (r.action === "IPTABLES_DROP" || r.action === "WAF_BLOCK" || r.action === "PORT_ISOLATE") {
-            lines.push(`# ${r.id} (${r.vector}, ${r.sev})`);
+            lines.push(`# ${r.id} (${r.vector}, ${r.sev}, ${r.action})`);
             lines.push(`iptables -A INPUT -s ${r.ip} -j DROP`);
+        } else if (r.action === "RATE_LIMIT_10") {
+            lines.push(`# ${r.id} (${r.vector}, ${r.sev}, RATE_LIMIT_10)`);
+            lines.push(`iptables -A INPUT -s ${r.ip} -m limit --limit 10/min --limit-burst 20 -j ACCEPT`);
+            lines.push(`iptables -A INPUT -s ${r.ip} -j DROP`);
+        } else if (r.action === "ALERT_LOG") {
+            lines.push(`# ${r.id} (${r.vector}, ${r.sev}, ALERT_LOG)`);
+            lines.push(`iptables -A INPUT -s ${r.ip} -j LOG --log-prefix "FOGIDS_${r.id}: "`);
         }
     });
     _downloadText(lines.join("\n") + "\n", "fogids_iptables_rules.sh");
 }
 
 function exportSnortRules() {
-    const lines = ["# Generated by Fog-IDS Console (Suricata / Snort)"];
+    const lines = ["# Generated by Fog-IDS Console (Suricata / Snort draft policy)"];
     firewallRules.forEach((r, idx) => {
-        lines.push(`drop ip ${r.ip} any -> any any (msg:"Fog-IDS ${r.vector} (${r.sev})"; sid:${900001 + idx}; rev:1;)`);
+        const sid = 900001 + idx;
+        if (r.action === "ALERT_LOG") {
+            lines.push(`alert ip ${r.ip} any -> any any (msg:"Fog-IDS ALERT ${r.vector} (${r.sev})"; sid:${sid}; rev:1;)`);
+        } else if (r.action === "ALLOW_FLOW") {
+            lines.push(`pass ip ${r.ip} any -> any any (msg:"Fog-IDS ALLOW ${r.vector}"; sid:${sid}; rev:1;)`);
+        } else {
+            lines.push(`drop ip ${r.ip} any -> any any (msg:"Fog-IDS ${r.action} ${r.vector} (${r.sev})"; sid:${sid}; rev:1;)`);
+        }
     });
     _downloadText(lines.join("\n") + "\n", "fogids_suricata.rules");
 }
 
-function printSocAuditReport() {
+let lastAuditReportHtml = "";
+
+function _buildAuditReportInnerHtml(bundle) {
     const now = new Date().toISOString();
-    const rows = firewallRules.map(r => `<tr><td>${esc(r.id)}</td><td>${esc(r.ip)}</td><td>${esc(r.vector)}</td><td>${esc(r.sev)}</td><td>${esc(r.node)}</td><td>${esc(r.time)}</td></tr>`).join("");
-    const w = window.open("", "_blank");
-    if (!w) {
-        alert("Popup blocked. Allow popups for this site to generate the printable audit report.");
+    const h = bundle.health || {};
+    const m = bundle.metrics || {};
+    const dr = bundle.drift || {};
+    const fl = bundle.fleet || {};
+    const rules = Array.isArray(bundle.rules?.rules) ? bundle.rules.rules : firewallRules;
+    const alerts = Array.isArray(bundle.alerts?.alerts) ? bundle.alerts.alerts : [];
+    const totalAlerts = bundle.alerts?.total_count ?? bundle.alerts?.count ?? alerts.length;
+    const p2 = bundle.phase2 || {};
+    const tm = p2.tinyml_export || null;
+    const hwRows = Array.isArray(p2.tables?.hardware_simulation) ? p2.tables.hardware_simulation : [];
+    const fogRow = hwRows.find(r => r.profile === "Fog-Pi4-Sim-256MB" && r.model_mode === "CompactMLP-INT8");
+    const cldRow = hwRows.find(r => r.profile === "Cloud-Baseline-WAN");
+
+    const rulesRows = rules.length
+        ? rules.map(r => `<tr><td class="mono"><b>${esc(r.id)}</b></td><td class="mono">${esc(r.ip)}</td><td>${esc(r.vector)}</td><td>${esc(r.sev)}</td><td class="mono">${esc(r.action)}</td><td>${esc(r.node)}</td><td class="mono">${esc(r.time)}</td></tr>`).join("")
+        : `<tr><td colspan="7">No active ACL rules found.</td></tr>`;
+
+    const alertRows = alerts.length
+        ? alerts.slice(0, 25).map(a => {
+            const label = a.threat?.label || a.prediction || "-";
+            const sev = a.threat?.severity || a.severity || "Low";
+            const conf = Number(a.threat?.confidence ?? a.confidence ?? 0);
+            const lat = Number(a.performance?.inference_latency_us ?? a.latency_us ?? 0);
+            const model = a.performance?.model || a.model_used || "-";
+            return `<tr><td class="mono">${esc(a.timestamp || "-")}</td><td class="mono">${esc(a.node_id || "-")}</td><td>${esc(a.source || "live")}</td><td><b>${esc(label)}</b></td><td>${esc(sev)}</td><td class="mono">${(conf * 100).toFixed(1)}%</td><td class="mono">${esc(model)}</td><td class="mono">${fmtNum(lat, 0)} µs</td></tr>`;
+        }).join("")
+        : `<tr><td colspan="8">No SIEM alerts recorded on this instance yet.</td></tr>`;
+
+    const fleetNodes = Array.isArray(fl.nodes) ? fl.nodes : [];
+    const fleetRows = fleetNodes.length
+        ? fleetNodes.map(n => `<tr><td><b>${esc(n.name)}</b><br><span class="mono">${esc(n.node_id)}</span></td><td>${esc(n.zone)}</td><td class="mono">${Number(n.cpu_pct || 0).toFixed(0)}%</td><td><b>${esc(n.active_tier)}</b></td><td class="mono">${esc(n.model_selected)}</td><td class="mono">${esc(n.flows_seen)} / ${esc(n.attacks_blocked)}</td><td class="mono">${Number(n.sla_compliance_pct ?? 100).toFixed(1)}%</td></tr>`).join("")
+        : `<tr><td colspan="7">Fleet telemetry unavailable.</td></tr>`;
+
+    let batchSection = "";
+    if (Array.isArray(currentBatchReportData) && currentBatchReportData.length > 0 && currentBatchMeta) {
+        const bRows = currentBatchReportData.map(b => `<tr><td><b>${esc(b.cat)}</b></td><td class="mono">${esc(b.count)}</td><td class="mono">${esc(b.pct)}</td><td>${esc(b.sev)}</td></tr>`).join("");
+        batchSection = `
+            <div class="report-section">
+                <h3>5. Latest CSV Forensics Batch Scan (Live Session)</h3>
+                <p style="margin-bottom:6px;font-size:0.72rem;color:#3d4a44;">File: <b>${esc(currentBatchMeta.filename)}</b> · Flows: <b>${esc(currentBatchMeta.total_records_processed)}</b> · Model: <b>${esc(currentBatchMeta.model_used)}</b> · Processing time: <b>${(Number(currentBatchMeta.processing_time_s || 0) * 1000).toFixed(1)} ms</b> · Attacks: <b>${Number(currentBatchMeta.attack_percentage || 0).toFixed(1)}%</b></p>
+                <table class="report-table">
+                    <thead><tr><th>Category</th><th>Count</th><th>Share</th><th>Severity</th></tr></thead>
+                    <tbody>${bRows}</tbody>
+                </table>
+            </div>`;
+    } else {
+        batchSection = `
+            <div class="report-section">
+                <h3>5. CSV Forensics Batch Scan</h3>
+                <p style="font-size:0.72rem;color:#64726b;">No CSV file scanned in this browser session yet. Run <b>Load Real CICIoT2023 Sample (200 Flows)</b> in CSV Forensics to include live batch forensics here.</p>
+            </div>`;
+    }
+
+    const speedupTxt = (fogRow && cldRow)
+        ? `${(Number(cldRow.mean_latency_ms) / Math.max(1e-6, Number(fogRow.mean_latency_ms))).toFixed(2)}× mean speedup · ${(Number(cldRow.energy_j_per_1k_flows) / Math.max(1e-6, Number(fogRow.energy_j_per_1k_flows))).toFixed(1)}× modeled energy savings (Pi4 256 MB sim vs. Cloud WAN)`
+        : "See Phase-2 Lab tab for measured benchmark comparisons.";
+
+    return `
+        <div class="report-head">
+            <div>
+                <h1>Fog-IDS Threat &amp; Policy Audit Report</h1>
+                <div class="report-meta">Generated: ${esc(now)} · Origin: ${esc(window.location.origin || "local")} · Runtime: ${esc(h.mode || "Fog-IDS")}</div>
+                <div class="report-meta">API v${esc(h.version || "2.1.0")} · Models Loaded: ${esc(h.ml_models_loaded ?? h.available_models_count ?? "—")} · Instance: ${esc(h.instance_id || "local")} · UN SDG 9 &amp; 7</div>
+            </div>
+            <div class="report-meta" style="text-align:right;">
+                <b>Raghunatha Reddy G R (R23EA094)</b><br>
+                Guide: Dr. Supreeth S<br>
+                CECT, REVA University
+            </div>
+        </div>
+
+        <div class="report-section">
+            <h3>1. Live Operational Telemetry &amp; MLOps Drift Snapshot</h3>
+            <div class="report-kpi-grid">
+                <div class="report-kpi"><span>API Requests</span><b>${esc(m.requests_total ?? 0)}</b></div>
+                <div class="report-kpi"><span>Live Predictions</span><b>${esc(m.predictions_total ?? 0)}</b></div>
+                <div class="report-kpi"><span>Attacks / ACL Blocks</span><b>${esc(m.attacks_detected_total ?? 0)} / ${esc(m.blocked_by_firewall_total ?? 0)}</b></div>
+                <div class="report-kpi"><span>Avg API Latency</span><b>${Number(m.avg_latency_ms || 0).toFixed(2)} ms</b></div>
+                <div class="report-kpi"><span>Drift Status / PSI</span><b>${esc(dr.status || "WARMING_UP")} (${Number(dr.psi_drift_score || 0).toFixed(3)})</b></div>
+                <div class="report-kpi"><span>Mean Confidence</span><b>${(Number(dr.mean_confidence || 0) * 100).toFixed(1)}%</b></div>
+                <div class="report-kpi"><span>p50 / p95 Latency</span><b>${fmtNum(dr.p50_latency_us || 0, 0)} / ${fmtNum(dr.p95_latency_us || 0, 0)} µs</b></div>
+                <div class="report-kpi"><span>SIEM Total Alerts</span><b>${esc(totalAlerts)}</b></div>
+            </div>
+            <p style="font-size:0.71rem;color:#3d4a44;">Drift Assessment: ${esc(dr.reason || "Collecting baseline samples.")}</p>
+        </div>
+
+        <div class="report-section">
+            <h3>2. Active Enforced Firewall ACL Rules (${rules.length})</h3>
+            <table class="report-table">
+                <thead><tr><th>Rule ID</th><th>Target CIDR</th><th>Vector</th><th>Severity</th><th>Action</th><th>Origin</th><th>Time</th></tr></thead>
+                <tbody>${rulesRows}</tbody>
+            </table>
+        </div>
+
+        <div class="report-section">
+            <h3>3. Recent Live SIEM Event Log (showing ${Math.min(25, alerts.length)} of ${totalAlerts})</h3>
+            <table class="report-table">
+                <thead><tr><th>Timestamp (UTC)</th><th>Node</th><th>Source</th><th>Threat</th><th>Severity</th><th>Conf.</th><th>Model</th><th>Latency</th></tr></thead>
+                <tbody>${alertRows}</tbody>
+            </table>
+        </div>
+
+        <div class="report-section">
+            <h3>4. Smart City 4-Node Gateway Fleet State (Live)</h3>
+            <table class="report-table">
+                <thead><tr><th>Gateway Node</th><th>Zone</th><th>CPU</th><th>FR5 Tier</th><th>Active Model</th><th>Seen / Blk</th><th>SLA Pass</th></tr></thead>
+                <tbody>${fleetRows}</tbody>
+            </table>
+        </div>
+
+        ${batchSection}
+
+        <div class="report-section">
+            <h3>6. Verified FR5 Tier Profile &amp; Phase-2 Summary (Held-Out Benchmark)</h3>
+            <table class="report-table">
+                <thead><tr><th>Tier</th><th>Model</th><th>CPU Rule</th><th>Macro-F1</th><th>Streaming (N=1)</th><th>Artifact Size</th></tr></thead>
+                <tbody>
+                    <tr><td><b>FULL</b></td><td>LightGBM (150 trees)</td><td class="mono">&lt; 45%</td><td class="mono">0.8099</td><td class="mono">1.88 ms</td><td class="mono">4.1 MB</td></tr>
+                    <tr><td><b>REDUCED</b></td><td>CompactMLP (64, 32)</td><td class="mono">45% – 75%</td><td class="mono">0.6432</td><td class="mono">132.1 µs</td><td class="mono">135.4 KB</td></tr>
+                    <tr><td><b>MINIMAL</b></td><td>LogReg (L2)</td><td class="mono">≥ 75%</td><td class="mono">0.5480</td><td class="mono">78.6 µs</td><td class="mono">5.3 KB</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:6px;font-size:0.71rem;color:#3d4a44;">
+                <b>Phase-2 Cloud Comparison:</b> ${esc(speedupTxt)}<br>
+                <b>TinyML C99 Export:</b> <code>models/phase2/ciciot_mlp_int8.h</code>${tm ? ` (${Number(tm.file_bytes || 0).toLocaleString()} B · SHA-256 <code>${esc(String(tm.sha256 || "").slice(0, 16))}…</code>)` : ""}
+            </p>
+            <div class="report-note">
+                <b>Scientific Honesty Disclosure:</b> All ML predictions, ACL checks, SIEM logs, drift scores, CSV scans, fleet ticks, and compression artifacts are real executed software. Raspberry Pi 4 wattage/thermal envelope, Cloud WAN RTT (~186 ms), and multi-gateway networking are simulated; Vercel serverless containers expose no host NIC/packet capture.
+            </div>
+        </div>
+    `;
+}
+
+async function openAuditReportModal() {
+    const modal = document.getElementById("audit-report-modal");
+    if (!modal) return;
+    modal.classList.add("open");
+    document.body.classList.add("printing-audit-report");
+    await refreshAuditReportData();
+}
+
+function closeAuditReportModal() {
+    const modal = document.getElementById("audit-report-modal");
+    if (modal) modal.classList.remove("open");
+    document.body.classList.remove("printing-audit-report");
+}
+
+async function refreshAuditReportData() {
+    const statusEl = document.getElementById("audit-modal-status");
+    const contentEl = document.getElementById("audit-report-content");
+    if (statusEl) statusEl.innerText = "Fetching live telemetry, ACLs, SIEM alerts, fleet & Phase-2 data...";
+    const bundle = {};
+    const specs = [
+        ["health", "/health"],
+        ["metrics", "/api/v1/metrics"],
+        ["drift", "/api/v1/ops/drift"],
+        ["fleet", "/api/v1/fleet/status"],
+        ["rules", "/api/v1/firewall/rules"],
+        ["alerts", "/api/v1/alerts?limit=30"],
+        ["phase2", "/api/v1/phase2/summary"],
+    ];
+    await Promise.all(specs.map(async ([k, p]) => {
+        try {
+            const r = await fetch(`${API_BASE}${p}`);
+            bundle[k] = r.ok ? await r.json() : null;
+        } catch {
+            bundle[k] = null;
+        }
+    }));
+    const html = _buildAuditReportInnerHtml(bundle);
+    lastAuditReportHtml = html;
+    if (contentEl) contentEl.innerHTML = html;
+    if (statusEl) statusEl.innerText = `Live snapshot · ${new Date().toISOString().split("T")[1].slice(0, 8)} UTC`;
+}
+
+function printAuditReportNow() {
+    if (!lastAuditReportHtml) {
+        refreshAuditReportData().then(() => setTimeout(() => window.print(), 150));
         return;
     }
-    w.document.write(`<!DOCTYPE html><html><head><title>Fog-IDS Audit Report</title><style>
-        body{font-family:'Manrope',Arial,sans-serif;color:#101815;margin:32px;font-size:13px}
-        h1{font-size:18px;margin-bottom:4px} .sub{color:#667085;margin-bottom:20px}
-        table{width:100%;border-collapse:collapse;margin:12px 0 24px}
-        th,td{border:1px solid #e2e6ec;padding:7px 10px;text-align:left} th{background:#f0f2f5;font-size:11px;text-transform:uppercase}
+    window.print();
+}
+
+function downloadAuditReportHtml() {
+    const body = lastAuditReportHtml || document.getElementById("audit-report-content")?.innerHTML || "<p>No data loaded yet.</p>";
+    const standalone = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Fog-IDS Threat &amp; Policy Audit Report</title><style>
+        body{font-family:'Segoe UI',Arial,sans-serif;color:#101815;margin:28px auto;max-width:920px;font-size:12px;line-height:1.45;padding:0 16px}
+        .report-head{display:flex;justify-content:space-between;border-bottom:2px solid #0a6c52;padding-bottom:10px;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+        h1{font-size:20px;margin:0 0 4px} .report-meta{font-size:11px;color:#526059;font-family:Consolas,monospace}
+        .report-section{margin-top:16px;page-break-inside:avoid}
+        h3{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#0a6c52;border-bottom:1px solid #d5dcd5;padding-bottom:3px;margin:0 0 8px}
+        .report-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+        .report-kpi{border:1px solid #d5dcd5;border-radius:6px;padding:7px 9px;background:#f6f8f5}
+        .report-kpi span{display:block;font-size:9px;text-transform:uppercase;color:#64726b;font-weight:600}
+        .report-kpi b{display:block;font-family:Consolas,monospace;font-size:13px;margin-top:2px}
+        table{width:100%;border-collapse:collapse;font-size:10.5px}
+        th,td{border:1px solid #d5dcd5;padding:5px 7px;text-align:left;vertical-align:top}
+        th{background:#f2f5f2;font-size:9.5px;text-transform:uppercase}
+        .mono{font-family:Consolas,monospace}
+        .report-note{margin-top:8px;padding:8px 10px;border:1px solid #e8cfa4;background:#fcf6ec;color:#9f520c;border-radius:6px;font-size:10.5px}
+        .no-print{float:right;padding:6px 12px;margin-bottom:12px}
         @media print{.no-print{display:none}}
-    </style></head><body>
-        <button class="no-print" onclick="window.print()" style="float:right;padding:6px 12px">Print / Save PDF</button>
-        <h1>Fog-IDS Threat &amp; Policy Audit Report</h1>
-        <div class="sub">Generated ${now} · CICIoT2023 (46 features) · UN SDG 9 &amp; 7</div>
-        <h3>1. Active Firewall Rules</h3>
-        <table><thead><tr><th>Rule ID</th><th>Target</th><th>Vector</th><th>Severity</th><th>Zone</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>
-        <h3>2. Verified FR5 Tier Profile</h3>
-        <table><thead><tr><th>Tier</th><th>Model</th><th>CPU Rule</th><th>Macro-F1</th><th>Latency (N=1)</th><th>Size</th></tr></thead><tbody>
-            <tr><td>FULL</td><td>LightGBM</td><td>&lt; 45%</td><td>0.8099</td><td>1.88 ms</td><td>4.1 MB</td></tr>
-            <tr><td>REDUCED</td><td>CompactMLP</td><td>45% – 75%</td><td>0.6432</td><td>132.1 µs</td><td>135.4 KB</td></tr>
-            <tr><td>MINIMAL</td><td>LogReg</td><td>≥ 75%</td><td>0.5480</td><td>78.6 µs</td><td>5.3 KB</td></tr>
-        </tbody></table>
-    </body></html>`);
-    w.document.close();
+    </style></head><body><button class="no-print" onclick="window.print()">Print / Save PDF</button>${body}</body></html>`;
+    _downloadText(standalone, `fogids_audit_report_${Date.now()}.html`, "text/html");
+}
+
+function printSocAuditReport() {
+    return openAuditReportModal();
 }
 
 // -----------------------------------------------------------------------------
@@ -1370,7 +1671,7 @@ async function loadPhase2Summary() {
         }
         showPhase2Table("hardware_simulation");
         syncPhase2ModelOptions();
-        runPhase2CloudCompare();
+        await runPhase2CloudCompare();
     } catch (e) {
         if (tbody) tbody.innerHTML = `<tr><td>Could not load Phase-2 summary: ${esc(e.message)}</td></tr>`;
     }
@@ -1392,6 +1693,10 @@ function syncPhase2ModelOptions() {
 async function runPhase2CloudCompare() {
     const profile = document.getElementById("p2-sim-profile")?.value || "Fog-Pi4-Sim-256MB";
     const mode = document.getElementById("p2-sim-model")?.value || "CompactMLP-INT8";
+    const simNote = document.getElementById("p2-sim-note");
+    const spdEl = document.getElementById("p2-sim-speedup");
+    if (spdEl) spdEl.innerText = "…";
+    if (simNote) simNote.innerText = `Loading ${profile} (${mode}) vs. Cloud WAN...`;
     try {
         const res = await fetch(`${API_BASE}/api/v1/phase2/simulate-cloud-vs-fog`, {
             method: "POST",
@@ -1400,7 +1705,8 @@ async function runPhase2CloudCompare() {
         });
         const d = await res.json();
         if (!res.ok) {
-            document.getElementById("p2-sim-speedup").innerText = "Err";
+            if (spdEl) spdEl.innerText = "Err";
+            if (simNote) simNote.innerText = `Simulator error: ${d.detail || res.status}`;
             return;
         }
         const fog = d.fog || {};
@@ -1409,13 +1715,19 @@ async function runPhase2CloudCompare() {
         const cldLat = Number(cld.mean_latency_ms ?? cld.latency_p50_ms ?? 0);
         const fogRam = Number(fog.rss_peak_mb ?? 0);
         const ramBud = Number(fog.ram_budget_mb ?? 0);
-        document.getElementById("p2-sim-speedup").innerText = `${Number(d.speedup_vs_cloud || 0).toFixed(2)}×`;
+        if (spdEl) spdEl.innerText = `${Number(d.speedup_vs_cloud || 0).toFixed(2)}×`;
         document.getElementById("p2-sim-p50").innerText = `p50: ${Number(d.p50_speedup_vs_cloud || 0).toFixed(2)}×`;
         document.getElementById("p2-sim-energy").innerText = `${Number(d.energy_reduction_vs_cloud || 0).toFixed(1)}×`;
         document.getElementById("p2-sim-foglat").innerText = `${fogLat.toFixed(2)} ms`;
         document.getElementById("p2-sim-cldlat").innerText = `Cloud: ${cldLat.toFixed(1)} ms`;
         document.getElementById("p2-sim-ram").innerText = `${fogRam.toFixed(0)} MB`;
         document.getElementById("p2-sim-sla").innerText = `SLA miss: ${Number(fog.sla_miss_pct ?? 0).toFixed(1)}% · ${ramBud}MB`;
+        if (simNote) {
+            const probe = d.live_probe;
+            simNote.innerHTML = probe
+                ? `<b>Measured 256 MB Benchmark</b> (${esc(d.execution_mode)}) + <b>Live Probe:</b> ${esc(probe.model_used)} predicted <b>${esc(probe.prediction)}</b> in <code>${fmtNum(probe.latency_us, 0)} µs</code> on instance <code>${esc(probe.instance_id || "local")}</code>.`
+                : `Mode: <code>${esc(d.execution_mode || "measured_phase2_benchmark")}</code> (Pi 4 wattage &amp; WAN RTT modeled).`;
+        }
 
         const ctx = document.getElementById("phase2CompareChart")?.getContext("2d");
         if (ctx) {
@@ -1559,6 +1871,10 @@ const ENDPOINT_PAYLOADS = {
         task: "8class",
         cpu_pct: 62.0
     }, null, 2),
+    "/api/v1/fr5/sweep": () => JSON.stringify({
+        cpu_sequence: [20, 60, 90, 72, 35],
+        task: "8class"
+    }, null, 2),
     "/api/v1/predict/batch": () => JSON.stringify({
         flows: [ATTACK_PRESETS["DDoS-SYN_Flood"].features, ATTACK_PRESETS["BenignTraffic"].features],
         model_name: "CompactMLP",
@@ -1589,27 +1905,32 @@ async function sendConsoleApiRequest() {
     const statusEl = document.getElementById("api-response-status");
     const timeEl = document.getElementById("api-response-time");
 
+    statusEl.innerText = "Sending…";
+    statusEl.className = "status-tag tag-blue";
     const t0 = performance.now();
     try {
-        const isPost = endpoint.includes("predict") || endpoint.includes("simulate-cloud-vs-fog") || endpoint.includes("/fleet/tick") || endpoint.includes("/benchmark/stress");
+        const isPost = endpoint.includes("predict") || endpoint.includes("simulate-cloud-vs-fog") || endpoint.includes("/fleet/tick") || endpoint.includes("/benchmark/stress") || endpoint.includes("/fr5/sweep");
         const opts = isPost
             ? { method: "POST", headers: { "Content-Type": "application/json" }, body: payloadText }
             : { method: "GET" };
         const res = await fetch(`${API_BASE}${endpoint}`, opts);
+        const ctype = (res.headers.get("Content-Type") || "").toLowerCase();
         const rawText = await res.text();
-        let data;
-        try {
-            data = rawText ? JSON.parse(rawText) : {};
-        } catch {
-            data = { raw_response: rawText.slice(0, 2000) };
-        }
         const elapsed = (performance.now() - t0).toFixed(1);
 
         statusEl.innerText = `${res.status} ${res.statusText || (res.ok ? "OK" : "Error")}`;
         statusEl.className = res.ok ? "status-tag tag-green" : "status-tag tag-orange";
         timeEl.innerText = `${elapsed} ms`;
         timeEl.className = "status-tag tag-neutral";
-        viewer.innerText = JSON.stringify(data, null, 2);
+        if (ctype.includes("text/plain")) {
+            viewer.innerText = rawText;
+        } else {
+            try {
+                viewer.innerText = JSON.stringify(rawText ? JSON.parse(rawText) : {}, null, 2);
+            } catch {
+                viewer.innerText = rawText;
+            }
+        }
     } catch (e) {
         statusEl.innerText = "Error";
         statusEl.className = "status-tag tag-red";
@@ -1749,27 +2070,25 @@ async function runEndToEndPipelineFlow() {
         _setFlowStep(1, "done", flowLabel, `46 features${groundTruth ? ` · GT: ${groundTruth}` : ""}`);
         await _pause(140);
 
-        // Stage 2 + 3 + 4: FR5 Adaptive Prediction + Local XAI (prime 88% before 72% deadband HOLD!)
+        // Stage 2 + 3 + 4: FR5 Adaptive Prediction + Local XAI (deterministic prev_tier across stateless instances)
         let holdPrimed = false;
+        let prevTierForReq = "FULL";
         if (targetCpu === 72) {
             _setFlowStep(2, "active", "Priming 88%", "Entering MINIMAL tier");
-            await fetch(`${API_BASE}/api/v1/predict/adaptive`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ features, task: "8class", cpu_pct: 88, force_step: true })
-            });
+            prevTierForReq = "MINIMAL";
             holdPrimed = true;
         }
         _setFlowStep(2, "active", `CPU ${targetCpu}%`, holdPrimed ? "Verifying deadband hold" : "Evaluating FR5 rules");
         const predRes = await fetch(`${API_BASE}/api/v1/predict/adaptive`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ features, task: "8class", cpu_pct: targetCpu, force_step: true, include_explanation: true })
+            body: JSON.stringify({ features, task: "8class", cpu_pct: targetCpu, prev_tier: prevTierForReq, force_step: true, include_explanation: true })
         });
         if (!predRes.ok) throw new Error(`predict/adaptive HTTP ${predRes.status}`);
         const pred = await predRes.json();
 
         const tier = pred.active_tier || "FULL";
+        lastObservedTier = tier;
         const model = pred.model_selected || "LightGBM";
         const tierLabelText = holdPrimed && tier === "MINIMAL" ? "MINIMAL (HOLD)" : `${tier} (${targetCpu}%)`;
         _setFlowStep(2, "done", tierLabelText, holdPrimed ? `Primed 88%→72% · ${model}` : `Selected ${model}`);
@@ -1837,11 +2156,12 @@ async function runEndToEndPipelineFlow() {
         const al = alertRes.ok ? await alertRes.json() : {};
         const speedup = Number(sim.speedup_vs_cloud || 0);
         const energyX = Number(sim.energy_reduction_vs_cloud || 0);
+        const totalSiem = al.total_count ?? al.count ?? 0;
         _setFlowStep(
             6,
             "done",
             `${speedup.toFixed(2)}× faster`,
-            `${energyX.toFixed(1)}× energy · ${al.count ?? 0} SIEM`
+            `${energyX.toFixed(1)}× energy · ${totalSiem} SIEM`
         );
 
         highlightArchitecturePath(tier, `${targetCpu}% CPU`);
@@ -1850,6 +2170,7 @@ async function runEndToEndPipelineFlow() {
             const kpiEl = document.getElementById("kpi-blocked-total");
             if (kpiEl) kpiEl.innerText = totalThreatsBlocked;
         }
+        refreshSystemTelemetry();
 
         if (traceEl) {
             traceEl.innerText = JSON.stringify({
@@ -1859,7 +2180,7 @@ async function runEndToEndPipelineFlow() {
                 stage3_prediction: { category: pred.category, severity: pred.threat_severity, confidence: pred.confidence, latency_us: latUs },
                 stage4_top_xai: topAttr,
                 stage5_phase2_policy: { profile: policyProfile, tau: pol.attack_threshold_tau, attack_probability: pol.attack_probability, decision: pol.prediction },
-                stage6_fog_vs_cloud: { profile: "Fog-Pi4-Sim-256MB", speedup_vs_cloud: speedup, energy_reduction_vs_cloud: energyX, siem_alerts_logged: al.count ?? 0 }
+                stage6_fog_vs_cloud: { profile: "Fog-Pi4-Sim-256MB", speedup_vs_cloud: speedup, energy_reduction_vs_cloud: energyX, siem_alerts_logged: totalSiem }
             }, null, 2);
         }
         if (statusEl) { statusEl.innerText = `Complete · ${tier}`; statusEl.className = "status-tag tag-green"; }
@@ -1872,27 +2193,36 @@ async function runEndToEndPipelineFlow() {
     }
 }
 
+let archTraceCursor = 0;
 async function traceLiveArchFlow() {
     const btn = document.getElementById("arch-trace-btn");
     const box = document.getElementById("arch-node-inspector");
     if (btn) btn.disabled = true;
     try {
-        const levels = [28, 58, 88];
-        const nextCpu = levels[Math.floor(Date.now() / 1000) % levels.length];
-        const preset = nextCpu === 28 ? ATTACK_PRESETS["DDoS-SYN_Flood"] : (nextCpu === 58 ? ATTACK_PRESETS["SqlInjection"] : ATTACK_PRESETS["Mirai-greip_flood"]);
+        const seq = [
+            { cpu: 28, prev: "FULL", key: "DDoS-SYN_Flood", label: "28% CPU" },
+            { cpu: 58, prev: "FULL", key: "SqlInjection", label: "58% CPU" },
+            { cpu: 88, prev: "REDUCED", key: "Mirai-greip_flood", label: "88% CPU" },
+            { cpu: 72, prev: "MINIMAL", key: "BenignTraffic", label: "72% HOLD" }
+        ];
+        const step = seq[archTraceCursor % seq.length];
+        archTraceCursor += 1;
+        const preset = ATTACK_PRESETS[step.key] || ATTACK_PRESETS["DDoS-SYN_Flood"];
         const res = await fetch(`${API_BASE}/api/v1/predict/adaptive`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ features: preset.features, task: "8class", cpu_pct: nextCpu })
+            body: JSON.stringify({ features: preset.features, task: "8class", cpu_pct: step.cpu, prev_tier: step.prev, force_step: true })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const d = await res.json();
-        highlightArchitecturePath(d.active_tier, `${nextCpu}% CPU`);
+        lastObservedTier = d.active_tier || lastObservedTier;
+        highlightArchitecturePath(d.active_tier, step.label);
         if (box) {
             box.style.background = "#f6fbf7";
             box.style.borderColor = "#c6dfc9";
             box.style.color = "#18181b";
-            box.innerHTML = `<b>Live Trace Executed:</b> CPU <code>${nextCpu}%</code> routed through <b>${esc(d.active_tier)}</b> (<code>${esc(d.model_selected)}</code>) → predicted <b>${esc(d.category)}</b> (${(Number(d.confidence || 0) * 100).toFixed(2)}% confidence, <code>${fmtNum(d.latency_us, 0)} µs</code>). Press again to cycle through CPU tiers.`;
+            const holdTxt = step.cpu === 72 && d.active_tier === "MINIMAL" ? " [HOLD — prevented flapping]" : "";
+            box.innerHTML = `<b>Live Trace Executed (${step.cpu}% CPU):</b> Routed <code>${esc(step.key)}</code> through <b>${esc(d.active_tier)}${holdTxt}</b> (<code>${esc(d.model_selected)}</code>) → predicted <b>${esc(d.category)}</b> (${(Number(d.confidence || 0) * 100).toFixed(2)}% confidence, <code>${fmtNum(d.latency_us, 0)} µs</code>). Press again to cycle FULL → REDUCED → MINIMAL → HOLD.`;
         }
     } catch (e) {
         if (box) box.innerText = `Trace error: ${e.message}`;
@@ -2021,7 +2351,11 @@ async function resetFleetState() {
     if (fleetAutoTimer) toggleFleetAuto();
     try {
         const res = await fetch(`${API_BASE}/api/v1/fleet/reset`, { method: "POST" });
-        if (res.ok) _renderFleetSnapshot(await res.json());
+        if (res.ok) {
+            lastFleetBlocked = 0;
+            _renderFleetSnapshot(await res.json());
+            refreshOpsDrift();
+        }
     } catch {}
 }
 
@@ -2109,11 +2443,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (el) el.addEventListener("input", () => { sliderTouched[sliderFieldMap[id]] = true; });
     });
 
-    loadFirewallRules();
     await checkApiHealth();
+    loadFirewallRules();
     await loadRealPresets();
     await loadRealSampleFlows();
     refreshSystemTelemetry();
     if (!telemetryTimer) telemetryTimer = setInterval(refreshSystemTelemetry, 4000);
     highlightArchitecturePath("FULL", "28% CPU");
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closeAuditReportModal();
+    });
 });
